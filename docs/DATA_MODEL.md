@@ -105,3 +105,8 @@ Validate workflows before generating a large first migration.
 - Use quantity-based inventory for low-value bulk items and individual asset records where maintenance, warranty, safety or assignment history matters.
 - Support shared assets serving multiple rooms, such as central hot-water plants, water pumps and generators.
 - Use typed fields or structured specifications with explicit units; do not store mixed units in unlabelled free-text fields. Keep unknown values nullable rather than guessing.
+
+
+## Detailed decision and module specifications
+
+This document is a cross-cutting summary. The authoritative detailed decisions are maintained separately under [docs/decisions/](decisions/README.md), and each product capability has its own specification under [docs/modules/](modules/README.md). Consult the [Product Decision Register](PRODUCT_DECISIONS.md) for confirmed/deferred/open status. Avoid duplicating detailed module workflows here; update the focused specification first when scope changes.
