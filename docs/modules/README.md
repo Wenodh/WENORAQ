@@ -4,6 +4,7 @@ Each file below is the detailed product specification for one capability. The ro
 
 | Module | Scope | Specification |
 |---|---|---|
+| Internationalization and localization | D06 confirmed product model; technical implementation proposed | [INTERNATIONALIZATION.md](INTERNATIONALIZATION.md) |
 | Resident management, global identity and references | Confirmed direction; detailed parameters partly open | [RESIDENT_MANAGEMENT_AND_IDENTITY.md](RESIDENT_MANAGEMENT_AND_IDENTITY.md) |
 | Food and mess | Complete | [FOOD_AND_MESS.md](FOOD_AND_MESS.md) |
 | Infrastructure and utilities | Complete | [INFRASTRUCTURE_AND_UTILITIES.md](INFRASTRUCTURE_AND_UTILITIES.md) |
