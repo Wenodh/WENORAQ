@@ -15,6 +15,7 @@ Repository entry points and cross-cutting product/technical specifications, the 
 5. Updated product and roadmap navigation and language delivery references.
 6. Corrected the agent guide's stale D01–D36 reference to D01–D39 and duplicated step numbering.
 7. Added cross-links from D06 and D08 to their detailed specifications.
+8. Clarified that tenant domains are branding/routing contexts and do not establish resident identity or authorisation.
 
 ## Findings still requiring product or engineering decisions
 
