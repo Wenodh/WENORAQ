@@ -1,0 +1,209 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountStatus { ACTIVE SUSPENDED INVITED }
+enum MembershipStatus { ACTIVE INVITED SUSPENDED REMOVED }
+enum PropertyStatus { ACTIVE INACTIVE ARCHIVED }
+enum BedStatus { AVAILABLE RESERVED OCCUPIED MAINTENANCE BLOCKED }
+enum StayStatus { ENQUIRY APPLICATION BOOKED CHECKED_IN ACTIVE TRANSFERRED CHECKED_OUT CANCELLED }
+
+model User {
+  id           String        @id @default(cuid())
+  email        String?       @unique
+  phone        String?       @unique
+  passwordHash String?       @map("password_hash")
+  status       AccountStatus @default(ACTIVE)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  memberships  TenantMembership[]
+  auditEvents  AuditLog[]    @relation("AuditActor")
+  @@map("users")
+}
+
+model Tenant {
+  id          String             @id @default(cuid())
+  name        String
+  slug        String             @unique
+  status      AccountStatus      @default(ACTIVE)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  memberships TenantMembership[]
+  brands      Brand[]
+  properties  Property[]
+  residents   ResidentProfile[]
+  stays       ResidentStay[]
+  auditLogs   AuditLog[]
+  @@map("tenants")
+}
+
+model TenantMembership {
+  id        String           @id @default(cuid())
+  tenantId  String           @map("tenant_id")
+  userId    String           @map("user_id")
+  status    MembershipStatus @default(INVITED)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  tenant    Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, userId])
+  @@index([userId, status])
+  @@map("tenant_memberships")
+}
+
+model Brand {
+  id         String     @id @default(cuid())
+  tenantId   String     @map("tenant_id")
+  name       String
+  slug       String
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  properties Property[]
+  @@unique([tenantId, id])
+  @@unique([tenantId, slug])
+  @@index([tenantId, name])
+  @@map("brands")
+}
+
+model Property {
+  id         String         @id @default(cuid())
+  tenantId   String         @map("tenant_id")
+  brandId    String         @map("brand_id")
+  name       String
+  slug       String
+  timezone   String         @default("Asia/Kolkata")
+  status     PropertyStatus @default(ACTIVE)
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  tenant     Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  brand      Brand          @relation(fields: [tenantId, brandId], references: [tenantId, id], onDelete: Restrict)
+  buildings  Building[]
+  stays      ResidentStay[]
+  @@unique([tenantId, id])
+  @@unique([tenantId, brandId, slug])
+  @@index([tenantId, brandId, status])
+  @@map("properties")
+}
+
+model Building {
+  id         String   @id @default(cuid())
+  tenantId   String   @map("tenant_id")
+  propertyId String   @map("property_id")
+  name       String
+  property   Property @relation(fields: [tenantId, propertyId], references: [tenantId, id], onDelete: Cascade)
+  floors     Floor[]
+  @@unique([tenantId, id])
+  @@index([tenantId, propertyId])
+  @@map("buildings")
+}
+
+model Floor {
+  id         String   @id @default(cuid())
+  tenantId   String   @map("tenant_id")
+  buildingId String   @map("building_id")
+  name       String
+  building   Building @relation(fields: [tenantId, buildingId], references: [tenantId, id], onDelete: Cascade)
+  rooms      Room[]
+  @@unique([tenantId, id])
+  @@index([tenantId, buildingId])
+  @@map("floors")
+}
+
+model Room {
+  id       String   @id @default(cuid())
+  tenantId String   @map("tenant_id")
+  floorId  String   @map("floor_id")
+  name     String
+  roomType String?  @map("room_type")
+  floor    Floor    @relation(fields: [tenantId, floorId], references: [tenantId, id], onDelete: Cascade)
+  beds     Bed[]
+  @@unique([tenantId, id])
+  @@index([tenantId, floorId])
+  @@map("rooms")
+}
+
+model Bed {
+  id          String          @id @default(cuid())
+  tenantId    String          @map("tenant_id")
+  roomId      String          @map("room_id")
+  code        String
+  status      BedStatus       @default(AVAILABLE)
+  room        Room            @relation(fields: [tenantId, roomId], references: [tenantId, id], onDelete: Cascade)
+  assignments BedAssignment[]
+  @@unique([tenantId, id])
+  @@unique([tenantId, roomId, code])
+  @@index([tenantId, status])
+  @@map("beds")
+}
+
+model ResidentProfile {
+  id            String         @id @default(cuid())
+  tenantId      String         @map("tenant_id")
+  residentCode  String         @map("resident_code")
+  legalName     String         @map("legal_name")
+  preferredName String?        @map("preferred_name")
+  mobile        String?
+  email         String?
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  stays         ResidentStay[]
+  @@unique([tenantId, id])
+  @@unique([tenantId, residentCode])
+  @@index([tenantId, legalName])
+  @@map("resident_profiles")
+}
+
+model ResidentStay {
+  id                String           @id @default(cuid())
+  tenantId          String           @map("tenant_id")
+  residentProfileId String           @map("resident_profile_id")
+  propertyId        String           @map("property_id")
+  status            StayStatus       @default(ENQUIRY)
+  expectedCheckIn   DateTime?        @map("expected_check_in") @db.Timestamptz(6)
+  checkedInAt       DateTime?        @map("checked_in_at") @db.Timestamptz(6)
+  checkedOutAt      DateTime?        @map("checked_out_at") @db.Timestamptz(6)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  resident          ResidentProfile  @relation(fields: [tenantId, residentProfileId], references: [tenantId, id], onDelete: Restrict)
+  property          Property         @relation(fields: [tenantId, propertyId], references: [tenantId, id], onDelete: Restrict)
+  bedAssignments    BedAssignment[]
+  @@unique([tenantId, id])
+  @@index([tenantId, propertyId, status])
+  @@index([tenantId, residentProfileId, createdAt])
+  @@map("resident_stays")
+}
+
+model BedAssignment {
+  id        String       @id @default(cuid())
+  tenantId  String       @map("tenant_id")
+  stayId    String       @map("stay_id")
+  bedId     String       @map("bed_id")
+  startsAt  DateTime     @map("starts_at") @db.Timestamptz(6)
+  endsAt    DateTime?    @map("ends_at") @db.Timestamptz(6)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  stay      ResidentStay @relation(fields: [tenantId, stayId], references: [tenantId, id], onDelete: Restrict)
+  bed       Bed          @relation(fields: [tenantId, bedId], references: [tenantId, id], onDelete: Restrict)
+  @@unique([tenantId, id])
+  @@index([tenantId, bedId, startsAt, endsAt])
+  @@index([tenantId, stayId])
+  @@map("bed_assignments")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  tenantId    String   @map("tenant_id")
+  actorUserId String?  @map("actor_user_id")
+  action      String
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id")
+  metadata    Json?
+  occurredAt  DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  actor       User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  @@index([tenantId, occurredAt])
+  @@index([tenantId, entityType, entityId])
+  @@map("audit_logs")
+}
