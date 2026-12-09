@@ -28,7 +28,7 @@
 - Announcements, complaints, maintenance and cleaning/staff tasks.
 - File metadata, private local filesystem adapter, authenticated streaming, validation, audit and backup/restore.
 - Basic role-scoped dashboards/reports.
-- English, Telugu and Hindi foundations; tenant branding and verified platform subdomain routing.
+- Internationalization foundation using the proposed shared i18next approach, English resources, locale preferences and formatting utilities; add reviewed Telugu and Hindi resources before claiming those locales as release-ready. Tenant branding and verified platform subdomain routing.
 
 **Exit:** pilot operators can complete validated daily workflows; tenant/file authorization and restore tests pass.
 
@@ -51,7 +51,8 @@
 - Advanced laundry, parking, workforce, food procurement and preventive maintenance.
 - Forecasting, anomaly detection and recommendations using transparent statistical methods.
 - Advanced analytics, configurable KPIs and scheduled reports.
-- Additional Indian languages and accessibility improvements.
+- Additional Indian languages (Tamil, Kannada and Malayalam) after translation review, plus accessibility and locale-layout improvements.
+- Optional self-hosted Weblate only if translation volume justifies it and it passes free-only hosting/licence review.
 - Optional self-hosted object-storage adapter only if measured file scale or deployment topology requires it and the provider passes current review.
 - Dedicated database placement for tenants whose requirements justify it.
 
@@ -74,7 +75,7 @@ A small pilot of approximately five properties and 300–500 beds was previously
 1. Final MVP feature cut and release order.
 2. Exact role/permission matrix and module dependencies.
 3. Subscription prices, billing capacity method, trial duration/eligibility and grace-period length.
-4. Production hosting, database topology and backups under the strict zero-cost constraint.
+4. Production hosting, database topology and backups under the strict zero-cost constraint; the previously discussed ₹5,000/month figure is not an approved budget.
 5. OTP/email/push provider and delivery architecture.
 6. GraphQL scope and timing.
 7. Socket.IO scale-out/broker choice.
@@ -82,6 +83,7 @@ A small pilot of approximately five properties and 300–500 beds was previously
 9. Custom-domain DNS/HTTPS automation.
 10. Legal review of privacy notice, retention and customer agreements.
 11. Domain and trademark clearance for WENORAQ.
+12. Translation review ownership, release completeness criteria, notification locale policy and PDF font validation.
 
 ## Decision log
 
@@ -93,6 +95,8 @@ Product: Accommodation Operating System. Customers: PG, hostel and co-living ope
 - [File storage architecture](FILE_STORAGE.md)
 - [Facilities, rooms and equipment catalogue](FACILITIES_EQUIPMENT.md)
 - [Mandatory free/open-source technology policy](FREE_ONLY_POLICY.md)
+- [Internationalization and localization](modules/INTERNATIONALIZATION.md)
+- [Documentation audit](DOCUMENTATION_AUDIT.md)
 
 
 ## Detailed decision and module specifications
