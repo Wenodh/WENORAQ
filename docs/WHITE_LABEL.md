@@ -36,6 +36,10 @@ Trusted edge receives request → validate hostname against platform domains and
 
 Never trust arbitrary Host headers, URL slugs or browser-supplied tenant IDs as proof of access.
 
+## Language and resident identity boundaries
+
+A tenant subdomain or customer-owned domain is a routing and branding context, not proof of resident identity or authorisation. The same global WENORAQ resident account may access multiple authorised business stays, but each business sees only its own tenant-scoped resident profile and operational records. Domain resolution must never reveal a resident's presence at another business. Apply the language hierarchy from D06: platform-supported locales, tenant-enabled locales, optional brand/property restrictions and individual user preference. See [Internationalization and Localization](modules/INTERNATIONALIZATION.md) and [Resident Management and Identity](modules/RESIDENT_MANAGEMENT_AND_IDENTITY.md).
+
 ## Android strategy
 Phase 1: one shared WENORAQ Android app. Residents join through an invitation/property code/account flow; the app loads their tenant/property context and branding. Language and notification preferences remain user-specific.
 
