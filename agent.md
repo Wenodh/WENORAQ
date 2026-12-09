@@ -24,13 +24,13 @@ This file is an entry point and working-rules document. **Do not copy the full p
 ## ✨ 1. Mandatory first steps
 1. Read [README.md](README.md) for repository status and navigation.
 2. Read the [Product Decision Register](docs/PRODUCT_DECISIONS.md) to identify confirmed, deferred and open decisions.
-3. Read [docs/decisions/README.md](docs/decisions/README.md): it is the canonical index for the 39 chronological decision records (D01–D39). Open the relevant Dxx file for the full rationale, alternatives, rules and deferred items.
+3. Read [docs/decisions/README.md](docs/decisions/README.md): it is the sole canonical index for D01–D39. Only files linked from that index are authoritative decision records. Files labelled **Legacy decision summary — non-authoritative** are compatibility notices; do not use them to determine requirements. Open the canonical Dxx record for rationale, alternatives, rules and deferred items.
 4. Open the relevant module specification under [docs/modules/](docs/modules/README.md), including [Internationalization](docs/modules/INTERNATIONALIZATION.md) for language work.
 5. Read relevant system documents: [Architecture](docs/ARCHITECTURE.md), [Data Model](docs/DATA_MODEL.md), [Security and Privacy](docs/SECURITY_PRIVACY.md), [File Storage](docs/FILE_STORAGE.md), [White Label](docs/WHITE_LABEL.md), [Subscriptions](docs/SUBSCRIPTIONS.md), [Facilities](docs/FACILITIES_EQUIPMENT.md), and [Roadmap](docs/ROADMAP.md). Also consult the operational standards when relevant: [Data Import](docs/DATA_IMPORT_MIGRATION.md), [Backup/Recovery](docs/BACKUP_DISASTER_RECOVERY.md), [Audit](docs/AUDIT_ACTIVITY_LOGGING.md), [Customer Lifecycle](docs/CUSTOMER_LIFECYCLE.md), [Operational Workflows](docs/OPERATIONAL_WORKFLOWS.md), [Testing](docs/TESTING_QUALITY_STRATEGY.md), [Observability](docs/OBSERVABILITY_INCIDENTS.md), [Accessibility/Offline](docs/ACCESSIBILITY_OFFLINE.md), [Release Management](docs/RELEASE_DEPLOYMENT.md) and [SaaS Operations](docs/SAAS_OPERATIONS.md).
 6. Read [FREE_ONLY_POLICY.md](docs/FREE_ONLY_POLICY.md) before any dependency, API, SDK, hosted service, infrastructure, build tool or integration proposal.
 7. Inspect the actual repository. Documentation does not prove code exists or works.
 
-If a task crosses multiple domains, read all relevant documents; do not rely on this summary alone. If documents conflict, flag and reconcile the authoritative domain document, decision register and dependent references before implementation.
+If a task crosses multiple domains, read all relevant documents; do not rely on this summary alone. If documents conflict, stop and flag the conflict. Resolve it in the canonical Dxx record first, then update the decision index, product decision register and dependent specifications before implementation. Never choose a decision based only on filename numbering or an archived summary.
 
 ## ✨ 2. Zero-cost policy — hard constraint
 - Current owner instruction: free libraries/software and no paid or billable services/infrastructure for now. No ₹5,000/month budget or paid-service exception is approved. Revisit only after an explicit owner decision.
