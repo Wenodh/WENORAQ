@@ -75,10 +75,8 @@ The product plan is split into focused documents:
 - [Security and privacy](docs/SECURITY_PRIVACY.md)
 - [Subscription model](docs/SUBSCRIPTIONS.md)
 - [Roadmap and open decisions](docs/ROADMAP.md)
-- [Facilities, rooms and equipment](docs/FACILITIES_EQUIPMENT.md)
-- [Free-only technology policy](docs/FREE_ONLY_POLICY.md)
 - [Facilities, rooms and equipment catalogue](docs/FACILITIES_EQUIPMENT.md)
-- [Free/open-source technology policy](docs/FREE_ONLY_POLICY.md)
+- [Mandatory free/open-source technology policy](docs/FREE_ONLY_POLICY.md)
 
 ## Run the Next.js landing page
 
