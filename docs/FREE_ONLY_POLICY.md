@@ -13,6 +13,7 @@ Do not introduce:
 - Mandatory subscriptions, premium-only features or paid plugins.
 - A free trial that becomes paid, a free tier with required card/billing setup, or a service whose essential usage depends on buying credits.
 - A dependency that silently sends data to a paid third-party service.
+- Paid storage bandwidth, CDN delivery, backup services or file-scanning APIs.
 
 This applies to local development, CI, test, staging, production, admin operations and mobile builds.
 
@@ -22,14 +23,7 @@ This applies to local development, CI, test, staging, production, admin operatio
 
 Prefer free and open-source software (FOSS) with a licence that permits the intended use, modification and deployment. Review the exact licence and any attribution, source-distribution, network-use or trademark obligations.
 
-A library being free to download does not prove that:
-- Its hosted service is free.
-- Production use is free.
-- Its API is free.
-- Its licence permits the intended use.
-- Its free quota will remain available.
-
-Evaluate software and hosting/service costs separately. This policy covers both; a free library must not be paired with a billable required service.
+A library being free to download does not prove that its hosted service is free, production use is free, its API is free, its licence permits the intended use or its free quota will remain available. Evaluate software and hosting/service costs separately. A free library must not be paired with a billable required service.
 
 ## 3. Dependency approval checklist
 
@@ -68,44 +62,54 @@ These are candidate technologies, not blanket approval of every plugin or hosted
 | Area | Candidate | Rule |
 |---|---|---|
 | Web | Next.js, React, TypeScript | Use open-source packages; verify each licence/version |
-| Styling | CSS / open-source utility libraries | No paid component kits |
+| Styling | Tailwind CSS, shadcn/ui | Verify component/package licences; no paid component kits |
 | Package manager | pnpm | Free tooling |
 | Backend | NestJS / Node.js | Self-hostable runtime |
 | Database | PostgreSQL | Open-source database; hosting must also be zero-cost |
 | ORM | Prisma ORM | Verify current licence and features; do not require paid platform |
 | Mobile | React Native / Expo | Use free/open-source tooling; verify EAS/cloud build cost before use |
-| API docs | OpenAPI / Swagger UI | Self-hostable tools |
-| Realtime | WebSocket / self-hosted solution | No mandatory metered realtime provider |
+| API | OpenAPI, GraphQL implementation | Verify licences and self-hosted deployment requirements |
+| Realtime | Socket.IO / self-hosted solution | No mandatory metered realtime provider |
+| State | TanStack Query, Zustand, Redux Toolkit | Verify current licences and use only where justified |
 | Jobs | PostgreSQL-backed or self-hosted queue | Avoid paid managed queue |
-| Maps | Optional; use only after checking licence, tile/API terms and usage costs | Never assume map tiles or geocoding are free |
+| Maps | Optional; check licence, tile/API terms and usage costs | Never assume map tiles or geocoding are free |
 | Notifications | In-app first; evaluate self-managed options | SMS and email providers often charge; do not assume free |
-| File storage | Local/self-hosted during development | Production storage and bandwidth must have confirmed zero-cost path |
+| File storage | Private local filesystem first; optional self-hosted object storage | Verify durable-volume, backup, bandwidth and hardware costs |
 | CI | Free/open-source local checks first | Hosted CI quotas and paid overages must be disabled/avoided |
 
 A package listed here is not automatically approved for every version, feature or deployment model. Confirm its licence and cost at the time of adoption.
 
-## 6. Infrastructure and deployment
+## 6. File storage and data durability
+
+The selected direction is provider-neutral storage abstraction with a gradual rollout:
+- Start with private local filesystem storage outside the public web root.
+- Use a persistent volume and restrictive filesystem permissions; a container writable layer is not durable storage.
+- Keep PostgreSQL metadata separate from binary content.
+- Maintain independent backups and test metadata-plus-file restoration.
+- Add self-hosted object storage only when justified by measured scale or multi-instance requirements.
+- Evaluate any candidate (including MinIO or SeaweedFS) for current licence, maintenance, resource requirements, security, backup, hardware and electricity costs before adoption.
+- Do not use paid cloud storage, paid CDN, metered bandwidth or paid file APIs.
+- If no safe, reliable, zero-cost durable deployment path exists, document the limitation and pause production launch rather than silently accepting data-loss risk.
+
+See [FILE_STORAGE.md](FILE_STORAGE.md) for the detailed lifecycle and controls.
+
+## 7. Infrastructure and deployment
 
 The project owner requires no paid or billable infrastructure as well as no paid software. Do not commit to a production hosting/database/storage/provider combination until a viable zero-cost option is verified for the expected workload and data protection needs.
 
-If a free service has quotas, document them and ensure:
-- Billing/automatic paid upgrades are disabled.
-- Usage alerts or hard limits are configured where available.
-- The system degrades safely when quotas are reached.
-- Data can be exported and migrated.
-- No resident-critical workflow silently fails because a trial expired.
+If a free service has quotas, document them and ensure billing/automatic paid upgrades are disabled; usage alerts or hard limits are configured where available; the system degrades safely when quotas are reached; data can be exported and migrated; and no resident-critical workflow silently fails because a trial expired.
 
 If no safe, reliable, zero-cost production option exists, state that limitation and pause deployment or keep the system self-hosted on owner-controlled hardware. Do not quietly introduce a paid service.
 
 Domains, app-store developer accounts, SMS, email delivery, payment gateway fees, internet, hardware, electricity and legal/compliance services may involve costs outside the software-library question. They are still subject to the project's no-cost constraint: do not purchase or enable them without explicit owner approval. Do not claim that any external platform is permanently free.
 
-## 7. Security and maintenance
+## 8. Security and maintenance
 
 Free does not mean unmaintained or insecure. Prefer actively maintained projects with security advisories, release history, documented upgrade paths and community review. Pin versions, monitor advisories, patch vulnerabilities and remove abandoned dependencies.
 
-Do not trade tenant isolation, backups, authentication security or resident privacy for a free quota. If the only available free option cannot meet minimum safety and reliability needs, do not launch that feature until a viable solution is found.
+Do not trade tenant isolation, backups, authentication security, file integrity or resident privacy for a free quota. If the only available free option cannot meet minimum safety and reliability needs, do not launch that feature until a viable solution is found.
 
-## 8. Change control
+## 9. Change control
 
 Any proposal to add a paid, proprietary, metered or uncertain-cost dependency must include:
 - Why it is needed.
