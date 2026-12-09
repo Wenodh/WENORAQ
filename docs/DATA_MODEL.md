@@ -8,7 +8,9 @@ Platform → Tenant → Tenant memberships, subscription, domains and branding �
 ## Proposed entities
 - Identity/tenancy: users, tenants, tenant_memberships, roles, permissions, role_permissions, membership_roles, property_memberships, invitations.
 - Subscription/branding: plans, subscriptions, subscription_entitlements, tenant_domains, tenant_branding, properties, property_branding, tenant_module_settings.
-- Inventory/residents: buildings, floors, rooms, beds, residents, resident_contacts, occupancy_assignments, check_in_events, check_out_events, room_transfer_events.
+- Property structure: buildings, floors, spaces, rooms, room_amenities, bathrooms, kitchens, dining_areas, facilities, facility_access_rules.
+- Inventory/assets: beds, bed_berths, lockers, locker_assignments, asset_categories, assets, asset_locations, asset_components, asset_condition_events, asset_status_events, asset_documents, asset_warranties, asset_service_records, asset_inspections, maintenance_schedules.
+- Residents: residents, resident_contacts, occupancy_assignments, check_in_events, check_out_events, room_transfer_events.
 - Finance: billing_accounts, charge_definitions, invoices, invoice_lines, payment_records, payment_allocations, financial_adjustments, refund_records, financial_audit_events.
 - Operations: meal_menus, meal_slots, meal_preferences, meal_attendance, announcements, conversations, messages, complaints, maintenance_assets, maintenance_requests, maintenance_assignments, maintenance_expenses, cleaning_schedules, cleaning_tasks, cleaning_checklists, cleaning_feedback, staff_tasks, visitor_logs, parking_slots, parking_allocations, service_catalogue, service_requests, audit_logs, notification_outbox.
 
@@ -42,3 +44,13 @@ Enforce one valid meal preference per eligible resident/slot/date. Store cleanin
 7. Operational modules.
 
 Validate workflows before generating a large first migration.
+
+## Physical property and equipment modelling
+- Rooms and spaces are not beds; beds/berths are separately allocatable. A bunk bed has independently allocatable upper/lower berths.
+- Store room, bed-frame and mattress dimensions separately with explicit units. Permit custom measurements; reference mattress sizes are documented in [FACILITIES_EQUIPMENT.md](FACILITIES_EQUIPMENT.md) and are not enforced standards.
+- Lockers and wardrobes have independent assignments and handover history; never store lock PINs or master credentials in plaintext.
+- A facility is a space or service area (kitchen, gym, laundry, lounge); assets are the equipment located within or serving that facility.
+- Model assets with category/type, make/model, serial or asset tag, nameplate specifications, tenant/property/floor/room location, parent-child links, condition, operational status, warranty, manuals, service/inspection history and retirement history.
+- Use quantity-based inventory for low-value bulk items and individual asset records where maintenance, warranty, safety or assignment history matters.
+- Support shared assets serving multiple rooms, such as central hot-water plants, water pumps and generators.
+- Use typed fields or structured specifications with explicit units; do not store mixed units in unlabelled free-text fields. Keep unknown values nullable rather than guessing.
