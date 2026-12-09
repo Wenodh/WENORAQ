@@ -63,6 +63,23 @@ This directory contains one authoritative record for every product decision made
 
 D06's technical implementation recommendation is documented separately in [Internationalization and Localization](../modules/INTERNATIONALIZATION.md). The library choice remains a proposed implementation direction until package/version/licence validation.
 
+## 🗂️ Legacy decision-summary aliases
+
+The following older files were retained as compatibility paths for existing links. They are **not** decision records and must not be used as sources of requirements. Their former summaries have been superseded by the canonical records below.
+
+| Legacy path | Canonical record(s) |
+|---|---|
+| [01-business-ownership.md](01-business-ownership.md) | [D01](01-ownership-and-tenant-model.md) |
+| [02-user-access-and-role-model.md](02-user-access-and-role-model.md) | [D02](02-user-access-scope.md), [D03](03-roles-permissions.md) |
+| [03-module-configuration-and-entitlements.md](03-module-configuration-and-entitlements.md) | [D04](04-hierarchical-modules.md) |
+| [04-language-and-localization.md](04-language-and-localization.md) | [D06](06-language-localization.md) |
+| [05-tenant-isolation-and-deployment.md](05-tenant-isolation-and-deployment.md) | [D27](27-tenant-isolation.md) |
+| [06-application-architecture.md](06-application-architecture.md) | [D28](28-backend-architecture.md), [D29](29-android-technology.md), [D30](30-frontend-design-system.md), [D31](31-state-management.md) |
+| [07-authentication-api-and-realtime.md](07-authentication-api-and-realtime.md) | [D32](32-auth-methods.md), [D33](33-auth-implementation.md), [D34](34-api-architecture.md), [D35](35-realtime.md) |
+| [08-platform-administration.md](08-platform-administration.md) | [D26](26-platform-admin.md) |
+
+The alias files intentionally contain only a supersession notice. Their previous content remains recoverable from Git history. Update links to point directly to canonical records when touching dependent documents. Do not create new legacy aliases.
+
 ## ✨ Related specifications
 
 - [Module specifications](../modules/README.md) — detailed functional scope for each business module.
