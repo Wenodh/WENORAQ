@@ -20,7 +20,7 @@ Start with a modular monolith, not microservices.
 The current repository is only the Next.js landing page and documentation foundation.
 
 ## Logical modules
-Identity/access; tenants/subscriptions; properties/inventory; residents/occupancy; billing/payments; food/mess; communication/notifications; complaints/maintenance; cleaning/housekeeping; staff/tasks; visitors/parking; reporting/audit.
+Identity/access; tenants/subscriptions; properties/spaces/inventory/assets; residents/occupancy; billing/payments; food/mess; communication/notifications; complaints/maintenance; cleaning/housekeeping; staff/tasks; visitors/parking; reporting/audit.
 
 Keep domain boundaries explicit. Use application services and domain events rather than allowing modules to mutate each other's tables without rules.
 
@@ -63,3 +63,9 @@ Plan structured logs with request/tenant correlation IDs, privacy filtering, hea
 
 ## Portability and cost
 Prefer open standards, portable PostgreSQL, self-hostable components, infrastructure-as-code and documented exports. Review provider limits, data location, retention and total cost before adoption. No paid API, hosting plan, billable integration or usage-billed feature without explicit review and approval.
+
+## Free-only technology constraint
+All technology choices must comply with [FREE_ONLY_POLICY.md](FREE_ONLY_POLICY.md). Only zero-cost software and services are permitted: no paid libraries, commercial SDKs, paid APIs, metered services, paid infrastructure, free trials that require later payment or hidden overage billing. Verify licences, transitive dependencies, hosted-service terms, quotas and charge triggers before adoption. Prefer self-hostable, portable components. If no safe and reliable zero-cost deployment option exists, document the limitation and do not silently substitute a paid service.
+
+## Facilities and asset module
+Represent facilities as spaces/services and equipment as assets. An asset can be located in a room, floor or shared facility, and can serve multiple rooms. Keep asset condition separate from operational status and maintenance-ticket status. Track asset movement, inspection, service, warranty, downtime and retirement events. The detailed catalogue is in [FACILITIES_EQUIPMENT.md](FACILITIES_EQUIPMENT.md).
