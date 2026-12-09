@@ -1,43 +1,95 @@
 # WENORAQ — Roadmap and Decisions
 
-**Status:** Indicative roadmap, not a delivery commitment.
+**Status:** Indicative roadmap, not a delivery commitment. The product scope includes complete modules, but MVP sequencing must be validated with operators.
 
-## Phase 0 — Discovery and foundation
-Interview PG, hostel and co-living operators; observe check-in, allocation, rent, food and complaint workflows; validate the smallest useful pilot; confirm domain/trademark/legal checks; finalise roles and tenant/property/resident/bed relationships; define isolation tests; enforce the mandatory free-only software/services policy; establish CI and local development workflow.
+## Phase 0 — Discovery and documentation foundation
 
-Exit: validated workflows, reviewed architecture, agreed MVP and pilot operators.
+- Interview PG, hostel and co-living operators; observe check-in, allocation, rent, food and complaint workflows.
+- Validate the smallest useful pilot and define MVP cuts from the complete product scope.
+- Confirm tenant → brand → property ownership and scoped user access.
+- Finalise role/permission matrix and module dependency rules.
+- Threat-model tenant isolation, authentication, file access, realtime and exports.
+- Verify zero-cost licences, services, hosting and deployment feasibility.
+- Define data retention, file categories and privacy requirements.
+- Confirm domain/trademark/legal checks and pilot operators.
 
-## Phase 1 — Operational MVP
-Tenant/property onboarding; buildings, floors, rooms, beds/berths and dimensions; room amenities and lockers; kitchen/bathroom/facility catalogue; essential equipment register (geyser, AC, fans, cooking appliances, TV and shared assets); resident lifecycle and occupancy history; role and property-scoped access; basic rent, deposits, invoices and manual payments; food menus and preferences; announcements and resident communication; complaints and maintenance; cleaning schedules and staff tasks; English, Telugu and Hindi foundations; tenant branding and platform subdomain routing.
+**Exit:** validated workflows, reviewed architecture, documented open decisions, viable zero-cost development/test path and agreed MVP.
 
-Exit: pilot operators can run supported daily workflows; tenant isolation tests pass.
+## Phase 1 — Foundation and operational MVP
 
-## Phase 2 — Operational automation
-Visitor management and parking; recurring billing and reminders; maintenance asset schedules; staff task history; reports and exports; custom-domain onboarding; notification preferences; laundry and additional services if validated; improved resident mobile experience.
+- Next.js responsive management web application and resident portal.
+- NestJS modular monolith with REST/OpenAPI contracts; add GraphQL only for justified aggregation needs.
+- PostgreSQL tenant-aware schema, RLS, tenant registry abstraction and authorization tests.
+- User, tenant, brand, property, membership, roles and permissions.
+- Buildings, floors, rooms, beds/berths, lockers and essential facilities/assets.
+- Resident lifecycle and occupancy history.
+- Basic rent, deposits, invoices and manual payment records.
+- Essential food menus/preferences.
+- Announcements, complaints, maintenance and cleaning/staff tasks.
+- File metadata, private local filesystem adapter, authenticated streaming, validation, audit and backup/restore.
+- Basic role-scoped dashboards/reports.
+- English, Telugu and Hindi foundations; tenant branding and verified platform subdomain routing.
 
-## Phase 3 — Scale
-Shared Android app; multi-property reporting; optional roommate preferences with consent and safeguards; additional Indian languages; premium branded app builds if justified; integrations chosen for value, portability and cost; expansion to additional cities.
+**Exit:** pilot operators can complete validated daily workflows; tenant/file authorization and restore tests pass.
+
+## Phase 2 — Operational depth and resident Android
+
+- React Native + Expo Android application using the same NestJS APIs.
+- Socket.IO realtime chat, presence and operational notifications where pilot workflows require them.
+- Visitor management, parking and recurring billing/reminders.
+- Advanced asset schedules, utility readings and staff task history.
+- Food inventory/purchasing, workforce and housekeeping depth based on operator validation.
+- CSV/PDF exports, historical trends, scheduled reports and cross-property comparisons.
+- Custom-domain onboarding and expanded notification options after free-only review.
+- Laundry, community and other services as pilot demand justifies.
+
+**Exit:** stable web and Android workflows, tested realtime reconnect/catch-up and operational reports.
+
+## Phase 3 — Complete modules and analytics
+
+- Resident community groups, marketplace and moderation.
+- Advanced laundry, parking, workforce, food procurement and preventive maintenance.
+- Forecasting, anomaly detection and recommendations using transparent statistical methods.
+- Advanced analytics, configurable KPIs and scheduled reports.
+- Additional Indian languages and accessibility improvements.
+- Optional self-hosted object-storage adapter only if measured file scale or deployment topology requires it and the provider passes current review.
+- Dedicated database placement for tenants whose requirements justify it.
+
+**Exit:** measured reliability, tested migrations and backup/restore, validated analytics and clear operational ownership.
+
+## Phase 4 — Scale and integrations
+
+- Scale realtime across instances using a self-hosted adapter/broker if needed.
+- Tenant migration between shared and dedicated database placement.
+- Storage migration and resilience improvements.
+- Optional integrations for hardware/IoT, payment, identity and communications only after explicit value, licence, privacy and zero-cost review.
+- Expand beyond Hyderabad after the operating model is validated.
 
 ## Pilot hypothesis
+
 A small pilot of approximately five properties and 300–500 beds was previously proposed as a hypothesis. Validate the number and mix through operator discovery. Potential Hyderabad discovery areas include Madhapur, Gachibowli, Kondapur, Kukatpally, Ameerpet and Miyapur.
 
 ## Open decisions
-1. Exact MVP workflows and role permissions.
-2. Auth provider and identity model.
-3. When to introduce the NestJS API.
-4. PostgreSQL hosting and backup under the no-paid constraint.
-5. File storage and retention.
-6. Realtime requirements.
-7. Custom-domain provider and certificate automation.
-8. Subscription pricing and bed/property limits.
-9. Whether visitor management belongs in MVP.
-10. Whether responsive web is sufficient for first pilot.
-11. Legal review of privacy notice, retention and customer agreements.
-12. Domain and trademark clearance for WENORAQ.
+
+1. Final MVP feature cut and release order.
+2. Exact role/permission matrix and module dependencies.
+3. Subscription prices, billing capacity method, trial duration/eligibility and grace-period length.
+4. Production hosting, database topology and backups under the strict zero-cost constraint.
+5. OTP/email/push provider and delivery architecture.
+6. GraphQL scope and timing.
+7. Socket.IO scale-out/broker choice.
+8. File size quotas, retention periods, backup RPO/RTO and future object-storage provider.
+9. Custom-domain DNS/HTTPS automation.
+10. Legal review of privacy notice, retention and customer agreements.
+11. Domain and trademark clearance for WENORAQ.
 
 ## Decision log
-Product: Accommodation Operating System. Customers: PG, hostel and co-living operators. Payer: operator, monthly subscription. Users: owners/admins, residents and staff. Brand: WENORAQ. Branding: full white-label. Domains: platform subdomains and customer-owned custom domains. Mobile: shared Android app first; separate branded apps later only if justified. Architecture: modular monolith initially. Database: PostgreSQL. Frontend: Next.js + TypeScript. Cost principle: free/open-source-first; no paid or billable service without explicit review and approval.
+
+Product: Accommodation Operating System. Customers: PG, hostel and co-living operators. Payer: business/tenant. Ownership: business → brands → properties. Resident access: responsive web + shared Android app. Architecture: Next.js web, NestJS modular monolith, React Native + Expo, PostgreSQL, REST + GraphQL, Socket.IO. Tenant isolation: hybrid shared/dedicated database capability. File storage: provider-neutral abstraction, private local filesystem first, optional self-hosted object storage later. UI: Tailwind + shadcn/ui + custom components. State: TanStack Query + Zustand; Redux Toolkit selectively. Authentication: custom NestJS module, methods introduced progressively. Commercial pricing and bed calculation: deferred. Cost: mandatory zero-cost policy.
 
 ## Additional documentation
+
+- [Confirmed product and architecture decisions](PRODUCT_DECISIONS.md)
+- [File storage architecture](FILE_STORAGE.md)
 - [Facilities, rooms and equipment catalogue](FACILITIES_EQUIPMENT.md)
 - [Mandatory free/open-source technology policy](FREE_ONLY_POLICY.md)
