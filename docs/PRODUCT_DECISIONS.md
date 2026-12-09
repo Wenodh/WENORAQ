@@ -9,8 +9,15 @@
 - **Deferred:** no option selected or commercial parameters postponed.
 - **Proposed/Open:** recommendation or discovery item not approved.
 
-## Decisions D01–D36
-See the [complete decision index](decisions/README.md) for all 36 individual documents, alternatives, rules, technical implications and deferred items.
+## Decisions D01–D39
+See the [complete decision index](decisions/README.md) for all 39 individual documents, alternatives, rules, technical implications and deferred items.
+
+### Resident identity and history
+- **D37 — Global resident identity and onboarding:** one global resident identity; WENORAQ-generated ID; Aadhaar not mandatory; mobile required at registration but verification can wait until activation; account optional; duplicate linking requires verification; admin invitation and self-registration; password + OTP.
+- **D38 — Cross-business resident references:** resident-authorised, requestable by resident or new business; structured factual fields only; resident pre-disclosure disputes; previous business participation voluntary; unanswered requests expire without disclosure.
+- **D39 — Unified resident dashboard:** resident sees their own current and previous stays and permitted documents across businesses; records remain separated by business; businesses cannot see each other's private records.
+
+See [Resident Management, Global Identity and Cross-Business References](modules/RESIDENT_MANAGEMENT_AND_IDENTITY.md) for detailed workflows, data boundaries, security, retention, acceptance criteria and open implementation questions.
 
 ## Commercial decisions deliberately deferred
 - Pricing model alternatives: per bed, per property, hybrid, tier-based. Per-bed was a preferred direction, not final approval.
@@ -28,6 +35,7 @@ See [D20 pricing model](decisions/20-pricing-model.md), [D21 capacity formula](d
 - API versioning, rate limits, GraphQL launch scope and realtime scale-out.
 - File limits, quotas, retention, malware scanning and recovery objectives.
 - Legal review, privacy notices, customer contracts and retention schedules.
+- Final resident-registration fields and purposes; OTP/invitation limits; reference SLA/access expiry; category-specific retention periods; identity merge and grievance procedures.
 - Domain, trademark and app-store availability.
 - KPI formulas, moderation policy and marketplace operating rules.
 
