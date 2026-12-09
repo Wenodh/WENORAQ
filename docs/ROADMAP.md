@@ -32,6 +32,14 @@ mindmap
 - Threat-model tenant isolation, authentication, file access, realtime and exports.
 - Verify zero-cost licences, services, hosting and deployment feasibility.
 - Define data retention, file categories and privacy requirements.
+- Define import/export templates, data portability and safe migration procedures.
+- Specify backup coverage, restoration drills and measurable recovery objectives.
+- Define audit event requirements, retention and privileged-access review.
+- Validate operational exception workflows with property operators.
+- Define customer onboarding, support, cancellation and offboarding procedures.
+- Agree accessibility and connectivity expectations for core workflows.
+- Establish testing gates, observability, incident response and release governance.
+- Define tenant entitlements, usage metering and resource-protection semantics without finalising deferred pricing.
 - Confirm domain/trademark/legal checks and pilot operators.
 
 **Exit:** validated workflows, reviewed architecture, documented open decisions, viable zero-cost development/test path and agreed MVP.
