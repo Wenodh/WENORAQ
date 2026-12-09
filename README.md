@@ -13,6 +13,8 @@ WENORAQ is a documentation-first project for a multi-tenant, white-label **Accom
 - [Module specifications](docs/modules/README.md) — separate detailed document for each product module
 - [Agent instructions](agent.md) — short contributor/AI-agent entry point; read linked docs as needed
 - [Free-only policy](docs/FREE_ONLY_POLICY.md) — mandatory zero-cost constraint
+- [Internationalization and localization](docs/modules/INTERNATIONALIZATION.md)
+- [Documentation audit](docs/DOCUMENTATION_AUDIT.md) — findings and remaining gaps
 
 ## Product direction
 - **Brand:** WENORAQ
@@ -57,6 +59,7 @@ See [docs/modules/README.md](docs/modules/README.md) for separate specifications
 - Food and mess
 - Infrastructure and utilities
 - Resident lifecycle
+- Internationalization and localization
 - Financial management
 - Communication and notifications
 - Maintenance
