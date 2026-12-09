@@ -22,7 +22,23 @@ mindmap
 
 ## 🧭 Scope reviewed
 
-Repository entry points and cross-cutting product/technical specifications, the D01–D39 decision index, resident identity module, D06 language decision and free-only policy.
+Repository entry points and cross-cutting product/technical specifications, the D01–D39 decision index, resident identity module, D06 language decision, free-only policy and operational-readiness documentation.
+
+## ✨ Additional specifications created
+
+Added ten in-depth operational and engineering documents:
+1. Data import, migration and portability.
+2. Backup, restore and disaster recovery.
+3. Audit trails and activity history.
+4. Customer lifecycle and customer success.
+5. Operational workflows and exception handling.
+6. Testing and quality strategy.
+7. Observability and incident management.
+8. Accessibility, connectivity and offline behaviour.
+9. Release, deployment and change management.
+10. SaaS operations, limits and governance.
+
+These documents define requirements and acceptance criteria. They do not indicate that any operational capability has been implemented.
 
 ## ✨ Corrections applied
 
@@ -49,6 +65,15 @@ Repository entry points and cross-cutting product/technical specifications, the 
 - Translation review ownership, release completeness thresholds, PDF font support and future RTL support.
 - Legal review of privacy notices, Aadhaar handling, retention, customer contracts and data processing before production.
 - Domain, trademark and app-store name availability.
+- Import templates, data mapping, row/file limits and migration cutover procedure.
+- Backup topology, protected-copy location, restore drill cadence and approved RPO/RTO.
+- Audit event catalogue, sensitive before/after policy and category-specific retention.
+- Customer activation definition, onboarding ownership, support channels and cancellation/export process.
+- Offline workflows by role, cache expiry, local encryption and conflict-resolution policy.
+- Accessibility target/audit approach, browser/device matrix and release gates.
+- Monitoring stack, alert ownership, incident severity and customer communication commitments.
+- Entitlement dimensions, quotas, fair-use controls and usage-metering semantics.
+- CI quality gates, migration strategy, deployment environments and rollback/forward-fix authority.
 
 ## ✨ Implementation readiness gaps
 
