@@ -105,6 +105,18 @@ See [docs/modules/README.md](docs/modules/README.md) for separate specifications
 - [Facilities, rooms and equipment](docs/FACILITIES_EQUIPMENT.md)
 - [Mandatory free-only technology policy](docs/FREE_ONLY_POLICY.md)
 
+### 🛠️ Operational and engineering standards
+- [Data import, migration and portability](docs/DATA_IMPORT_MIGRATION.md)
+- [Backup, restore and disaster recovery](docs/BACKUP_DISASTER_RECOVERY.md)
+- [Audit trails and activity history](docs/AUDIT_ACTIVITY_LOGGING.md)
+- [Customer lifecycle and success](docs/CUSTOMER_LIFECYCLE.md)
+- [Operational workflows and exception handling](docs/OPERATIONAL_WORKFLOWS.md)
+- [Testing and quality strategy](docs/TESTING_QUALITY_STRATEGY.md)
+- [Observability and incident management](docs/OBSERVABILITY_INCIDENTS.md)
+- [Accessibility and offline behaviour](docs/ACCESSIBILITY_OFFLINE.md)
+- [Release, deployment and change management](docs/RELEASE_DEPLOYMENT.md)
+- [SaaS operations, limits and governance](docs/SAAS_OPERATIONS.md)
+
 ## ✨ Repository structure
 ```text
 WENORAQ/
