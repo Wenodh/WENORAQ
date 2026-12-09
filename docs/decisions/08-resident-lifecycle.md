@@ -1,0 +1,29 @@
+# D08 — Complete Resident Onboarding and Lifecycle
+
+**Status:** Confirmed scope  
+**Decision:** Enquiry → application → booking → check-in → active resident → transfer/renewal → checkout → former resident.
+
+## Alternatives considered
+Basic check-in/check-out; booking plus stay; full lifecycle.
+
+## Selected direction and functional requirements
+Support group bookings, walk-ins, contacts, documents, status/agreement history, roommate assignment, deposits/refunds, cross-property bed transfer, checklists and institutional bookings.
+
+## Business rules and constraints
+Prevent overlapping bed assignments. Transfers preserve previous assignments. Checkout preserves financial and occupancy history. Deposits and refunds link to auditable finance records.
+
+## Architecture, data and security implications
+Separate application, booking, stay, occupancy assignment, bed, agreement, document metadata, deposit and lifecycle events.
+
+## Acceptance criteria
+- The implemented product behaviour matches the selected direction.
+- Authorization and tenant scope are enforced server-side wherever relevant.
+- Historical and audit data are retained where the domain requires it.
+- UI, API, background jobs and realtime behaviour remain consistent.
+- Documentation and tests cover the decision before implementation is considered complete.
+
+## Deferred / not approved
+Exact application stages, documents, e-signature and retention schedule.
+
+## Governance
+This document records product discovery, not proof of implementation. Recommendations and deferred items must not be treated as approved requirements. Update this document first if the decision changes, then update the decision index and dependent product/architecture documents.
