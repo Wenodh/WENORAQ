@@ -1,8 +1,29 @@
 # WENORAQ — Roadmap and Decisions
 
+<!-- WENORAQ_VISUAL_LAYER -->
+> 🏡 **WENORAQ · Knowledge Base** &nbsp;|&nbsp; 📘 `docs/ROADMAP.md`
+>
+> [!TIP]
+> **Reading guide:** Use the visual map below to navigate this document. Decision status and deferred items remain authoritative; diagrams explain relationships but do not create new approvals.
+
+### 🗺️ Visual guide
+
+```mermaid
+mindmap
+  root((WENORAQ — Roadmap and Decisions))
+   "🗺️ Phase 0 — Discovery and documentation foundation"
+   "🗺️ Phase 1 — Foundation and operational MVP"
+   "🗺️ Phase 2 — Operational depth and resident Android"
+   "🗺️ Phase 3 — Complete modules and analytics"
+   "🗺️ Phase 4 — Scale and integrations"
+   "✨ Pilot hypothesis"
+   "🧭 Open decisions"
+   "🧭 Decision log"
+```
+
 **Status:** Indicative roadmap, not a delivery commitment. The product scope includes complete modules, but MVP sequencing must be validated with operators.
 
-## Phase 0 — Discovery and documentation foundation
+## 🗺️ Phase 0 — Discovery and documentation foundation
 
 - Interview PG, hostel and co-living operators; observe check-in, allocation, rent, food and complaint workflows.
 - Validate the smallest useful pilot and define MVP cuts from the complete product scope.
@@ -15,7 +36,7 @@
 
 **Exit:** validated workflows, reviewed architecture, documented open decisions, viable zero-cost development/test path and agreed MVP.
 
-## Phase 1 — Foundation and operational MVP
+## 🗺️ Phase 1 — Foundation and operational MVP
 
 - Next.js responsive management web application and resident portal.
 - NestJS modular monolith with REST/OpenAPI contracts; add GraphQL only for justified aggregation needs.
@@ -32,7 +53,7 @@
 
 **Exit:** pilot operators can complete validated daily workflows; tenant/file authorization and restore tests pass.
 
-## Phase 2 — Operational depth and resident Android
+## 🗺️ Phase 2 — Operational depth and resident Android
 
 - React Native + Expo Android application using the same NestJS APIs.
 - Socket.IO realtime chat, presence and operational notifications where pilot workflows require them.
@@ -45,7 +66,7 @@
 
 **Exit:** stable web and Android workflows, tested realtime reconnect/catch-up and operational reports.
 
-## Phase 3 — Complete modules and analytics
+## 🗺️ Phase 3 — Complete modules and analytics
 
 - Resident community groups, marketplace and moderation.
 - Advanced laundry, parking, workforce, food procurement and preventive maintenance.
@@ -58,7 +79,7 @@
 
 **Exit:** measured reliability, tested migrations and backup/restore, validated analytics and clear operational ownership.
 
-## Phase 4 — Scale and integrations
+## 🗺️ Phase 4 — Scale and integrations
 
 - Scale realtime across instances using a self-hosted adapter/broker if needed.
 - Tenant migration between shared and dedicated database placement.
@@ -66,11 +87,11 @@
 - Optional integrations for hardware/IoT, payment, identity and communications only after explicit value, licence, privacy and zero-cost review.
 - Expand beyond Hyderabad after the operating model is validated.
 
-## Pilot hypothesis
+## ✨ Pilot hypothesis
 
 A small pilot of approximately five properties and 300–500 beds was previously proposed as a hypothesis. Validate the number and mix through operator discovery. Potential Hyderabad discovery areas include Madhapur, Gachibowli, Kondapur, Kukatpally, Ameerpet and Miyapur.
 
-## Open decisions
+## 🧭 Open decisions
 
 1. Final MVP feature cut and release order.
 2. Exact role/permission matrix and module dependencies.
@@ -85,11 +106,11 @@ A small pilot of approximately five properties and 300–500 beds was previously
 11. Domain and trademark clearance for WENORAQ.
 12. Translation review ownership, release completeness criteria, notification locale policy and PDF font validation.
 
-## Decision log
+## 🧭 Decision log
 
 Product: Accommodation Operating System. Customers: PG, hostel and co-living operators. Payer: business/tenant. Ownership: business → brands → properties. Resident access: responsive web + shared Android app. Architecture: Next.js web, NestJS modular monolith, React Native + Expo, PostgreSQL, REST + GraphQL, Socket.IO. Tenant isolation: hybrid shared/dedicated database capability. File storage: provider-neutral abstraction, private local filesystem first, optional self-hosted object storage later. UI: Tailwind + shadcn/ui + custom components. State: TanStack Query + Zustand; Redux Toolkit selectively. Authentication: custom NestJS module, methods introduced progressively. Commercial pricing and bed calculation: deferred. Cost: mandatory zero-cost policy.
 
-## Additional documentation
+## 📁 Additional documentation
 
 - [Confirmed product and architecture decisions](PRODUCT_DECISIONS.md)
 - [File storage architecture](FILE_STORAGE.md)
@@ -99,6 +120,6 @@ Product: Accommodation Operating System. Customers: PG, hostel and co-living ope
 - [Documentation audit](DOCUMENTATION_AUDIT.md)
 
 
-## Detailed decision and module specifications
+## 🧭 Detailed decision and module specifications
 
 This document is a cross-cutting summary. The authoritative detailed decisions are maintained separately under [docs/decisions/](decisions/README.md), and each product capability has its own specification under [docs/modules/](modules/README.md). Consult the [Product Decision Register](PRODUCT_DECISIONS.md) for confirmed/deferred/open status. Avoid duplicating detailed module workflows here; update the focused specification first when scope changes.

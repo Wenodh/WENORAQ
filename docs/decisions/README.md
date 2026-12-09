@@ -1,5 +1,20 @@
 # WENORAQ — Detailed Decision Records
 
+<!-- WENORAQ_VISUAL_LAYER -->
+> 🏡 **WENORAQ · Knowledge Base** &nbsp;|&nbsp; 📘 `docs/decisions/README.md`
+>
+> [!TIP]
+> **Reading guide:** Use the visual map below to navigate this document. Decision status and deferred items remain authoritative; diagrams explain relationships but do not create new approvals.
+
+### 🗺️ Visual guide
+
+```mermaid
+mindmap
+  root((WENORAQ — Detailed Decision Records))
+   "✨ Related specifications"
+   "🧭 Governance"
+```
+
 This directory contains one authoritative record for every product decision made during discovery. Chronological decision IDs D01–D39 follow the conversation order. Each document records status, selected direction, alternatives, business rules, implementation/security implications and deferred items.
 
 **Status labels matter:** Confirmed means explicitly selected. Confirmed scope means the capability scope was selected, not that it is implemented. Deferred means no option was selected. Confirmed direction means the architecture/product direction was selected but implementation details remain open.
@@ -48,7 +63,7 @@ This directory contains one authoritative record for every product decision made
 
 D06's technical implementation recommendation is documented separately in [Internationalization and Localization](../modules/INTERNATIONALIZATION.md). The library choice remains a proposed implementation direction until package/version/licence validation.
 
-## Related specifications
+## ✨ Related specifications
 
 - [Module specifications](../modules/README.md) — detailed functional scope for each business module.
 - [Resident management and identity](../modules/RESIDENT_MANAGEMENT_AND_IDENTITY.md) — detailed registration, identity, account, portal and reference workflows.
@@ -57,6 +72,6 @@ D06's technical implementation recommendation is documented separately in [Inter
 - [Product decision register](../PRODUCT_DECISIONS.md) — concise status index.
 - [Architecture](../ARCHITECTURE.md), [data model](../DATA_MODEL.md), [security and privacy](../SECURITY_PRIVACY.md), [subscriptions](../SUBSCRIPTIONS.md), [file storage](../FILE_STORAGE.md) and [free-only policy](../FREE_ONLY_POLICY.md) — cross-cutting specifications.
 
-## Governance
+## 🧭 Governance
 
 Update the relevant Dxx record first when a decision changes. Then update this index, the product decision register and all dependent specifications. Never turn a recommendation, example price or deferred alternative into an approved requirement without explicit product-owner confirmation. “Complete” describes intended scope, not an MVP delivery commitment or implemented functionality.

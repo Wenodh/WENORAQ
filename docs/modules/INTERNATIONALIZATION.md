@@ -1,8 +1,29 @@
 # WENORAQ — Internationalization and Localization
 
+<!-- WENORAQ_VISUAL_LAYER -->
+> 🏡 **WENORAQ · Knowledge Base** &nbsp;|&nbsp; 📘 `docs/modules/INTERNATIONALIZATION.md`
+>
+> [!TIP]
+> **Reading guide:** Use the visual map below to navigate this document. Decision status and deferred items remain authoritative; diagrams explain relationships but do not create new approvals.
+
+### 🗺️ Visual guide
+
+```mermaid
+mindmap
+  root((WENORAQ — Internationalization and Localization))
+   "🌐 1. Goals and initial locales"
+   "🌐 2. Confirmed language hierarchy"
+   "🏗️ 3. Proposed library architecture"
+   "⏳ Alternatives"
+   "🌐 4. Translation resources"
+   "🔐 5. Configuration and preference data"
+   "✨ 6. Formatting and content rules"
+   "🏗️ 7. Backend, API and notifications"
+```
+
 **Status:** Product language model confirmed by D06. Technical library selection is a proposed implementation direction, not an installed or verified dependency.
 
-## 1. Goals and initial locales
+## 🌐 1. Goals and initial locales
 
 Support the management web app, resident portal and shared Android app with shared translation resources.
 
@@ -13,7 +34,7 @@ Initial locales:
 
 Later candidates: Tamil (`ta-IN`), Kannada (`kn-IN`) and Malayalam (`ml-IN`). Each new locale needs human translation review, font/layout testing and release approval.
 
-## 2. Confirmed language hierarchy
+## 🌐 2. Confirmed language hierarchy
 
 D06 confirms:
 1. Platform Super Admin maintains the supported-language catalogue.
@@ -31,7 +52,7 @@ Suggested resolution order:
 
 A saved preference takes precedence over automatic detection. If a parent later disables that locale, ask the user to select another permitted locale and use the configured fallback. Keep language separate from timezone, currency, country and tenant identity. Initial property timezone remains `Asia/Kolkata`.
 
-## 3. Proposed library architecture
+## 🏗️ 3. Proposed library architecture
 
 **Recommended direction: i18next ecosystem**
 - `i18next`: translation engine, fallback, interpolation, pluralisation and language resolution.
@@ -42,7 +63,7 @@ A saved preference takes precedence over automatic detection. If a parent later 
 
 This is a proposal, not approval to install packages without checks. Before adoption, verify current versions, licences, maintenance, Next.js App Router and Expo compatibility, React Native runtime support and transitive dependencies under [FREE_ONLY_POLICY.md](../FREE_ONLY_POLICY.md). No paid translation API or hosted translation service is approved.
 
-### Alternatives
+### ⏳ Alternatives
 
 | Library | Strength | Assessment |
 |---|---|---|
@@ -54,7 +75,7 @@ This is a proposal, not approval to install packages without checks. Before adop
 
 Choose one translation engine. Do not install multiple engines in parallel.
 
-## 4. Translation resources
+## 🌐 4. Translation resources
 
 Keep translation resources in Git initially. Use JSON namespaces organised by locale and feature. Share the same keys/resources across web and Android, ideally through a shared workspace package.
 
@@ -92,11 +113,11 @@ Rules:
 - Detect missing keys in development/CI; do not silently add missing keys in production.
 - English is the fallback, not a substitute for complete Telugu/Hindi translations at release.
 
-## 5. Configuration and preference data
+## 🔐 5. Configuration and preference data
 
 Conceptual data includes the platform locale catalogue, business enabled locales/default, brand/property permitted subsets/defaults, and user preferred locale. Store BCP 47 locale codes, not translated language names. Validate the effective locale server-side. Detection metadata should be minimal; do not create unnecessary device fingerprints.
 
-## 6. Formatting and content rules
+## ✨ 6. Formatting and content rules
 
 Use native `Intl.DateTimeFormat`, `Intl.NumberFormat` and `Intl.RelativeTimeFormat`.
 - Store timestamps as UTC instants; format using property timezone and user locale.
@@ -107,13 +128,13 @@ Use native `Intl.DateTimeFormat`, `Intl.NumberFormat` and `Intl.RelativeTimeForm
 
 Never translate or rewrite resident/staff/owner names, property/business names, addresses, phone numbers, signed agreements, identity data or user-generated complaints/messages/notes. Preserve original content and language metadata. Any future translation must be a separately labelled derivative with provenance.
 
-## 7. Backend, API and notifications
+## 🏗️ 7. Backend, API and notifications
 
 Return stable machine-readable API error codes and structured parameters, not hardcoded English sentences. Clients map error codes to localised messages. Localise in-app, email, push and scheduled notification templates using the recipient's permitted preference or the property's default. Record the locale used where reproducibility/audit requires it. Do not automatically translate legal or contractual documents.
 
 Keep enum values language-neutral (for example, `ACTIVE`, `CHECKED_OUT`, `PENDING`). Translate display labels only; never persist translated labels as business state.
 
-## 8. Typography, layout and accessibility
+## 👥 8. Typography, layout and accessibility
 
 - Use fonts with complete Latin, Telugu and Devanagari glyph coverage. Noto Sans families are candidates; verify exact font licences before bundling.
 - Test Telugu conjuncts, vowel signs, line-height, clipping, forms, tables and PDF rendering.
@@ -122,13 +143,13 @@ Keep enum values language-neutral (for example, `ACTIVE`, `CHECKED_OUT`, `PENDIN
 - Plan for RTL capability only when an RTL locale is in scope; do not add unnecessary initial complexity.
 - Test web and Android rendering separately.
 
-## 9. Translation workflow
+## 🌐 9. Translation workflow
 
 Initially: developers maintain English source keys; Telugu/Hindi translations are human-reviewed; CI checks resource shape, missing keys, interpolation variables, plural forms and fallback behaviour; changes are committed through Git.
 
 When translation volume justifies it, evaluate self-hosted Weblate as an optional open-source translation-management platform. It is not required at launch. Hosting, maintenance, backups and licence must pass free-only review. No paid translation SaaS or machine-translation API is approved.
 
-## 10. Acceptance criteria
+## ✅ 10. Acceptance criteria
 
 - All supported locales load on web and Android.
 - Saved preference overrides device/browser detection.
@@ -143,7 +164,7 @@ When translation volume justifies it, evaluate self-hosted Weblate as an optiona
 - API errors are language-neutral and mapped to localised client messages.
 - No paid or metered translation service is required for core functionality.
 
-## 11. Phased delivery
+## 🗺️ 11. Phased delivery
 
 **Foundation:** locale catalogue, user preference, i18next setup, English resources, formatting utilities and missing-key checks.
 
@@ -151,7 +172,7 @@ When translation volume justifies it, evaluate self-hosted Weblate as an optiona
 
 **Expansion:** Tamil, Kannada and Malayalam after translation review and UI testing; optional self-hosted Weblate only if justified.
 
-## 12. Related documents
+## 📁 12. Related documents
 
 - [D06 — Language and Localization](../decisions/06-language-localization.md)
 - [Product requirements](../PRD.md)

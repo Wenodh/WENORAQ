@@ -1,10 +1,31 @@
 # WENORAQ — Resident Management, Global Identity and Cross-Business References
 
+<!-- WENORAQ_VISUAL_LAYER -->
+> 🏡 **WENORAQ · Knowledge Base** &nbsp;|&nbsp; 📘 `docs/modules/RESIDENT_MANAGEMENT_AND_IDENTITY.md`
+>
+> [!TIP]
+> **Reading guide:** Use the visual map below to navigate this document. Decision status and deferred items remain authoritative; diagrams explain relationships but do not create new approvals.
+
+### 🗺️ Visual guide
+
+```mermaid
+mindmap
+  root((WENORAQ — Resident Management, Global Identity and Cross-Business Refe))
+   "🧭 1. Purpose and product principles"
+   "🧭 2. Confirmed product decisions"
+   "🔐 3. Identity model and identifier"
+   "🔐 3.1 Global resident identity"
+   "👥 3.2 Business-specific resident profile"
+   "✨ 3.3 Contact details"
+   "👥 4. Resident registration and bed assignment"
+   "✨ 4.1 Admin-led registration"
+```
+
 **Status:** Proposed detailed module specification based on confirmed product-owner choices.  
 **Scope:** Global resident identity, business-specific resident profiles, registration, bed assignment, optional resident accounts, onboarding, authentication, identity matching, resident portal history, cross-business references, disputes, retention, privacy and audit.  
 **Implementation status:** Documentation only. This document does not claim that any workflow or database entity is implemented.
 
-## 1. Purpose and product principles
+## 🧭 1. Purpose and product principles
 
 WENORAQ serves accommodation operators (PGs, hostels and co-living properties) while giving residents a consistent identity and experience across participating businesses.
 
@@ -25,7 +46,7 @@ The following principles govern the design:
 - **History with lifecycle controls:** preserve required records, but apply category-specific retention and deletion rules.
 - **Tenant isolation remains mandatory:** a global resident identifier is not a cross-tenant data-access permission.
 
-## 2. Confirmed product decisions
+## 🧭 2. Confirmed product decisions
 
 The following are selected directions, not claims of implementation.
 
@@ -50,9 +71,9 @@ The following are selected directions, not claims of implementation.
 
 The exact mandatory registration fields, retention periods, invitation expiry, OTP limits and reference access expiry remain configuration or policy decisions. Recommendations in this document are not automatically approved where marked **Proposed**.
 
-## 3. Identity model and identifier
+## 🔐 3. Identity model and identifier
 
-### 3.1 Global resident identity
+### 🔐 3.1 Global resident identity
 
 Create one platform-level identity record per person once identity ownership has been sufficiently established.
 
@@ -69,7 +90,7 @@ The identifier is:
 
 Avoid sequential IDs if enumeration would expose resident volumes or enable unwanted discovery. A human-friendly code can be generated from a non-enumerable internal identifier.
 
-### 3.2 Business-specific resident profile
+### 👥 3.2 Business-specific resident profile
 
 Each tenant maintains its own resident profile. The profile contains the minimum information the business needs to operate its accommodation relationship.
 
@@ -81,7 +102,7 @@ A business-specific profile must not expose:
 
 Global identity linkage is maintained by trusted platform services, not by client-supplied resident IDs.
 
-### 3.3 Contact details
+### ✨ 3.3 Contact details
 
 A resident may have multiple contact methods over time:
 - Mobile number(s), each with verification state and verification timestamp.
@@ -91,9 +112,9 @@ A resident may have multiple contact methods over time:
 
 Do not assume a phone number belongs permanently to one person. Support recycled numbers, shared family numbers, incorrect data entry, changed numbers and contact reassignment. A verified contact proves control at a point in time; it is not conclusive proof of civil identity.
 
-## 4. Resident registration and bed assignment
+## 👥 4. Resident registration and bed assignment
 
-### 4.1 Admin-led registration
+### ✨ 4.1 Admin-led registration
 
 The admin workflow is designed around the real accommodation operation: select an available bed, register the person who will occupy it, record required details, and create a stay/assignment.
 
@@ -110,7 +131,7 @@ The registration flow should:
 
 Bed allocation must use the occupancy rules in the resident lifecycle and data-model specifications. Prevent overlapping active assignments. Room/bed transfers close the old assignment and create a new one; they do not overwrite history.
 
-### 4.2 Recommended field policy
+### ✨ 4.2 Recommended field policy
 
 The final field list must be purpose-limited and reviewed with actual operator workflows. Suggested initial policy:
 
@@ -131,7 +152,7 @@ The final field list must be purpose-limited and reviewed with actual operator w
 
 The product owner has not explicitly approved every field as mandatory. Do not convert recommendations into hard validation without a separate decision.
 
-### 4.3 Identity documents and Aadhaar
+### 🔐 4.3 Identity documents and Aadhaar
 
 Aadhaar is **not mandatory** and is **not** the WENORAQ resident ID. Provide suitable alternative identity-verification methods where verification is needed.
 
@@ -148,7 +169,7 @@ For any identity document:
 
 This specification is product/technical guidance, not legal advice or a compliance certification.
 
-## 5. Stay and bed assignment records
+## ✨ 5. Stay and bed assignment records
 
 Keep identity separate from each accommodation period.
 
@@ -165,9 +186,9 @@ A `ResidentStay` should represent the resident's relationship with a specific te
 
 A resident may have many stays, including multiple stays with the same business. Preserve immutable event history for check-in, transfer, renewal, checkout and financial settlement. Do not store property-specific operational facts as permanent global identity attributes.
 
-## 6. Account lifecycle and onboarding
+## 👥 6. Account lifecycle and onboarding
 
-### 6.1 Account optionality
+### 👥 6.1 Account optionality
 
 Resident profile, stay and bed assignment are valid without an activated resident account. The admin must be able to complete operational registration and check-in without the resident installing the app or completing OTP verification.
 
@@ -180,7 +201,7 @@ Maintain separate state machines for:
 
 An active stay does not imply an active login. An account that is locked or inactive does not automatically terminate a stay.
 
-### 6.2 Admin invitation
+### ✨ 6.2 Admin invitation
 
 Recommended flow:
 1. Admin requests an invitation from the resident profile.
@@ -193,7 +214,7 @@ Recommended flow:
 
 Never generate a permanent password for an admin to send to a resident. Never put passwords, raw OTPs or reusable tokens in logs. Invitation expiry and resend limits are **Proposed configuration** and must be set before launch.
 
-### 6.3 Resident self-registration
+### 👥 6.3 Resident self-registration
 
 A person can create a global WENORAQ account independently. Account creation alone grants no access to any business, property, stay, document or resident profile.
 
@@ -205,7 +226,7 @@ To join a property, the resident must:
 
 An association request must not reveal whether a particular person already exists at another business.
 
-### 6.4 Existing resident account
+### 👥 6.4 Existing resident account
 
 When a business registers a person whose contact may match an existing global identity:
 - Show the business only a neutral outcome such as “verification required” or “possible match cannot be confirmed.”
@@ -216,7 +237,7 @@ When a business registers a person whose contact may match an existing global id
 
 A resident may later complete a controlled identity-linking process. Duplicate resolution and global identity merge are privileged, auditable operations; tenant admins cannot merge global identities.
 
-## 7. Authentication
+## 🔐 7. Authentication
 
 The selected direction is password + OTP:
 - Password-based login is the default.
@@ -234,9 +255,9 @@ Security requirements:
 - Do not require paid OTP delivery for core accommodation operations.
 - Keep OTP delivery behind an adapter; provider, channel, free-only feasibility and deliverability are unresolved implementation decisions.
 
-## 8. Unified resident portal
+## 👥 8. Unified resident portal
 
-### 8.1 Resident view
+### 👥 8.1 Resident view
 
 The resident dashboard automatically displays the resident's own current and previous WENORAQ stays, separated by business and property.
 
@@ -250,7 +271,7 @@ Subject to permissions, retention and document lifecycle, residents may access:
 
 Former stays are read-only for ordinary historical operations. Where a correction is needed, use an auditable correction process rather than silently editing historical facts.
 
-### 8.2 Strict exclusions
+### ✨ 8.2 Strict exclusions
 
 The resident portal must not expose:
 - Internal staff notes or private owner remarks.
@@ -262,7 +283,7 @@ The resident portal must not expose:
 
 The resident can see their own records, but global identity does not bypass the source business's lawful retention, access and disclosure controls. If a record is legally required to be withheld or deleted, the portal must reflect that policy.
 
-### 8.3 Business view
+### ✨ 8.3 Business view
 
 A business sees only:
 - Its own resident profiles and stays.
@@ -271,9 +292,9 @@ A business sees only:
 
 It cannot search global resident history, enumerate other businesses or infer whether the resident has stayed elsewhere.
 
-## 9. Cross-business reference workflow
+## 🔐 9. Cross-business reference workflow
 
-### 9.1 Purpose and limits
+### ✨ 9.1 Purpose and limits
 
 References provide a narrowly scoped, resident-authorised exchange of selected factual accommodation information. They are not a blacklist, risk score, behavioural ranking or general-purpose data-sharing mechanism.
 
@@ -285,7 +306,7 @@ Both the resident and a new business may initiate a request. Each request must i
 - The consent text/version and time.
 - Request expiry and current status.
 
-### 9.2 Workflow
+### ✨ 9.2 Workflow
 
 1. **Initiation:** resident or new business creates a reference request.
 2. **Resident authorisation:** resident receives a clear explanation of recipient, purpose, fields and duration, then authorises that specific request. No blanket future consent.
@@ -300,7 +321,7 @@ Both the resident and a new business may initiate a request. Each request must i
 
 Consent by the resident does not force the previous business to participate. Approval by the previous business does not authorise disclosure to any recipient other than the one named in the request.
 
-### 9.3 Permitted structured fields
+### ✨ 9.3 Permitted structured fields
 
 The initial allowed reference schema is limited to:
 
@@ -320,7 +341,7 @@ Do not add free-text comments, owner ratings, behavioural scores, subjective lab
 
 Each field should have provenance: source tenant/stay, author/approver, evidence reference, recorded time, as-of date, status and dispute state. A value must not be labelled “verified” merely because a business user entered it.
 
-### 9.4 Disputes
+### ✨ 9.4 Disputes
 
 A resident can dispute any proposed field before it is disclosed. Disputes are field-specific.
 
@@ -335,7 +356,7 @@ Required behaviour:
 
 The precise review SLA and escalation path are **Open**. Do not block a new accommodation application while a reference is pending or disputed.
 
-### 9.5 Expiry and non-response
+### ✨ 9.5 Expiry and non-response
 
 Initial recommended request response deadline: **7 calendar days**. This is a proposed default, not an immutable legal rule.
 
@@ -346,13 +367,13 @@ Initial recommended request response deadline: **7 calendar days**. This is a pr
 - Keep the resident's accommodation application independent of the reference.
 - Permit a new request if appropriate, with fresh purpose-specific consent.
 
-### 9.6 Refusal
+### ✨ 9.6 Refusal
 
 Previous business participation is voluntary. The previous business may decline without disclosing a reason to the requesting business. Any internal decline reason remains private to the previous business.
 
 The recipient sees only a neutral status such as “No reference was provided.” It must not see or infer a negative reason. WENORAQ must not calculate a negative score from a refusal or missing reference.
 
-### 9.7 Access and retention
+### 👥 9.7 Access and retention
 
 Reference access must be limited to:
 - The named recipient business and authorised users.
@@ -362,7 +383,7 @@ Reference access must be limited to:
 
 No public URL, global search result or permanent cross-tenant link is allowed. Access must be revocable where legally/operationally appropriate and fully audited. Define reference expiry and downstream retention before launch.
 
-## 10. Suggested domain model
+## 🗄️ 10. Suggested domain model
 
 Conceptual entities only; validate against the complete schema before migration.
 
@@ -385,7 +406,7 @@ Conceptual entities only; validate against the complete schema before migration.
 
 Avoid one global table containing all business operational data. Do not make a global resident identity row a parent for unrestricted cross-tenant queries. The platform reference service should use narrowly scoped, explicit access paths.
 
-## 11. Tenant isolation and authorisation
+## 🔐 11. Tenant isolation and authorisation
 
 Every business-owned resident profile, stay, bed assignment, invoice, document and incident must be tenant-scoped directly or through a protected tenant-owned parent.
 
@@ -403,9 +424,9 @@ Enforce:
 
 A valid reference disclosure is a narrow exception implemented by a dedicated service, not a general permission to query another tenant.
 
-## 12. Security, privacy and audit requirements
+## 🔐 12. Security, privacy and audit requirements
 
-### 12.1 Sensitive actions to audit
+### ✨ 12.1 Sensitive actions to audit
 
 At minimum:
 - Resident identity creation and linking.
@@ -424,7 +445,7 @@ At minimum:
 
 Audit records should identify actor, tenant/scope, action, target, timestamp, outcome, reason where required and correlation ID. Do not put passwords, OTPs, full identity document numbers or unnecessary personal data in logs.
 
-### 12.2 Data protection controls
+### 🗄️ 12.2 Data protection controls
 
 - Data minimisation and purpose limitation.
 - Encryption in transit and at rest where supported by the deployment.
@@ -439,7 +460,7 @@ Audit records should identify actor, tenant/scope, action, target, timestamp, ou
 
 Obtain Indian legal review of applicable data-protection, Aadhaar, accommodation, financial-record and contractual obligations before launch. This document is not a legal opinion or compliance guarantee.
 
-## 13. Retention and deletion policy
+## ✨ 13. Retention and deletion policy
 
 Do not apply one retention period to all resident data. Define a platform retention catalogue with separate classes, including:
 - Global identity and account data.
@@ -465,7 +486,7 @@ At expiry:
 
 A resident account closure must not automatically erase financial or contractual records that must lawfully be retained. Conversely, a legal retention requirement for one record category must not justify indefinite retention of every identity document and profile field.
 
-## 14. Error handling and edge cases
+## ✨ 14. Error handling and edge cases
 
 The implementation must explicitly handle:
 - Shared family mobile numbers.
@@ -490,11 +511,11 @@ The implementation must explicitly handle:
 
 All operations must fail closed for disclosure and linking. Operational registration should remain available where safe even if account activation or cross-business reference workflows are unavailable.
 
-## 15. Recommended delivery sequence
+## 🗺️ 15. Recommended delivery sequence
 
 Do not build the entire cross-business workflow before core resident operations work.
 
-### Phase 1 — Tenant-scoped resident operations
+### 🗺️ Phase 1 — Tenant-scoped resident operations
 - Resident business profile.
 - Resident registration.
 - Stay lifecycle and bed assignment.
@@ -503,7 +524,7 @@ Do not build the entire cross-business workflow before core resident operations 
 - Audit foundation.
 - No global search or reference disclosure.
 
-### Phase 2 — Global identity and optional account
+### 🔐 Phase 2 — Global identity and optional account
 - Global identity service.
 - Contact verification.
 - Admin invitations.
@@ -512,14 +533,14 @@ Do not build the entire cross-business workflow before core resident operations 
 - Password + OTP authentication.
 - Account/session lifecycle.
 
-### Phase 3 — Resident portal
+### 🗺️ Phase 3 — Resident portal
 - Unified resident dashboard.
 - Own current and previous stays.
 - Own invoices, receipts and permitted documents.
 - Read-only historical view and correction workflow.
 - Strong tenant-boundary tests.
 
-### Phase 4 — Cross-business references
+### 🔐 Phase 4 — Cross-business references
 - Purpose-specific request and consent.
 - Structured reference schema and provenance.
 - Previous-business voluntary review/decline.
@@ -527,7 +548,7 @@ Do not build the entire cross-business workflow before core resident operations 
 - Explicit approval and private disclosure.
 - Expiry, access audit and retention controls.
 
-### Phase 5 — Hardening
+### 🗺️ Phase 5 — Hardening
 - Identity merge support workflow.
 - Abuse/rate-limit monitoring.
 - Data export and deletion workflows.
@@ -535,11 +556,11 @@ Do not build the entire cross-business workflow before core resident operations 
 - Cross-tenant penetration and negative tests.
 - Backup/restore and disaster-recovery validation.
 
-## 16. Acceptance criteria
+## ✅ 16. Acceptance criteria
 
 The module is not ready for production until the following can be demonstrated:
 
-### Identity and registration
+### 🔐 Identity and registration
 - A resident can be registered and checked in without an activated account.
 - A WENORAQ Resident ID is generated and is not derived from a contact or identity-document number.
 - A business cannot see whether a possible global match belongs to another business.
@@ -547,20 +568,20 @@ The module is not ready for production until the following can be demonstrated:
 - Identity linking requires successful verification and an auditable operation.
 - Aadhaar is not mandatory and is not used as the global identifier.
 
-### Account and onboarding
+### 👥 Account and onboarding
 - Admin invitation and resident self-registration both work.
 - Account creation alone grants no property access.
 - Invitations are purpose-bound, single-use and expire.
 - OTP and recovery flows are rate-limited and do not reveal account existence.
 - A resident can have a stay without a login and an account without a current stay.
 
-### Portal and tenant isolation
+### 👥 Portal and tenant isolation
 - A resident sees their own permitted current and previous stays.
 - Business A cannot access Business B's private profile, financial records, documents or internal notes.
 - A global identity does not bypass tenant authorization.
 - Former stay records are read-only except through audited correction workflows.
 
-### References
+### 🔐 References
 - Resident or new business can initiate a request.
 - A specific resident authorisation is required for every request.
 - Previous business can voluntarily decline.
@@ -571,14 +592,14 @@ The module is not ready for production until the following can be demonstrated:
 - Missing/declined references do not generate negative inference.
 - Recipient access is limited, private, time-bound and audited.
 
-### Privacy and operations
+### 🔐 Privacy and operations
 - Retention differs by record category and is enforceable.
 - Deletion, anonymisation, legal hold and backup expiry are documented and tested.
 - Sensitive access and changes are auditable.
 - Cross-tenant negative tests cover APIs, GraphQL, search, exports, files, realtime and background jobs.
 - No paid OTP, messaging or storage service is a mandatory dependency under the WENORAQ free-only policy.
 
-## 17. Open implementation decisions
+## 🧭 17. Open implementation decisions
 
 These items must be resolved before the relevant release; do not silently assume they are approved:
 
@@ -595,7 +616,7 @@ These items must be resolved before the relevant release; do not silently assume
 11. Whether former residents can initiate new reference requests after account closure.
 12. Detailed role/permission matrix for resident and reference operations.
 
-## 18. Related specifications
+## ✨ 18. Related specifications
 
 - [Resident lifecycle decision](../decisions/08-resident-lifecycle.md)
 - [Global identity and onboarding decision](../decisions/37-global-resident-identity-and-onboarding.md)

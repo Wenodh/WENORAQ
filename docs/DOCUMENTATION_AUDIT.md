@@ -1,12 +1,30 @@
 # WENORAQ — Documentation Consistency Audit
 
+<!-- WENORAQ_VISUAL_LAYER -->
+> 🏡 **WENORAQ · Knowledge Base** &nbsp;|&nbsp; 📘 `docs/DOCUMENTATION_AUDIT.md`
+>
+> [!TIP]
+> **Reading guide:** Use the visual map below to navigate this document. Decision status and deferred items remain authoritative; diagrams explain relationships but do not create new approvals.
+
+### 🗺️ Visual guide
+
+```mermaid
+mindmap
+  root((WENORAQ — Documentation Consistency Audit))
+   "🧭 Scope reviewed"
+   "✨ Corrections applied"
+   "🧭 Findings still requiring product or engineering decisions"
+   "✨ Implementation readiness gaps"
+   "✨ Review rule"
+```
+
 **Status:** Findings and remediation plan. This is a documentation review, not an application security audit, legal review or implementation verification.
 
-## Scope reviewed
+## 🧭 Scope reviewed
 
 Repository entry points and cross-cutting product/technical specifications, the D01–D39 decision index, resident identity module, D06 language decision and free-only policy.
 
-## Corrections applied
+## ✨ Corrections applied
 
 1. Reaffirmed the current free-only constraint. No ₹5,000/month infrastructure allowance or paid-service exception is approved.
 2. Added a dedicated internationalization specification for the confirmed D06 language model and proposed i18next-based implementation.
@@ -17,7 +35,7 @@ Repository entry points and cross-cutting product/technical specifications, the 
 7. Added cross-links from D06 and D08 to their detailed specifications.
 8. Clarified that tenant domains are branding/routing contexts and do not establish resident identity or authorisation.
 
-## Findings still requiring product or engineering decisions
+## 🧭 Findings still requiring product or engineering decisions
 
 - Final MVP feature cut and release sequence.
 - Final role/permission matrix and module dependency graph.
@@ -32,10 +50,10 @@ Repository entry points and cross-cutting product/technical specifications, the 
 - Legal review of privacy notices, Aadhaar handling, retention, customer contracts and data processing before production.
 - Domain, trademark and app-store name availability.
 
-## Implementation readiness gaps
+## ✨ Implementation readiness gaps
 
 Documentation is not proof of implementation. Before production, validate package licences/versions, complete database relationships and migrations, define API contracts, implement tenant isolation and negative tests, test backup restoration, and run relevant lint/typecheck/test/build pipelines.
 
-## Review rule
+## ✨ Review rule
 
 When a finding is resolved, update its authoritative decision or module specification first, then the decision register and dependent documents. Preserve Confirmed, Proposed, Deferred, Open and Not implemented statuses. Do not promote an implementation recommendation to a product decision without explicit owner approval.

@@ -1,12 +1,33 @@
 # WENORAQ
 
+<!-- WENORAQ_VISUAL_LAYER -->
+> 🏡 **WENORAQ · Knowledge Base** &nbsp;|&nbsp; 📘 `README.md`
+>
+> [!TIP]
+> **Reading guide:** Use the visual map below to navigate this document. Decision status and deferred items remain authoritative; diagrams explain relationships but do not create new approvals.
+
+### 🗺️ Visual guide
+
+```mermaid
+mindmap
+  root((WENORAQ))
+   "✨ Start here"
+   "✨ Product direction"
+   "🏗️ Confirmed technology direction"
+   "📁 Documentation map"
+   "🧭 Decisions"
+   "✨ Product modules"
+   "✨ Cross-cutting specifications"
+   "✨ Repository structure"
+```
+
 **Where better living begins.**
 
 WENORAQ is a documentation-first project for a multi-tenant, white-label **Accommodation Operating System** for PGs, student and working-professional hostels, and co-living operators.
 
 > **Status:** Product discovery and foundation. This repository currently contains a product landing page and planning documents. No production operational application, backend, database, authentication, storage service or Android app has been implemented.
 
-## Start here
+## ✨ Start here
 - [Product vision](docs/PRODUCT_VISION.md)
 - [Product decision register](docs/PRODUCT_DECISIONS.md) — concise index and decision status
 - [Detailed decisions](docs/decisions/README.md) — one in-depth document per major decision
@@ -16,7 +37,7 @@ WENORAQ is a documentation-first project for a multi-tenant, white-label **Accom
 - [Internationalization and localization](docs/modules/INTERNATIONALIZATION.md)
 - [Documentation audit](docs/DOCUMENTATION_AUDIT.md) — findings and remaining gaps
 
-## Product direction
+## ✨ Product direction
 - **Brand:** WENORAQ
 - **Tagline:** Where better living begins.
 - **Category:** Accommodation Operating System
@@ -27,7 +48,7 @@ WENORAQ is a documentation-first project for a multi-tenant, white-label **Accom
 - **Experience:** Responsive web application and one shared Android app using common backend APIs.
 - **Branding:** White-label tenant/property experience, platform subdomains and verified customer-owned domains.
 
-## Confirmed technology direction
+## 🏗️ Confirmed technology direction
 - Web: Next.js + React + TypeScript.
 - Backend: NestJS modular monolith.
 - Android: React Native + Expo + TypeScript.
@@ -41,9 +62,9 @@ WENORAQ is a documentation-first project for a multi-tenant, white-label **Accom
 
 These are documented directions, not implemented dependencies. All technology choices must pass [FREE_ONLY_POLICY.md](docs/FREE_ONLY_POLICY.md).
 
-## Documentation map
+## 📁 Documentation map
 
-### Decisions
+### 🧭 Decisions
 See [docs/decisions/README.md](docs/decisions/README.md) for detailed records of:
 1. Business, brand and property ownership.
 2. User access, roles and permissions.
@@ -54,7 +75,7 @@ See [docs/decisions/README.md](docs/decisions/README.md) for detailed records of
 7. Authentication, API and realtime.
 8. Platform Super Administration.
 
-### Product modules
+### ✨ Product modules
 See [docs/modules/README.md](docs/modules/README.md) for separate specifications covering:
 - Food and mess
 - Infrastructure and utilities
@@ -71,7 +92,7 @@ See [docs/modules/README.md](docs/modules/README.md) for separate specifications
 - Resident community and engagement
 - Reports and analytics
 
-### Cross-cutting specifications
+### ✨ Cross-cutting specifications
 - [Product vision](docs/PRODUCT_VISION.md)
 - [Product requirements (PRD)](docs/PRD.md)
 - [System architecture](docs/ARCHITECTURE.md)
@@ -84,7 +105,7 @@ See [docs/modules/README.md](docs/modules/README.md) for separate specifications
 - [Facilities, rooms and equipment](docs/FACILITIES_EQUIPMENT.md)
 - [Mandatory free-only technology policy](docs/FREE_ONLY_POLICY.md)
 
-## Repository structure
+## ✨ Repository structure
 ```text
 WENORAQ/
 ├── src/app/                 # Next.js landing page
@@ -96,7 +117,7 @@ WENORAQ/
 └── README.md
 ```
 
-## Run the landing page
+## ✨ Run the landing page
 Requirements: Node.js 20.9 or newer.
 ```bash
 pnpm install
@@ -104,7 +125,7 @@ pnpm dev
 ``
 Open http://localhost:3000. This is a static product/brand introduction; operational features are not implemented.
 
-## Development status
+## 🧭 Development status
 | Area | Status |
 |---|---|
 | Brand and product direction | Defined |
@@ -118,7 +139,7 @@ Open http://localhost:3000. This is a static product/brand introduction; operati
 | Android application | Not started |
 | Domain, trademark and legal clearance | Not verified |
 
-## Important
+## ✨ Important
 WENORAQ is the selected working brand. Domain ownership, trademark clearance and app-store name availability have not been established. Proposed domain examples must not be treated as registered or available.
 
 ---

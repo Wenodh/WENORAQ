@@ -1,16 +1,36 @@
 # D37 — Global Resident Identity and Onboarding
 
+<!-- WENORAQ_VISUAL_LAYER -->
+> 🏡 **WENORAQ · Knowledge Base** &nbsp;|&nbsp; 📘 `docs/decisions/37-global-resident-identity-and-onboarding.md`
+>
+> [!TIP]
+> **Reading guide:** Use the visual map below to navigate this document. Decision status and deferred items remain authoritative; diagrams explain relationships but do not create new approvals.
+
+### 🗺️ Visual guide
+
+```mermaid
+mindmap
+  root((D37 — Global Resident Identity and Onboarding))
+   "🧭 Decision"
+   "✨ Confirmed requirements"
+   "⏳ Alternatives considered"
+   "✨ Required domain boundaries"
+   "🔐 Security and privacy requirements"
+   "⏳ Deferred implementation details"
+   "✅ Acceptance criteria"
+```
+
 **Status:** Confirmed  
 **Decision area:** Resident identity, registration, account optionality, onboarding and authentication  
 **Related specification:** [Resident Management, Global Identity and Cross-Business References](../modules/RESIDENT_MANAGEMENT_AND_IDENTITY.md)
 
-## Decision
+## 🧭 Decision
 
 WENORAQ will provide one global resident identity across the platform, while keeping each accommodation business's resident profile and operational records tenant-scoped.
 
 A resident profile and accommodation stay do not require an activated resident login. Both admin-initiated invitations and resident self-registration are supported. Possible duplicate identities must be verified before linking.
 
-## Confirmed requirements
+## ✨ Confirmed requirements
 
 1. WENORAQ generates a permanent platform-level Resident ID. It is not derived from Aadhaar, mobile number, email, name or date of birth.
 2. Aadhaar is not mandatory and is not the global resident identifier. Any future Aadhaar verification must undergo applicable legal/UIDAI review and provide lawful alternatives where required.
@@ -23,7 +43,7 @@ A resident profile and accommodation stay do not require an activated resident l
 9. Password + OTP is the selected authentication direction. Password login is the default; OTP supports activation, recovery and selected sensitive actions. Optional passwordless OTP or Google sign-in may be considered later.
 10. One resident account can access the resident's own permitted records across multiple businesses. This does not grant any business cross-tenant access.
 
-## Alternatives considered
+## ⏳ Alternatives considered
 
 - Aadhaar as mandatory unique resident ID — rejected; excessive coupling and legal/privacy risk.
 - Mobile number as global unique ID — rejected; numbers can be shared, recycled or changed.
@@ -32,7 +52,7 @@ A resident profile and accommodation stay do not require an activated resident l
 - Admin-only or self-registration-only onboarding — rejected in favour of both paths.
 - OTP-only login — not selected; password + OTP provides a flexible staged approach.
 
-## Required domain boundaries
+## ✨ Required domain boundaries
 
 Separate:
 - Platform-level ResidentIdentity.
@@ -44,7 +64,7 @@ Separate:
 
 Do not make the global identity record a shortcut for unscoped resident queries. Tenant data isolation and role/brand/property authorization remain mandatory.
 
-## Security and privacy requirements
+## 🔐 Security and privacy requirements
 
 - Never expose possible-match details to an unverified business admin.
 - Do not log passwords, OTPs, activation links or full identity-document numbers.
@@ -54,7 +74,7 @@ Do not make the global identity record a shortcut for unscoped resident queries.
 - Apply purpose limitation, data minimisation, private file access and category-specific retention.
 - Obtain legal review before production Aadhaar or sensitive identity-document workflows.
 
-## Deferred implementation details
+## ⏳ Deferred implementation details
 
 - Exact mandatory resident fields beyond mobile and core registration requirements.
 - Whether DOB, gender, photograph, address or emergency contact is necessary.
@@ -64,7 +84,7 @@ Do not make the global identity record a shortcut for unscoped resident queries.
 - Detailed identity merge and resident correction workflow.
 - Exact account recovery and session policies.
 
-## Acceptance criteria
+## ✅ Acceptance criteria
 
 - Resident can be registered and checked in without account activation or OTP verification.
 - A platform-generated Resident ID is stable and independent of contact details.

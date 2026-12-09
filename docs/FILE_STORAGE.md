@@ -1,8 +1,29 @@
 # WENORAQ — File Storage Architecture
 
+<!-- WENORAQ_VISUAL_LAYER -->
+> 🏡 **WENORAQ · Knowledge Base** &nbsp;|&nbsp; 📘 `docs/FILE_STORAGE.md`
+>
+> [!TIP]
+> **Reading guide:** Use the visual map below to navigate this document. Decision status and deferred items remain authoritative; diagrams explain relationships but do not create new approvals.
+
+### 🗺️ Visual guide
+
+```mermaid
+mindmap
+  root((WENORAQ — File Storage Architecture))
+   "🧭 1. Decision summary"
+   "✨ 2. Why this approach"
+   "📁 3. File categories and sensitivity"
+   "🏗️ 4. Logical architecture"
+   "📁 5. StorageService contract"
+   "🗄️ 6. File metadata model"
+   "📁 7. Upload lifecycle"
+   "👥 8. Download and access lifecycle"
+```
+
 **Status:** Proposed architecture decision. Documentation only; no storage implementation or provider has been approved by this document.
 
-## 1. Decision summary
+## 🧭 1. Decision summary
 
 WENORAQ will use a **storage-provider abstraction with a gradual hybrid rollout**:
 
@@ -17,7 +38,7 @@ This is a logical hybrid architecture, not a requirement to run multiple storage
 
 **No hosted paid storage, paid bandwidth, paid CDN or metered file API is approved.** The mandatory [free-only policy](FREE_ONLY_POLICY.md) applies to development, testing and production.
 
-## 2. Why this approach
+## ✨ 2. Why this approach
 
 WENORAQ will handle private and operational files belonging to independent accommodation businesses. The application needs secure access control, durable metadata, backup/restore, tenant isolation and portability.
 
@@ -30,7 +51,7 @@ WENORAQ will handle private and operational files belonging to independent accom
 
 The abstraction is the important long-term decision. The first physical implementation can remain simple.
 
-## 3. File categories and sensitivity
+## 📁 3. File categories and sensitivity
 
 Expected categories include:
 
@@ -56,7 +77,7 @@ Suggested sensitivity classes:
 
 Default every upload to private. Public exposure must be an explicit, separately authorised publishing action.
 
-## 4. Logical architecture
+## 🏗️ 4. Logical architecture
 
 ```text
 Web / Android
@@ -84,7 +105,7 @@ single-object, narrowly scoped access capability (if supported safely)
 
 The client must never choose a storage path, bucket, tenant prefix or arbitrary object key. It receives an opaque file identifier and uses an authenticated application endpoint.
 
-## 5. StorageService contract
+## 📁 5. StorageService contract
 
 Keep application/domain modules dependent on a small provider-neutral interface. Exact TypeScript signatures will be designed during implementation, but the contract should cover:
 
@@ -101,7 +122,7 @@ The interface should use streams or bounded chunks for large files rather than l
 
 Use dependency injection in NestJS. Select an adapter through server-side configuration. Fail startup clearly if the configured adapter is invalid; do not silently fall back to a public or insecure location.
 
-## 6. File metadata model
+## 🗄️ 6. File metadata model
 
 Store file metadata in PostgreSQL; store binary content in the configured storage adapter.
 
@@ -128,7 +149,7 @@ Do not store raw filesystem paths or public URLs as canonical identifiers. A sto
 
 Keep upload attempts, access audit events and retention/deletion events separate from the file's current metadata where an event history is required.
 
-## 7. Upload lifecycle
+## 📁 7. Upload lifecycle
 
 Recommended flow:
 
@@ -145,7 +166,7 @@ Recommended flow:
 
 Do not let a client upload to an arbitrary path or overwrite an existing object's key. Use generated keys and immutable object identity.
 
-## 8. Download and access lifecycle
+## 👥 8. Download and access lifecycle
 
 - All private file reads require fresh server-side authorisation.
 - Resolve the file ID, then verify tenant membership, property scope, record relationship, module access and file status.
@@ -156,7 +177,7 @@ Do not let a client upload to an arbitrary path or overwrite an existing object'
 - Do not render untrusted HTML/SVG or active content inline. Prefer rasterised previews for user-uploaded images where appropriate.
 - Public files must be explicitly published and stored/served through a separate policy; never infer public status from a predictable URL.
 
-## 9. Tenant isolation and object-key strategy
+## 👥 9. Tenant isolation and object-key strategy
 
 A generated key may include a tenant partition for operations, but key naming is not a security boundary. Example conceptual structure:
 
@@ -175,7 +196,7 @@ Rules:
 - Cross-tenant negative tests must cover upload, overwrite, download, delete, preview, export and background processing.
 - Platform support access must be explicitly privileged, time-bounded where possible and audited.
 
-## 10. Local filesystem adapter requirements
+## 🏗️ 10. Local filesystem adapter requirements
 
 The initial local adapter is suitable for development and a controlled single-host environment only after backup and availability requirements are accepted.
 
@@ -193,7 +214,7 @@ The initial local adapter is suitable for development and a controlled single-ho
 
 Do not describe local storage as highly available. If the host is lost, recovery depends on verified backups.
 
-## 11. Future self-hosted object storage adapter
+## 📁 11. Future self-hosted object storage adapter
 
 When justified, evaluate self-hosted object storage such as MinIO or SeaweedFS as candidates, not pre-approved dependencies.
 
@@ -211,7 +232,7 @@ Before adoption, verify current:
 
 Do not assume that software is free simply because a source repository is public. Record the review in the technology register. Use private buckets, least-privilege service accounts, TLS and separate credentials per environment. Keep the management console off the public internet unless a justified protected access path exists.
 
-## 12. Temporary upload staging
+## 📁 12. Temporary upload staging
 
 Temporary local staging may be used for streaming, checksum verification, thumbnail generation or quarantine.
 
@@ -223,7 +244,7 @@ Temporary local staging may be used for streaming, checksum verification, thumbn
 - Do not log file contents or sensitive filenames.
 - Limit concurrent processing to protect memory, disk and CPU.
 
-## 13. Validation and content safety
+## ✅ 13. Validation and content safety
 
 - Allow-list extensions and expected media types by workflow.
 - Verify file signatures/magic bytes; reject mismatches.
@@ -236,7 +257,7 @@ Temporary local staging may be used for streaming, checksum verification, thumbn
 - Do not execute, macro-enable or automatically render uploaded files.
 - Record validation result and tool/version used where scanning is adopted.
 
-## 14. Retention, deletion and legal holds
+## ✨ 14. Retention, deletion and legal holds
 
 Retention is a domain and policy decision, not merely a storage lifecycle setting.
 
@@ -252,7 +273,7 @@ Retention is a domain and policy decision, not merely a storage lifecycle settin
 
 Never promise immediate erasure from every backup unless the backup design can guarantee it.
 
-## 15. Backup, restore and disaster recovery
+## ✨ 15. Backup, restore and disaster recovery
 
 Back up file metadata and binary objects as a coordinated system.
 
@@ -267,7 +288,7 @@ Back up file metadata and binary objects as a coordinated system.
 - Document recovery point objective (RPO) and recovery time objective (RTO) only after the deployment design and test evidence support them.
 - Do not claim high availability or disaster recovery based only on having a backup script.
 
-## 16. Observability and operations
+## ✨ 16. Observability and operations
 
 Track aggregate operational metrics without exposing personal file data:
 
@@ -282,7 +303,7 @@ Track aggregate operational metrics without exposing personal file data:
 
 Do not log document contents, credentials, signed URLs or unnecessary personal filenames. Apply retention and access controls to audit events.
 
-## 17. API design principles
+## 🏗️ 17. API design principles
 
 Potential API shape (illustrative, not implemented):
 
@@ -294,7 +315,7 @@ Potential API shape (illustrative, not implemented):
 
 The owning module should authorise purpose-specific operations. Avoid a generic endpoint that lets a caller attach arbitrary files to arbitrary entity IDs. Add idempotency for upload completion and deletion. Use pagination for file lists and never expose storage provider credentials.
 
-## 18. Migration between adapters
+## ✨ 18. Migration between adapters
 
 A migration must not change the public file ID or domain relationship.
 
@@ -310,7 +331,7 @@ A migration must not change the public file ID or domain relationship.
 
 Migration must be resumable and idempotent. Never delete the source before destination integrity is confirmed.
 
-## 19. Testing requirements
+## ✅ 19. Testing requirements
 
 - Unit tests for each adapter and provider-neutral contract.
 - Integration tests for upload, checksum, download, delete, retry and partial failure.
@@ -324,24 +345,24 @@ Migration must be resumable and idempotent. Never delete the source before desti
 - Backup restoration verifies both metadata and bytes.
 - Adapter contract tests run against every supported provider.
 
-## 20. Phased implementation
+## 🗺️ 20. Phased implementation
 
-### Phase 0 — Design
+### 🗺️ Phase 0 — Design
 Define file categories, sensitivity, ownership relationships, retention, size limits and access matrix. Review threat model and zero-cost deployment constraints.
 
-### Phase 1 — Local adapter
+### 🗺️ Phase 1 — Local adapter
 Implement StorageService, private local filesystem, metadata model, authenticated streaming, validation, audit events, cleanup and backup/restore tests. Keep code provider-neutral.
 
-### Phase 2 — Operational hardening
+### 🗺️ Phase 2 — Operational hardening
 Add quotas, lifecycle jobs, quarantine workflow, preview processing where justified, metrics, retention automation and restore drills.
 
-### Phase 3 — Self-hosted object storage
+### 🗺️ Phase 3 — Self-hosted object storage
 Only after measured need: select a verified FOSS/self-hostable provider, implement adapter, deploy privately, test migration and operate backups/monitoring.
 
-### Phase 4 — Scale and resilience
+### 🗺️ Phase 4 — Scale and resilience
 Consider multi-node access, replication, versioning, disaster recovery and content delivery only after workload evidence and zero-cost feasibility review.
 
-## 21. Decisions still open
+## 🧭 21. Decisions still open
 
 - Production deployment topology and durable-volume strategy.
 - Maximum upload sizes and quotas by file category/plan.
@@ -355,7 +376,7 @@ Consider multi-node access, replication, versioning, disaster recovery and conte
 
 Do not treat any open item as silently approved.
 
-## 22. Related documents
+## 📁 22. Related documents
 
 - [System architecture](ARCHITECTURE.md)
 - [Domain data model](DATA_MODEL.md)

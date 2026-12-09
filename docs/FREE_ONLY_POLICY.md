@@ -1,10 +1,31 @@
 # WENORAQ — Free and Open-Source Technology Policy
 
+<!-- WENORAQ_VISUAL_LAYER -->
+> 🏡 **WENORAQ · Knowledge Base** &nbsp;|&nbsp; 📘 `docs/FREE_ONLY_POLICY.md`
+>
+> [!TIP]
+> **Reading guide:** Use the visual map below to navigate this document. Decision status and deferred items remain authoritative; diagrams explain relationships but do not create new approvals.
+
+### 🗺️ Visual guide
+
+```mermaid
+mindmap
+  root((WENORAQ — Free and Open-Source Technology Policy))
+   "✨ 1. Non-negotiable rule"
+   "✨ 2. What \"free\" means"
+   "✨ 3. Dependency approval checklist"
+   "✨ 4. Engineering rules"
+   "🏗️ 5. Current project technology direction"
+   "🗄️ 6. File storage and data durability"
+   "🏗️ 7. Infrastructure and deployment"
+   "🔐 8. Security and maintenance"
+```
+
 **Status:** Mandatory project constraint.
 
 **Current owner clarification (10 December 2026):** WENORAQ remains free-only for libraries, software, APIs, hosted services and infrastructure for now. A previously discussed ₹5,000/month budget is not an approved allowance and does not authorise paid services. Revisit this only after an explicit product-owner decision and update this policy before adopting any paid option.
 
-## 1. Non-negotiable rule
+## ✨ 1. Non-negotiable rule
 
 WENORAQ must use only software, libraries, frameworks, developer tools and services that can be used at zero monetary cost for the intended use.
 
@@ -21,13 +42,13 @@ This applies to local development, CI, test, staging, production, admin operatio
 
 **No paid dependency may be added just because it is convenient or because a free quota currently appears sufficient.** Ask the project owner before any exception; until explicit approval, choose a genuinely free/open-source alternative or implement without that service.
 
-## 2. What "free" means
+## ✨ 2. What "free" means
 
 Prefer free and open-source software (FOSS) with a licence that permits the intended use, modification and deployment. Review the exact licence and any attribution, source-distribution, network-use or trademark obligations.
 
 A library being free to download does not prove that its hosted service is free, production use is free, its API is free, its licence permits the intended use or its free quota will remain available. Evaluate software and hosting/service costs separately. A free library must not be paired with a billable required service.
 
-## 3. Dependency approval checklist
+## ✨ 3. Dependency approval checklist
 
 Before adding any package, tool, SDK, API or provider, document:
 1. Name, purpose and where it runs.
@@ -43,7 +64,7 @@ Before adding any package, tool, SDK, API or provider, document:
 
 Record approved dependencies in a technology register (for example, `docs/TECHNOLOGY_REGISTER.md`) and update it when versions, licences or provider terms change.
 
-## 4. Engineering rules
+## ✨ 4. Engineering rules
 
 - Prefer standards-based code and small dependency trees.
 - Prefer self-hostable software and local development.
@@ -57,7 +78,7 @@ Record approved dependencies in a technology register (for example, `docs/TECHNO
 - Provide export and backup paths for all important data.
 - Re-check terms before launch and periodically thereafter.
 
-## 5. Current project technology direction
+## 🏗️ 5. Current project technology direction
 
 These are candidate technologies, not blanket approval of every plugin or hosted offering:
 
@@ -81,7 +102,7 @@ These are candidate technologies, not blanket approval of every plugin or hosted
 
 A package listed here is not automatically approved for every version, feature or deployment model. Confirm its licence and cost at the time of adoption.
 
-## 6. File storage and data durability
+## 🗄️ 6. File storage and data durability
 
 The selected direction is provider-neutral storage abstraction with a gradual rollout:
 - Start with private local filesystem storage outside the public web root.
@@ -95,7 +116,7 @@ The selected direction is provider-neutral storage abstraction with a gradual ro
 
 See [FILE_STORAGE.md](FILE_STORAGE.md) for the detailed lifecycle and controls.
 
-## 7. Infrastructure and deployment
+## 🏗️ 7. Infrastructure and deployment
 
 The project owner requires no paid or billable infrastructure as well as no paid software. Do not commit to a production hosting/database/storage/provider combination until a viable zero-cost option is verified for the expected workload and data protection needs.
 
@@ -105,13 +126,13 @@ If no safe, reliable, zero-cost production option exists, state that limitation 
 
 Domains, app-store developer accounts, SMS, email delivery, payment gateway fees, internet, hardware, electricity and legal/compliance services may involve costs outside the software-library question. They are still subject to the project's no-cost constraint: do not purchase or enable them without explicit owner approval. Do not claim that any external platform is permanently free.
 
-## 8. Security and maintenance
+## 🔐 8. Security and maintenance
 
 Free does not mean unmaintained or insecure. Prefer actively maintained projects with security advisories, release history, documented upgrade paths and community review. Pin versions, monitor advisories, patch vulnerabilities and remove abandoned dependencies.
 
 Do not trade tenant isolation, backups, authentication security, file integrity or resident privacy for a free quota. If the only available free option cannot meet minimum safety and reliability needs, do not launch that feature until a viable solution is found.
 
-## 9. Change control
+## ✨ 9. Change control
 
 Any proposal to add a paid, proprietary, metered or uncertain-cost dependency must include:
 - Why it is needed.

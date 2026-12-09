@@ -1,5 +1,11 @@
 # WENORAQ — Module Specifications
 
+<!-- WENORAQ_VISUAL_LAYER -->
+> 🏡 **WENORAQ · Knowledge Base** &nbsp;|&nbsp; 📘 `docs/modules/README.md`
+>
+> [!TIP]
+> **Reading guide:** Use the visual map below to navigate this document. Decision status and deferred items remain authoritative; diagrams explain relationships but do not create new approvals.
+
 Each file below is the detailed product specification for one capability. The root [decision register](../PRODUCT_DECISIONS.md) records which scopes were explicitly selected. A complete scope is not a promise that every capability ships in the MVP.
 
 | Module | Scope | Specification |

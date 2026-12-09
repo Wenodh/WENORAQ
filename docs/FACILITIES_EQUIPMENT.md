@@ -1,14 +1,35 @@
 # WENORAQ — Property Facilities, Rooms and Equipment Catalogue
 
+<!-- WENORAQ_VISUAL_LAYER -->
+> 🏡 **WENORAQ · Knowledge Base** &nbsp;|&nbsp; 📘 `docs/FACILITIES_EQUIPMENT.md`
+>
+> [!TIP]
+> **Reading guide:** Use the visual map below to navigate this document. Decision status and deferred items remain authoritative; diagrams explain relationships but do not create new approvals.
+
+### 🗺️ Visual guide
+
+```mermaid
+mindmap
+  root((WENORAQ — Property Facilities, Rooms and Equipment Catalogue))
+   "✨ Purpose"
+   "✨ 1. Property and building structure"
+   "✨ 2. Room and space catalogue"
+   "✨ Room types"
+   "✨ Room attributes"
+   "✨ Bathrooms and washrooms"
+   "✨ 3. Beds, bunk beds and mattress sizes"
+   "✨ Bed types"
+```
+
 **Status:** Product specification for discovery. This is a configurable catalogue, not a construction code, engineering specification or safety certification.
 
-## Purpose
+## ✨ Purpose
 
 WENORAQ must describe the physical accommodation as accurately as it manages residents and payments. Each property should be able to model its buildings, floors, spaces, rooms, beds, facilities, appliances, furniture, utility assets and shared amenities.
 
 The catalogue must support different property types and local naming. Do not assume every PG or hostel has every facility.
 
-## 1. Property and building structure
+## ✨ 1. Property and building structure
 
 Recommended hierarchy:
 
@@ -37,11 +58,11 @@ For each floor:
 
 Avoid relying on a numeric floor alone: labels such as B1, Ground, Mezzanine and Terrace must be supported.
 
-## 2. Room and space catalogue
+## ✨ 2. Room and space catalogue
 
 A room is a physical space; a bed is a separately allocatable sleeping place. This distinction is essential for shared rooms and dormitories.
 
-### Room types
+### ✨ Room types
 - Single occupancy.
 - Double sharing / twin sharing.
 - Triple sharing.
@@ -52,7 +73,7 @@ A room is a physical space; a bed is a separately allocatable sleeping place. Th
 - Staff/warden room.
 - Study room, meeting room, lounge, kitchen, pantry, dining hall, store, laundry, gym, office, reception, bathroom and other configurable spaces.
 
-### Room attributes
+### ✨ Room attributes
 - Room number/code, floor, room type and display name.
 - Length, width, ceiling height and area with explicit unit (mm/cm/m or sq ft/sq m).
 - Maximum approved occupancy and currently configured bed count.
@@ -66,14 +87,14 @@ A room is a physical space; a bed is a separately allocatable sleeping place. Th
 
 Room status: Available, Partially occupied, Fully occupied, Reserved, Maintenance, Blocked and Inactive. Availability should be derived from beds and reservations wherever possible, not manually duplicated.
 
-### Bathrooms and washrooms
+### ✨ Bathrooms and washrooms
 Record attached/private or shared; floor/location; toilets; wash basins; showers; taps; mirrors; exhaust fans; hot-water availability; water-pressure issues; accessibility features; cleaning frequency and condition. Fixtures should be tracked as maintainable assets when useful.
 
-## 3. Beds, bunk beds and mattress sizes
+## ✨ 3. Beds, bunk beds and mattress sizes
 
 A bed is an inventory unit that can be assigned to one resident at a time. Store frame dimensions separately from mattress dimensions.
 
-### Bed types
+### ✨ Bed types
 - Single/standard bed.
 - Single cot / platform bed.
 - Double bed.
@@ -85,7 +106,7 @@ A bed is an inventory unit that can be assigned to one resident at a time. Store
 - Floor mattress / temporary sleeping arrangement, only if permitted by property policy.
 - Custom bed type.
 
-### Reference mattress sizes
+### ✨ Reference mattress sizes
 
 These are common catalogue starting points, not mandatory Indian standards. Actual supplied mattress dimensions must be measured and recorded; manufacturers and regions vary.
 
@@ -101,7 +122,7 @@ These are common catalogue starting points, not mandatory Indian standards. Actu
 
 Allow custom width, length and thickness in centimetres. Store the source/measurement date if dimensions are approximate.
 
-### Bed/berth fields
+### ✨ Bed/berth fields
 - Bed code, room, bed type, frame size and mattress size.
 - Bunk group and berth position (upper/lower) for bunk beds.
 - Mattress included, pillow, bedsheet, blanket and storage provision.
@@ -111,7 +132,7 @@ Allow custom width, length and thickness in centimetres. Store the source/measur
 
 Do not allocate both berths as one bed. Each bunk berth is independently bookable and has its own condition/maintenance record. Record the manufacturer's safe load rating only from its label/manual; do not infer it.
 
-## 4. Lockers, wardrobes and personal storage
+## 📁 4. Lockers, wardrobes and personal storage
 
 Support:
 - Individual locker, shared locker, wardrobe, cupboard, under-bed drawer, shoe rack, luggage shelf and digital/electronic locker.
@@ -123,11 +144,11 @@ Support:
 
 A locker can be assigned independently from a bed. A resident may have multiple storage allocations if the property policy permits it.
 
-## 5. Kitchen, pantry and dining facilities
+## 🍽️ 5. Kitchen, pantry and dining facilities
 
 A property can have one central kitchen, floor pantry, shared kitchen or room-level kitchenette.
 
-### Kitchen space details
+### 🍽️ Kitchen space details
 - Kitchen type and location; access hours and permitted users.
 - Approximate dimensions and capacity.
 - Preparation, cooking, washing, dry-storage, cold-storage and serving zones.
@@ -137,7 +158,7 @@ A property can have one central kitchen, floor pantry, shared kitchen or room-le
 - Dining tables/seats and meal-service capacity.
 - Equipment inventory and inspection/cleaning logs.
 
-### Kitchen equipment catalogue
+### 🍽️ Kitchen equipment catalogue
 - Gas cooktop/stove: burner count, fuel category (LPG cylinder or piped natural gas), make/model and service record.
 - Induction cooktop and electric hot plate.
 - Commercial range, oven, microwave and toaster.
@@ -151,10 +172,10 @@ A property can have one central kitchen, floor pantry, shared kitchen or room-le
 
 For cooking fuel, record only the installed and approved fuel arrangement (for example, LPG, piped natural gas or electric/induction). Do not treat gas cylinders, regulators or installation as ordinary movable stock; require operator-maintained inspection/service records and qualified service personnel. WENORAQ is not a substitute for applicable fire, building, gas or food-safety requirements.
 
-### Food operations
+### 🍽️ Food operations
 Connect kitchen capacity and equipment to mess planning, meal slots, expected servings, menu, ingredient stock (future module), cleaning and maintenance. Meal attendance and food preferences remain resident-level records with privacy controls.
 
-## 6. Geysers and hot-water systems
+## 🏗️ 6. Geysers and hot-water systems
 
 Support the generic term **geyser / water heater** and distinguish the actual equipment type:
 - Electric storage water heater (tank).
@@ -165,7 +186,7 @@ Support the generic term **geyser / water heater** and distinguish the actual eq
 - Heat-pump water heater.
 - Other/custom.
 
-### Geyser asset fields
+### ✨ Geyser asset fields
 - Type, make, model, serial/asset tag.
 - Rated capacity (litres) for storage units; rated power (kW) where on the nameplate.
 - Energy/fuel type, installation location and rooms/bathrooms served.
@@ -175,9 +196,9 @@ Support the generic term **geyser / water heater** and distinguish the actual eq
 
 Do not infer electrical load, gas suitability, pressure limits or installation clearances. Store nameplate/manual details and have installation, repair and inspection performed by qualified personnel under applicable local requirements. A failed hot-water system should create a maintenance ticket and notify affected residents when relevant.
 
-## 7. Cooling, fans and ventilation
+## ✨ 7. Cooling, fans and ventilation
 
-### Air conditioning types
+### ✨ Air conditioning types
 - Split AC (indoor/outdoor unit linked as one system).
 - Window AC.
 - Portable AC.
@@ -188,14 +209,14 @@ Do not infer electrical load, gas suitability, pressure limits or installation c
 
 Record make/model, serial/asset tag, room/area served, rated capacity (commonly BTU/h or tonnes as labelled), energy rating/year where available, refrigerant as per nameplate, installation date, warranty, filter-cleaning schedule, service history and condition. Link indoor/outdoor units to one system so the same AC is not counted twice.
 
-### Fans and ventilation
+### ✨ Fans and ventilation
 - Ceiling fan, wall fan, pedestal/stand fan, table fan, exhaust fan, ventilation blower and air curtain.
 - Record quantity, location, make/model, regulator/controller type, condition and service history.
 - Ventilation assets may be room-level, bathroom-level or shared-area assets.
 
 Do not use a single generic "fan count" if individual assets need maintenance tracking.
 
-## 8. Electrical, lighting and power backup
+## ✨ 8. Electrical, lighting and power backup
 
 Catalogue:
 - Lights (LED panel, tube, bulb, emergency light), switches, sockets and distribution boards.
@@ -208,7 +229,7 @@ Catalogue:
 
 Capture manufacturer/nameplate details and service dates. Do not provide DIY electrical repair instructions; assign work to qualified technicians. Sensitive CCTV footage and access logs require strict permissions and retention controls.
 
-## 9. TVs, entertainment and common-area equipment
+## 🛠️ 9. TVs, entertainment and common-area equipment
 
 Catalogue:
 - Television: LED/LCD/OLED/QLED or other display technology as specified by manufacturer; screen size (inches), make/model, serial/asset tag, location, remote/accessory inventory and warranty.
@@ -219,7 +240,7 @@ Catalogue:
 
 Record whether the item is room-provided or common-area/shared. Avoid storing personal streaming-service passwords.
 
-## 10. Gym and recreation facilities
+## ✨ 10. Gym and recreation facilities
 
 Gym may be a room/space with individual assets:
 - Cardio: treadmill, exercise bike, cross trainer, rowing machine.
@@ -229,18 +250,18 @@ Gym may be a room/space with individual assets:
 
 Track manufacturer, model, asset tag, purchase/installation date, warranty, user instructions/manual, inspection schedule, service history and out-of-service status. Record facility access rules, opening hours, capacity and cleaning schedule. Gym equipment inspection and repairs must follow manufacturer instructions and qualified service guidance.
 
-## 11. Laundry, water and other shared facilities
+## 🏡 11. Laundry, water and other shared facilities
 
-### Laundry
+### 🏡 Laundry
 Washing machine (front/top load, capacity in kg), dryer, washer-dryer, ironing board, iron, drying racks, laundry counter, token/booking rules and service/cleaning records.
 
-### Water and plumbing
+### ✨ Water and plumbing
 Water tanks, pumps, borewell/municipal supply (as applicable), filters, RO units, pressure pumps, plumbing fixtures, sump, drainage and leak sensors. Track capacity and service/cleaning dates where labelled or documented.
 
-### Other facilities
+### ✨ Other facilities
 Lift, staircase, ramp, reception, security desk, study room, meeting room, lounge, terrace, garden, bicycle parking, two-wheeler/car parking, EV charging point, first-aid station and waste collection area.
 
-## 12. Asset register and lifecycle
+## ✨ 12. Asset register and lifecycle
 
 Every maintainable asset should support:
 - Unique asset ID/tag and category/subcategory.
@@ -258,7 +279,7 @@ Every maintainable asset should support:
 
 Do not force every low-value item to have an individual serialised record. Allow quantity-based inventory for consumables and bulk furniture; use individual assets for equipment with warranty, safety, maintenance or assignment needs.
 
-## 13. Maintenance and inspection workflows
+## 🛠️ 13. Maintenance and inspection workflows
 
 - Preventive schedule: recurring inspection, cleaning, filter change or servicing.
 - Reactive ticket: resident/staff report, issue category, location, photo (optional), priority and affected residents.
@@ -270,7 +291,7 @@ Do not force every low-value item to have an individual serialised record. Allow
 
 Maintenance status should be separate from the asset's physical condition. Preserve immutable event history for important changes.
 
-## 14. Cleaning and hygiene
+## ✨ 14. Cleaning and hygiene
 
 Cleaning plans can attach to rooms, bathrooms, kitchens, gyms, common areas and individual equipment. Support frequency, checklist, assigned staff, scheduled window, completion, exception reason and feedback.
 
@@ -283,11 +304,11 @@ Example checklists:
 
 Cleaning completion must not be represented as a technical safety inspection.
 
-## 15. Accessibility and inclusive facilities
+## 👥 15. Accessibility and inclusive facilities
 
 Where present, record step-free entrance, lift, ramp, accessible washroom, grab rails, door widths, accessible room/bed, visual/audible alerts and other accessibility features. Mark whether a feature has been verified and when. Do not infer accessibility from photographs.
 
-## 16. Suggested MVP scope
+## 🧭 16. Suggested MVP scope
 
 Start with a practical subset:
 1. Property → building → floor → room → bed hierarchy.
@@ -303,7 +324,7 @@ Start with a practical subset:
 
 Advanced procurement, depreciation, stock accounting, vendor contracts, IoT sensors and predictive maintenance are later features.
 
-## 17. Important modelling rules
+## 🗄️ 17. Important modelling rules
 
 - Room, bed, locker, facility and asset are separate concepts.
 - A bed is allocatable; a room is a space; an asset is maintainable equipment.
@@ -316,7 +337,7 @@ Advanced procurement, depreciation, stock accounting, vendor contracts, IoT sens
 - Keep tenant/property scope on all records and attachments.
 - Restrict access to asset cost, supplier, security-system and maintenance records according to role.
 
-## 18. Discovery checklist
+## ✨ 18. Discovery checklist
 
 Before finalising this module, interview operators and inspect a representative property:
 - How many blocks, floors, rooms, beds and bathrooms?

@@ -1,16 +1,36 @@
 # D38 — Cross-Business Resident References
 
+<!-- WENORAQ_VISUAL_LAYER -->
+> 🏡 **WENORAQ · Knowledge Base** &nbsp;|&nbsp; 📘 `docs/decisions/38-cross-business-resident-references.md`
+>
+> [!TIP]
+> **Reading guide:** Use the visual map below to navigate this document. Decision status and deferred items remain authoritative; diagrams explain relationships but do not create new approvals.
+
+### 🗺️ Visual guide
+
+```mermaid
+mindmap
+  root((D38 — Cross-Business Resident References))
+   "🧭 Decision"
+   "✨ Confirmed requirements"
+   "✨ Workflow"
+   "⏳ Alternatives considered"
+   "🔐 Security, privacy and governance"
+   "⏳ Deferred implementation details"
+   "✅ Acceptance criteria"
+```
+
 **Status:** Confirmed  
 **Decision area:** Resident-authorised sharing of limited accommodation references  
 **Related specification:** [Resident Management, Global Identity and Cross-Business References](../modules/RESIDENT_MANAGEMENT_AND_IDENTITY.md)
 
-## Decision
+## 🧭 Decision
 
 WENORAQ will support resident-authorised references between accommodation businesses. This is a limited factual reference workflow, not a shared blacklist or unrestricted cross-business history.
 
 Both the resident and a new business may initiate a request. The resident must authorise each specific request, and the previous business must explicitly approve the information it is willing to share.
 
-## Confirmed requirements
+## ✨ Confirmed requirements
 
 1. A resident or new business can initiate a reference request.
 2. Each request requires explicit, purpose-specific resident authorisation identifying the recipient and requested information.
@@ -24,13 +44,13 @@ Both the resident and a new business may initiate a request. The resident must a
 10. A reference refusal or non-response is not evidence of misconduct and must not affect a resident score or application automatically.
 11. A reference is disclosed only to the named recipient for the stated purpose, through private authenticated access with audit history.
 
-## Workflow
+## ✨ Workflow
 
 Request initiation → resident authorisation → previous-business review → structured field preparation → resident review/dispute → previous-business resolution and approval → limited disclosure → expiry/audit.
 
 A pending or disputed reference must not block a resident's accommodation application.
 
-## Alternatives considered
+## ⏳ Alternatives considered
 
 - Fully private history with no references — not selected.
 - Shared verified history visible to all businesses — rejected in favour of narrow purpose-specific disclosure.
@@ -41,7 +61,7 @@ A pending or disputed reference must not block a resident's accommodation applic
 - Treat decline or missing reference as negative — rejected.
 - Allow dispute only after disclosure — rejected; resident review must occur before disclosure.
 
-## Security, privacy and governance
+## 🔐 Security, privacy and governance
 
 - No global blacklist, risk score or behavioural ranking.
 - No global business-admin search of resident stay history.
@@ -53,7 +73,7 @@ A pending or disputed reference must not block a resident's accommodation applic
 - Apply tenant isolation to source records; a reference service is a narrow disclosure boundary, not a general cross-tenant query path.
 - Define downstream retention and deletion before launch.
 
-## Deferred implementation details
+## ⏳ Deferred implementation details
 
 - Exact response deadline semantics and reminder schedule (7 days is the proposed default).
 - Exact field definitions and evidence standards for damage and agreement compliance.
@@ -63,7 +83,7 @@ A pending or disputed reference must not block a resident's accommodation applic
 - Retention schedule for request, reference and audit records.
 - What happens when a previous business is closed or has lost access to WENORAQ.
 
-## Acceptance criteria
+## ✅ Acceptance criteria
 
 - Both resident and new business can initiate.
 - Every request requires resident authorisation.
