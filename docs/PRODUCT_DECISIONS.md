@@ -62,5 +62,19 @@ See [D20 pricing model](decisions/20-pricing-model.md), [D21 capacity formula](d
 - Domain, trademark and app-store availability.
 - KPI formulas, moderation policy and marketplace operating rules.
 
+## 🛠️ Operational and engineering standards
+
+The following documents define proposed cross-cutting requirements; they do not create new product approvals or imply implementation:
+- [Data import, migration and portability](DATA_IMPORT_MIGRATION.md)
+- [Backup, restore and disaster recovery](BACKUP_DISASTER_RECOVERY.md)
+- [Audit trails and activity history](AUDIT_ACTIVITY_LOGGING.md)
+- [Customer lifecycle and success](CUSTOMER_LIFECYCLE.md)
+- [Operational workflows and exception handling](OPERATIONAL_WORKFLOWS.md)
+- [Testing and quality strategy](TESTING_QUALITY_STRATEGY.md)
+- [Observability and incident management](OBSERVABILITY_INCIDENTS.md)
+- [Accessibility and offline behaviour](ACCESSIBILITY_OFFLINE.md)
+- [Release, deployment and change management](RELEASE_DEPLOYMENT.md)
+- [SaaS operations, limits and governance](SAAS_OPERATIONS.md)
+
 ## 🧭 Governance
 Update the detailed Dxx record first, then this register and affected PRD, architecture, data model, security/privacy, roadmap and subscription documents. Recommendations and unanswered options are never confirmed by implication.
