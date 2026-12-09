@@ -3,12 +3,12 @@
 **Status:** Indicative roadmap, not a delivery commitment.
 
 ## Phase 0 — Discovery and foundation
-Interview PG, hostel and co-living operators; observe check-in, allocation, rent, food and complaint workflows; validate the smallest useful pilot; confirm domain/trademark/legal checks; finalise roles and tenant/property/resident/bed relationships; define isolation tests; confirm no-paid-services constraints; establish CI and local development workflow.
+Interview PG, hostel and co-living operators; observe check-in, allocation, rent, food and complaint workflows; validate the smallest useful pilot; confirm domain/trademark/legal checks; finalise roles and tenant/property/resident/bed relationships; define isolation tests; enforce the mandatory free-only software/services policy; establish CI and local development workflow.
 
 Exit: validated workflows, reviewed architecture, agreed MVP and pilot operators.
 
 ## Phase 1 — Operational MVP
-Tenant/property onboarding; buildings, floors, rooms and beds; resident lifecycle and occupancy history; role and property-scoped access; basic rent, deposits, invoices and manual payments; food menus and preferences; announcements and resident communication; complaints and maintenance; cleaning schedules and staff tasks; English, Telugu and Hindi foundations; tenant branding and platform subdomain routing.
+Tenant/property onboarding; buildings, floors, rooms, beds/berths and dimensions; room amenities and lockers; kitchen/bathroom/facility catalogue; essential equipment register (geyser, AC, fans, cooking appliances, TV and shared assets); resident lifecycle and occupancy history; role and property-scoped access; basic rent, deposits, invoices and manual payments; food menus and preferences; announcements and resident communication; complaints and maintenance; cleaning schedules and staff tasks; English, Telugu and Hindi foundations; tenant branding and platform subdomain routing.
 
 Exit: pilot operators can run supported daily workflows; tenant isolation tests pass.
 
@@ -37,3 +37,7 @@ A small pilot of approximately five properties and 300–500 beds was previously
 
 ## Decision log
 Product: Accommodation Operating System. Customers: PG, hostel and co-living operators. Payer: operator, monthly subscription. Users: owners/admins, residents and staff. Brand: WENORAQ. Branding: full white-label. Domains: platform subdomains and customer-owned custom domains. Mobile: shared Android app first; separate branded apps later only if justified. Architecture: modular monolith initially. Database: PostgreSQL. Frontend: Next.js + TypeScript. Cost principle: free/open-source-first; no paid or billable service without explicit review and approval.
+
+## Additional documentation
+- [Facilities, rooms and equipment catalogue](FACILITIES_EQUIPMENT.md)
+- [Mandatory free/open-source technology policy](FREE_ONLY_POLICY.md)
