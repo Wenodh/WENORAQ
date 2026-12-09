@@ -1,6 +1,6 @@
 # WENORAQ — Detailed Decision Records
 
-This directory contains one authoritative record for every product decision made during discovery. The chronological decision IDs D01–D36 follow the conversation order. Each document records the status, selected direction, alternatives, business rules, implementation/security implications and deferred items.
+This directory contains one authoritative record for every product decision made during discovery. Chronological decision IDs D01–D39 follow the conversation order. Each document records status, selected direction, alternatives, business rules, implementation/security implications and deferred items.
 
 **Status labels matter:** Confirmed means explicitly selected. Confirmed scope means the capability scope was selected, not that it is implemented. Deferred means no option was selected. Confirmed direction means the architecture/product direction was selected but implementation details remain open.
 
@@ -42,10 +42,14 @@ This directory contains one authoritative record for every product decision made
 | D34 | Hybrid REST + GraphQL API | Confirmed direction | [D34](34-api-architecture.md) |
 | D35 | Socket.IO realtime | Confirmed direction | [D35](35-realtime.md) |
 | D36 | Provider-neutral file storage; local first | Confirmed direction | [D36](36-file-storage.md) |
+| D37 | Global resident identity and onboarding | Confirmed | [D37](37-global-resident-identity-and-onboarding.md) |
+| D38 | Resident-authorised cross-business references | Confirmed | [D38](38-cross-business-resident-references.md) |
+| D39 | Unified resident dashboard and history | Confirmed | [D39](39-resident-dashboard-and-history.md) |
 
 ## Related specifications
 
 - [Module specifications](../modules/README.md) — detailed functional scope for each business module.
+- [Resident management and identity](../modules/RESIDENT_MANAGEMENT_AND_IDENTITY.md) — detailed registration, identity, account, portal and reference workflows.
 - [Product decision register](../PRODUCT_DECISIONS.md) — concise status index.
 - [Architecture](../ARCHITECTURE.md), [data model](../DATA_MODEL.md), [security and privacy](../SECURITY_PRIVACY.md), [subscriptions](../SUBSCRIPTIONS.md), [file storage](../FILE_STORAGE.md) and [free-only policy](../FREE_ONLY_POLICY.md) — cross-cutting specifications.
 
