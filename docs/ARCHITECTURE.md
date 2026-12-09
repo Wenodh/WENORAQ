@@ -232,3 +232,8 @@ See [FREE_ONLY_POLICY.md](FREE_ONLY_POLICY.md). If no safe and reliable zero-cos
 - [Security and privacy](SECURITY_PRIVACY.md)
 - [Subscription model](SUBSCRIPTIONS.md)
 - [Mandatory free-only technology policy](FREE_ONLY_POLICY.md)
+
+
+## Detailed decision and module specifications
+
+This document is a cross-cutting summary. The authoritative detailed decisions are maintained separately under [docs/decisions/](decisions/README.md), and each product capability has its own specification under [docs/modules/](modules/README.md). Consult the [Product Decision Register](PRODUCT_DECISIONS.md) for confirmed/deferred/open status. Avoid duplicating detailed module workflows here; update the focused specification first when scope changes.
