@@ -1,0 +1,116 @@
+name: Documentation quality
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - closed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: documentation-quality-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate-docs:
+    # Run once only after a PR has actually been merged into main.
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out merged commit
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate Markdown files, local links and decision records
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const root = process.cwd();
+          const errors = [];
+          const markdownFiles = [];
+
+          function walk(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              if (['.git', 'node_modules', '.next', 'out', 'build'].includes(entry.name)) continue;
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full);
+              else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
+                markdownFiles.push(full);
+              }
+            }
+          }
+
+          walk(root);
+
+          for (const file of markdownFiles) {
+            const source = fs.readFileSync(file, 'utf8');
+            const relativeFile = path.relative(root, file).split(path.sep).join('/');
+            const fenceLines = source.match(/^ {0,3}(`{3,}|~{3,})/gm) ?? [];
+
+            if (fenceLines.length % 2 !== 0) {
+              errors.push(`${relativeFile}: unclosed Markdown code fence`);
+            }
+
+            // Validate inline Markdown links and image paths. External URLs and
+            // in-page anchors are intentionally excluded from this local check.
+            const linkPattern = /!?\[[^\]]*\]\((<[^>]+>|[^\s)]+)(?:\s+[^)]*)?\)/g;
+            for (const match of source.matchAll(linkPattern)) {
+              let target = match[1].replace(/^<|>$/g, '');
+              if (!target || target.startsWith('#')) continue;
+              if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target)) continue;
+
+              target = target.split('#')[0].split('?')[0];
+              if (!target) continue;
+
+              let decoded;
+              try { decoded = decodeURIComponent(target); }
+              catch { errors.push(`${relativeFile}: invalid URL encoding in link "${target}"`); continue; }
+
+              const resolved = path.resolve(path.dirname(file), decoded);
+              const candidates = [resolved, path.join(resolved, 'README.md'), path.join(resolved, 'readme.md')];
+              if (!candidates.some(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile())) {
+                errors.push(`${relativeFile}: broken local link "${target}"`);
+              }
+            }
+          }
+
+          const decisionDir = path.join(root, 'docs', 'decisions');
+          const decisionFiles = fs.existsSync(decisionDir)
+            ? fs.readdirSync(decisionDir).filter(name => /^\d{2}-.+\.md$/.test(name))
+            : [];
+          const expectedIds = Array.from({ length: 39 }, (_, index) => String(index + 1).padStart(2, '0'));
+          const actualIds = decisionFiles.map(name => name.slice(0, 2)).sort();
+          const missingIds = expectedIds.filter(id => !actualIds.includes(id));
+          const unexpectedIds = actualIds.filter(id => !expectedIds.includes(id));
+
+          if (missingIds.length) errors.push(`Missing canonical decision files: D${missingIds.join(', D')}`);
+          if (unexpectedIds.length) errors.push(`Unexpected numbered decision files: ${unexpectedIds.join(', ')}`);
+
+          const indexPath = path.join(decisionDir, 'README.md');
+          if (!fs.existsSync(indexPath)) errors.push('Missing docs/decisions/README.md');
+
+          console.log(`Scanned ${markdownFiles.length} Markdown files.`);
+          console.log(`Found ${decisionFiles.length} numbered canonical decision files.`);
+
+          if (errors.length) {
+            console.error(`\nDocumentation validation failed with ${errors.length} issue(s):`);
+            for (const error of errors) console.error(` - ${error}`);
+            process.exit(1);
+          }
+
+          console.log('Documentation validation passed.');
+          NODE
