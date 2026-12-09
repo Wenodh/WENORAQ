@@ -1,159 +1,66 @@
-# WENORAQ — Confirmed Product and Architecture Decisions
+# WENORAQ — Product Decision Register
 
-**Status:** Working decision register. This document records the direction selected during product discovery. It is not evidence that any feature has been implemented.
+**Purpose:** Concise index and status register. Detailed decisions live in `docs/decisions/`; product capability specifications live in `docs/modules/`.
 
-## How to read this register
+## Status conventions
+- **Confirmed** — explicitly selected by the product owner.
+- **Deferred** — intentionally not selected; preserve alternatives.
+- **Proposed** — recommendation only; not approved.
+- **Open** — needs further discovery.
+- **Not implemented** — documented scope does not imply working software.
 
-- **Confirmed direction** means the user selected that product/architecture approach.
-- **Proposed implementation** describes how the direction may be implemented; validate details before coding.
-- **Deferred** means options must remain open and must not be treated as a final commercial or technical commitment.
-- The mandatory [free-only policy](FREE_ONLY_POLICY.md) overrides convenience or default vendor recommendations.
+## Confirmed decision index
 
-## 1. Product and operating model
+| ID | Decision | Status | Detailed document |
+|---|---|---|---|
+| D01 | Business → brands → properties ownership | Confirmed | [Ownership model](decisions/01-ownership-and-tenant-model.md) |
+| D02 | Multi-level user assignments; predefined + custom roles; granular permissions | Confirmed direction | [Access and roles](decisions/02-user-access-and-role-model.md) |
+| D03 | Hierarchical platform/business/brand/property module configuration | Confirmed | [Module configuration](decisions/03-module-configuration-and-entitlements.md) |
+| D04 | Individual user language preference | Confirmed | [Localization](decisions/04-language-and-localization.md) |
+| D05 | Shared database default; optional dedicated tenant database | Confirmed direction | [Tenant isolation](decisions/05-tenant-isolation-and-deployment.md) |
+| D06 | Modular monolith and application technology direction | Confirmed direction | [Application architecture](decisions/06-application-architecture.md) |
+| D07 | Custom auth foundation; REST + GraphQL; Socket.IO realtime | Confirmed direction | [Auth, API and realtime](decisions/07-authentication-api-and-realtime.md) |
+| D08 | Platform Super Admin control-plane capabilities | Confirmed scope | [Platform administration](decisions/08-platform-administration.md) |
+| D09 | Complete food and mess | Confirmed scope | [Food and mess](modules/FOOD_AND_MESS.md) |
+| D10 | Complete infrastructure and utilities | Confirmed scope | [Infrastructure](modules/INFRASTRUCTURE_AND_UTILITIES.md) |
+| D11 | Complete resident lifecycle | Confirmed scope | [Resident lifecycle](modules/RESIDENT_LIFECYCLE.md) |
+| D12 | Complete financial management | Confirmed scope | [Finance](modules/FINANCE.md) |
+| D13 | Advanced communications and notifications | Confirmed scope | [Communications](modules/COMMUNICATIONS.md) |
+| D14 | Complete/advanced maintenance | Confirmed scope | [Maintenance](modules/MAINTENANCE.md) |
+| D15 | Complete workforce | Confirmed scope | [Workforce](modules/WORKFORCE.md) |
+| D16 | Complete housekeeping | Confirmed scope | [Housekeeping](modules/HOUSEKEEPING.md) |
+| D17 | Complete visitor and access management | Confirmed scope | [Visitor access](modules/VISITOR_ACCESS.md) |
+| D18 | Complete/advanced laundry | Confirmed; optional per property | [Laundry](modules/LAUNDRY.md) |
+| D19 | Complete/advanced parking and vehicles | Confirmed; optional per property | [Parking](modules/PARKING_VEHICLES.md) |
+| D20 | Complete resident community and engagement | Confirmed scope | [Resident community](modules/RESIDENT_COMMUNITY.md) |
+| D21 | Complete reports and analytics | Confirmed scope | [Reports and analytics](modules/REPORTS_ANALYTICS.md) |
+| D22 | Provider-neutral file storage; local filesystem first | Confirmed direction | [File storage](FILE_STORAGE.md) |
+| D23 | Tenant/property white-label branding | Confirmed direction | [White label](WHITE_LABEL.md) |
+| D24 | Strict zero-cost software/services | Mandatory constraint | [Free-only policy](FREE_ONLY_POLICY.md) |
 
-| Area | Recorded direction |
-|---|---|
-| Product | Multi-tenant, white-label Accommodation Operating System |
-| Initial market | Hyderabad, India; design for broader Indian rollout |
-| Customer/account boundary | Accommodation business/tenant |
-| Ownership hierarchy | One business can own multiple brands; each brand can own multiple properties |
-| User access | Business-, brand- and property-scoped assignments; one user may have different roles at different scopes |
-| Roles | Predefined roles plus custom roles and granular permissions |
-| Module configuration | Hierarchical platform → business → brand → property, with lower levels unable to override a higher-level disabled capability |
-| Subscription payer | Business/tenant |
-| Resident access | Responsive web portal and dedicated shared Android app |
-| Branding | Tenant and property white-label configuration; platform subdomains and verified customer domains |
+“Complete” describes the desired product scope, not an MVP delivery commitment. Follow phased implementation and operator validation.
 
-## 2. Product module scope selected as complete
+## Deferred commercial decisions
 
-The following modules were selected at the complete/advanced scope during discovery. Detailed workflows, MVP boundaries, privacy rules and acceptance criteria must be specified in the PRD and focused module documents before implementation.
+The business/tenant is the subscription customer. Per-bed pricing is the preferred direction, but neither prices nor the exact billable capacity formula are final.
 
-- Food and mess: meal schedules, menus, templates, preferences, subscriptions/entitlements, attendance, feedback, recipes, ingredients, stock, purchasing, suppliers, costing, wastage and analytics.
-- Infrastructure and utilities: asset register, maintenance, inspections, warranties, runtime, fuel, electricity/water readings, utility bills and operating reports.
-- Resident lifecycle: enquiry, application, booking, check-in, active stay, transfer, renewal, checkout, group/walk-in/institutional bookings, deposits and auditable history.
-- Finance: charges, rent, prorating, advances, deposits, invoices, receipts, partial payments, refunds, expenses, suppliers, reconciliation and reporting. Initial scope is not statutory accounting/GST filing or bank disbursement.
-- Communication: in-app notifications, direct/group chat, announcements, templates, workflows, scheduling and analytics. Email, push, SMS and WhatsApp remain subject to free-only provider review.
-- Maintenance: reactive requests, preventive schedules, assignments, vendors, parts, expenses, verification, SLA and analytics.
-- Workforce: staff profiles, assignments, attendance, shifts, leave, tasks, salary records/calculations, overtime and analytics; no statutory payroll compliance, tax filing or bank salary disbursement in initial scope.
-- Housekeeping: recurring cleaning, checklists, teams, supervisor verification, consumables, deep cleaning, hygiene inspection and analytics.
-- Visitor/access: registration, resident approval, visitor hours, overnight requests, optional QR passes, deliveries, restrictions and audit logs. Hardware integration is later/optional.
-- Laundry: requests, collection/processing/delivery, item tracking, subscriptions, pricing, vendors, equipment, batches, claims, inventory and analytics.
-- Parking/vehicles: inventory, allocations, resident/visitor/staff vehicles, pricing, reservations, EV charging and violations; hardware integrations optional.
-- Resident community: noticeboard, announcements, events, polls, community posts, shared activities, lost and found, roommate preferences, resident profiles, groups, marketplace, moderation and engagement analytics.
-- Reports and analytics: role-specific dashboards, cross-business/brand/property comparisons, historical trends, configurable KPIs, drill-downs, exports, scheduled reports, forecasting, anomaly detection and recommendations.
+Preserve all alternatives:
+- Pricing basis: per bed, per property, hybrid base fee plus capacity/property usage, or tier-based plans.
+- Bed capacity: registered capacity, active capacity, occupied beds only, or maximum monthly active capacity.
+- Trial eligibility: once per business, once per brand, once per property, or platform-admin controlled.
 
-“Complete” is a product-scope direction, not a commitment to ship every subfeature in the MVP. Use phased delivery and operator validation.
+Also deferred: rupee prices, trial duration, grace period, trial feature limits, billing frequency, proration, upgrades/downgrades, cancellation effective date, tax treatment and payment gateway/provider. See [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md). Earlier illustrative prices are not approved.
 
-## 3. Access, language and dashboards
+## Other open decisions
+- MVP feature cuts and delivery order.
+- Exact role/permission matrix and inheritance semantics.
+- Production hosting, durable storage, backup hardware and deployment topology under zero-cost constraints.
+- OTP/email/push provider and delivery architecture.
+- API versioning, rate limits, GraphQL launch scope and realtime scale-out.
+- File quotas, upload limits, retention, malware scanning and production object storage.
+- Legal review, privacy notices, customer contracts and retention schedules.
+- Domain, trademark and app-store availability.
+- KPI definitions, moderation policy and marketplace operating rules.
 
-- Users choose their own preferred language. Platform Super Admin controls supported languages; tenant/brand/property settings control available languages and defaults. Initial candidates: English, Telugu and Hindi.
-- Role-based dashboards expose only data permitted by business, brand, property and module permissions.
-- Distinguish subscription entitlements, tenant module configuration and user permissions.
-- Reports must enforce the same tenant/property access rules as operational screens and exports.
-
-## 4. Subscription and commercial decisions
-
-### Confirmed direction
-- One subscription/account per business, covering its brands and properties.
-- Per-bed pricing is the preferred pricing direction.
-- Manual UPI/bank transfer is the initial subscription-payment approach with platform-admin verification.
-- Automated subscription payment capability may be added later as an optional path.
-- Trial offer is time-limited; exact duration is not selected.
-- Expiry lifecycle: configurable grace period, then read-only mode; historical data remains viewable/exportable and no automatic deletion occurs solely due to non-renewal.
-
-### Explicitly deferred — do not finalise
-**Pricing basis alternatives to preserve:** per bed, per property, hybrid base fee plus capacity/property usage, and tier-based plans.
-
-**Bed-counting alternatives to preserve:** registered bed capacity, active bed capacity, occupied beds only, and maximum monthly active capacity.
-
-**Trial eligibility alternatives to preserve:** once per business, once per brand, once per property, or platform-admin controlled.
-
-**Still undecided:** rupee prices, trial duration, grace-period length, trial feature limits, trial eligibility, billing frequency, capacity calculation, proration, upgrades/downgrades, cancellation effective date, tax treatment and payment gateway/provider.
-
-Do not publish or implement a final price table based on earlier illustrative examples. Commercial amounts are explicitly postponed.
-
-## 5. Platform administration
-
-Complete Platform Super Admin capabilities are required: tenant lifecycle, subscription/payment/trial administration, global module/language configuration, platform roles, tenant support, audited support impersonation, platform analytics, feature flags/rollouts, security events, incident management, exports and account lifecycle controls.
-
-Impersonation must be explicit, reason-coded, limited to authorised support roles and fully audited. It must not silently bypass tenant isolation.
-
-## 6. Tenant data isolation
-
-Hybrid tenant isolation is the selected direction:
-
-- Shared PostgreSQL database/schema is the default for most businesses.
-- A dedicated database may be used for a business when justified by isolation, compliance, performance or operational requirements.
-- A tenant registry and server-side routing select the correct database.
-- The same application/domain model and API contracts apply to both modes.
-- Plan migration from shared to dedicated storage without changing user experience.
-- Tenant ID is never trusted from client input. Application authorisation and database-level controls are both required.
-- PostgreSQL RLS, composite tenant-aware constraints, negative cross-tenant tests, tenant-aware backups and migrations are required for shared storage.
-
-Hybrid is a capability direction; dedicated databases are not required at launch.
-
-## 7. Application and API architecture
-
-| Layer | Selected direction |
-|---|---|
-| Web | Next.js + React + TypeScript |
-| Backend | Separate NestJS modular monolith |
-| Android | React Native + Expo + TypeScript |
-| Database | PostgreSQL |
-| ORM | Prisma candidate; verify licence/features before adoption |
-| API | REST + GraphQL hybrid |
-| REST contract | OpenAPI documentation and generated clients where useful |
-| Realtime | NestJS WebSocket gateways using Socket.IO |
-| Styling | Tailwind CSS + shadcn/ui + WENORAQ-specific components |
-| Client/server state | TanStack Query for server state; Zustand for lightweight client state; Redux Toolkit only where complex workflows justify it |
-| Authentication | Custom NestJS authentication module |
-| Storage | Provider-neutral StorageService; local filesystem first; optional self-hosted object storage adapter later |
-
-Do not add multiple libraries to solve the same state problem. Do not duplicate business rules in the Android app.
-
-### Authentication direction
-
-Required login methods: email/password, mobile OTP, Google sign-in, and possible future passkeys. The selected implementation foundation is custom NestJS authentication rather than a mandatory external identity provider.
-
-Implement methods progressively. Email/password is a sensible first release. OTP delivery and Google OAuth must be assessed for terms, availability and cost; no paid SMS/email/identity API is approved. Use secure password hashing, token rotation/session revocation, throttling, recovery controls and audit events. Authentication does not imply tenant/property authorisation.
-
-### REST and GraphQL boundaries
-
-Use REST for conventional commands, CRUD, authentication and resource workflows. Use GraphQL where client-specific aggregation and cross-module dashboard queries offer a clear benefit. Both must call shared domain/application services and enforce identical tenant/property/module/permission checks. Add query depth/complexity limits, pagination and field-level data protection. GraphQL must not become an authorisation bypass.
-
-### Realtime direction
-
-Socket.IO is selected for two-way real-time chat, presence and interactive notifications. Persist messages and important events in PostgreSQL. Authenticate every connection, authorise room joins server-side, scope rooms to tenant/brand/property/record and prevent tenant identifiers supplied by clients from granting access. Start with the simplest viable single-instance event path; add a self-hosted broker only when multiple instances require it.
-
-## 8. File storage direction
-
-Selected direction: **provider abstraction with gradual hybrid adoption**.
-
-- Define a provider-neutral NestJS StorageService.
-- Start with private local filesystem storage for development/early controlled deployment.
-- Keep uploads outside the public web root; use opaque generated object keys and PostgreSQL metadata.
-- Add self-hosted object storage only when justified by measured scaling/availability needs and after licence, maintenance, hardware and operating-cost review.
-- Temporary local staging may be used for processing; it is not permanent storage.
-- No paid cloud storage, CDN, bandwidth or metered file API is approved.
-
-See [FILE_STORAGE.md](FILE_STORAGE.md) for the detailed design. The selection of a specific object-storage product, production topology, quotas and retention periods remains open.
-
-## 9. Free-only requirement
-
-Every package, SDK, API, hosted service, build tool, database, storage engine and integration must pass [FREE_ONLY_POLICY.md](FREE_ONLY_POLICY.md). No paid or uncertain-cost dependency may be added without the project owner explicitly changing the policy. A free client library does not make a paid hosted service acceptable.
-
-## 10. Deferred decisions and next discovery work
-
-- Final MVP feature cuts and delivery order for the complete module scope.
-- Exact role/permission matrix and custom-role administration workflows.
-- Subscription prices, capacity calculation, trial duration/eligibility and grace-period length.
-- Production hosting, database topology, backup hardware and deployment topology under the zero-cost constraint.
-- Exact OTP delivery and email/push providers.
-- GraphQL scope and whether it is needed in the first release.
-- Socket.IO scale-out/broker choice.
-- Production file-storage adapter and retention schedule.
-- API versioning, rate limits and external integration policy.
-- Legal review, privacy notices, retention and customer contracts.
-- Domain, trademark and app-store availability checks.
-
-Update this register when a decision is explicitly confirmed or changed. Do not infer confirmation from a recommendation or an unsubmitted UI selection.
+## Governance
+Update the detailed decision/module document first, then this register and affected PRD, architecture, data model, security and roadmap references. Never promote a recommendation or unanswered choice to confirmed.
