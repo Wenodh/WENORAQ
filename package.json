@@ -1,7 +1,33 @@
 {
-  "name":"wenoraq","version":"0.1.0","private":true,
-  "engines":{"node":">=20.9.0"},
-  "scripts":{"dev":"next dev","build":"next build","start":"next start","lint":"eslint ."},
-  "dependencies":{"next":"16.5.0","react":"^19.2.0","react-dom":"^19.2.0"},
-  "devDependencies":{"@types/node":"^22.0.0","@types/react":"^19.0.0","@types/react-dom":"^19.0.0","eslint":"^9.0.0","eslint-config-next":"16.5.0","typescript":"^5.9.0"}
+  "name": "wenoraq",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "dev:api": "npm run start:dev --workspace @wenoraq/api",
+    "build:api": "npm run build --workspace @wenoraq/api",
+    "lint:api": "npm run lint --workspace @wenoraq/api"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "16.5.0",
+    "typescript": "^5.9.0"
+  },
+  "workspaces": [
+    "apps/api"
+  ]
 }
