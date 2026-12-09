@@ -62,6 +62,30 @@ WENORAQ/
     └── PROJECT_BLUEPRINT.md
 ```
 
+## Detailed documentation
+
+The product plan is split into focused documents:
+
+- [Product vision](docs/PRODUCT_VISION.md)
+- [Product requirements (PRD)](docs/PRD.md)
+- [System architecture](docs/ARCHITECTURE.md)
+- [Domain data model](docs/DATA_MODEL.md)
+- [White-label and domain strategy](docs/WHITE_LABEL.md)
+- [Security and privacy](docs/SECURITY_PRIVACY.md)
+- [Subscription model](docs/SUBSCRIPTIONS.md)
+- [Roadmap and open decisions](docs/ROADMAP.md)
+
+## Run the Next.js landing page
+
+Requirements: Node.js 20.9 or newer.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Open http://localhost:3000. The landing page is a static product/brand introduction; operational features are not implemented yet.
+
 ## Development status
 
 | Area | Status |
