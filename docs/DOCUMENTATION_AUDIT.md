@@ -42,6 +42,10 @@ These documents define requirements and acceptance criteria. They do not indicat
 
 ## ✨ Corrections applied
 
+9. Replaced eight overlapping legacy decision summaries with explicit non-authoritative compatibility notices. The D01–D39 index is the single source of truth; the alias table maps old paths to canonical records.
+10. Corrected the README development command code fence.
+11. Updated agent instructions to prohibit treating legacy aliases or filename numbering as authority and to require conflict resolution through the canonical decision record.
+
 1. Reaffirmed the current free-only constraint. No ₹5,000/month infrastructure allowance or paid-service exception is approved.
 2. Added a dedicated internationalization specification for the confirmed D06 language model and proposed i18next-based implementation.
 3. Added global resident identity and tenant-scoped profile boundaries to the conceptual data model.
@@ -74,6 +78,17 @@ These documents define requirements and acceptance criteria. They do not indicat
 - Monitoring stack, alert ownership, incident severity and customer communication commitments.
 - Entitlement dimensions, quotas, fair-use controls and usage-metering semantics.
 - CI quality gates, migration strategy, deployment environments and rollback/forward-fix authority.
+
+## 🧹 Documentation governance remediation
+
+The earlier audit identified overlapping decision-summary files whose numbering and subjects could be mistaken for canonical decisions. This is now addressed without silently deleting history:
+- Canonical decision records remain the 39 files linked in [decisions/README.md](decisions/README.md).
+- Eight older paths now contain short supersession notices and links to the correct canonical records.
+- Their former content remains recoverable from Git history; it is not an active specification.
+- New references must link directly to canonical Dxx records.
+- Do not create new legacy aliases or duplicate decision documents.
+
+The README code-fence typo is corrected. Agent instructions now state the canonical-source rule explicitly.
 
 ## ✨ Implementation readiness gaps
 
