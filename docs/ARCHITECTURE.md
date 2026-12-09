@@ -169,6 +169,10 @@ React Native + Expo + TypeScript. Build after the core web workflows and API con
 
 Do not store the same server entity as independently authoritative data in multiple client stores.
 
+### Internationalization
+
+Use the proposed i18next + react-i18next ecosystem as the shared translation engine for Next.js and React Native, subject to current version/licence/runtime verification under [FREE_ONLY_POLICY.md](FREE_ONLY_POLICY.md). Use the Next.js integration pattern supported by the selected App Router version; avoid overlapping integrations without a demonstrated need. Use `expo-localization` to read device locale preferences and native `Intl` APIs for date, number and currency formatting. Keep JSON translation resources in Git and share keys/resources across web and Android. See [Internationalization and Localization](modules/INTERNATIONALIZATION.md).
+
 ## 9. Realtime communication
 
 Use NestJS WebSocket gateways with Socket.IO for two-way chat, presence, live notifications, visitor approvals and operational updates.
@@ -232,6 +236,7 @@ See [FREE_ONLY_POLICY.md](FREE_ONLY_POLICY.md). If no safe and reliable zero-cos
 - [Security and privacy](SECURITY_PRIVACY.md)
 - [Subscription model](SUBSCRIPTIONS.md)
 - [Mandatory free-only technology policy](FREE_ONLY_POLICY.md)
+- [Internationalization and localization](modules/INTERNATIONALIZATION.md)
 
 
 ## Detailed decision and module specifications
