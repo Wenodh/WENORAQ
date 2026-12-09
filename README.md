@@ -65,15 +65,7 @@ These are documented directions, not implemented dependencies. All technology ch
 ## 📁 Documentation map
 
 ### 🧭 Decisions
-See [docs/decisions/README.md](docs/decisions/README.md) for detailed records of:
-1. Business, brand and property ownership.
-2. User access, roles and permissions.
-3. Hierarchical module configuration and entitlements.
-4. Language and localization.
-5. Tenant isolation and deployment model.
-6. Application architecture and technology direction.
-7. Authentication, API and realtime.
-8. Platform Super Administration.
+See [docs/decisions/README.md](docs/decisions/README.md) for the canonical chronological register of all 39 decision records (D01–D39), including confirmed scope, confirmed direction and deferred choices. Do not infer implementation status from a confirmed product decision.
 
 ### ✨ Product modules
 See [docs/modules/README.md](docs/modules/README.md) for separate specifications covering:
