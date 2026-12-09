@@ -22,8 +22,11 @@ Use centrally managed translation keys/resources; store timestamps consistently 
 - UI, API, background jobs and realtime behaviour remain consistent.
 - Documentation and tests cover the decision before implementation is considered complete.
 
+## Proposed technical implementation (not a new product decision)
+The recommended implementation direction is i18next + react-i18next shared across Next.js and React Native, device locale detection via Expo localization, native Intl formatting and JSON translation resources in Git. Lingui, next-intl, FormatJS and i18n-js remain alternatives; do not install multiple translation engines. Package versions, licences, runtime compatibility, translation review ownership, rollout dates, PDF font support and any future RTL scope remain subject to validation. See [Internationalization and Localization](../modules/INTERNATIONALIZATION.md).
+
 ## Deferred / not approved
-Translation workflow, review ownership, RTL support and rollout dates.
+Translation workflow ownership, RTL support and rollout dates.
 
 ## Governance
 This document records product discovery, not proof of implementation. Recommendations and deferred items must not be treated as approved requirements. Update this document first if the decision changes, then update the decision index and dependent product/architecture documents.
