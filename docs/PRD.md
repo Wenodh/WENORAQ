@@ -1,80 +1,127 @@
 # WENORAQ — Product Requirements
 
-**Status:** Draft for discovery and validation.
+**Status:** Draft product specification. Scope requires operator validation; not all complete-scope features belong in the first release.
 
-## Roles
-| Role | Responsibilities |
-|---|---|
-| Platform super admin | Platform operations, tenant lifecycle, plans and support |
-| Tenant owner | Subscription, business settings, properties and oversight |
-| Property manager | Property operations, residents, rooms, billing and reports |
-| Warden | Resident coordination, visitors and notices |
-| Staff | Assigned cleaning, maintenance, laundry and operational tasks |
-| Resident | Stay details, bills, notices, food, requests and services |
+See [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md) for the decision register and [ROADMAP.md](ROADMAP.md) for sequencing.
 
-Permissions must be explicit, scoped and revocable. Role names alone must not grant access to every property.
+## 1. Customer, hierarchy and roles
 
-## Functional modules
+The paying customer is an accommodation business/tenant. A tenant may own multiple brands; each brand may own multiple properties. Users may be assigned at business, brand or property scope and may hold different roles at different scopes.
 
-### Tenant and property
-Create tenant businesses and multiple properties. Configure property type, address, policies, default language, status and enabled modules.
+Predefined role candidates include Platform Super Admin, Business Owner, Business Admin, Brand Manager, Property Manager, Warden, Accountant, HR/Staff Manager, Kitchen Manager, Maintenance Staff, Housekeeping Staff, Security Staff and Resident. Support custom roles and granular permissions: View, Create, Edit, Delete, Approve, Export and Manage. Sensitive actions (refunds, financial adjustments, role changes, impersonation and subscription changes) require restricted permissions and audit records.
 
-### Inventory
-Model building → floor → room → bed. Track bed-level states: Available, Reserved, Occupied, Maintenance and Blocked. Prevent overlapping active assignments and retain history.
+Role names alone must not grant access to every property. Evaluate tenant membership, scope assignment, subscription entitlement, module configuration and individual permission.
 
-### Facilities, rooms and equipment
-Model the physical property in detail: buildings/blocks, floors (including basement, ground and terrace labels), rooms and room dimensions, bathrooms, kitchens/pantries, dining spaces, beds/berths, mattress sizes, lockers/wardrobes and shared facilities. Maintain a configurable catalogue for geysers/water heaters, gas/electric/induction cooking appliances, AC types, fans, TVs, lighting, power backup, water systems, laundry equipment, gym equipment, lifts, networking and other assets. Each maintainable asset needs a location, condition, service/warranty history and operational status. See [Facilities and Equipment Catalogue](FACILITIES_EQUIPMENT.md).
+## 2. Platform and resident access
 
-### Resident lifecycle
-Invite and onboard residents; record check-in, check-out, bed assignment and transfers. Collect only necessary profile and emergency-contact information. Revoke access appropriately after checkout.
+- Management uses a responsive Next.js web application.
+- Residents can use a responsive web portal and a shared React Native + Expo Android app.
+- Web and Android use the same NestJS APIs, identity, permissions and domain services.
+- Build and validate web workflows first; Android follows after core API contracts stabilise.
+- Platform Super Admin has a separate administration console with tenant lifecycle, subscription operations, global configuration, feature flags, support and audit capabilities.
+
+## 3. Tenant, brand and property
+
+Create a business tenant, multiple brands under it and multiple properties per brand. Configure property type, address, policies, default language, status and enabled modules. Users can be assigned across the hierarchy with explicit scope.
+
+## 4. Inventory and facilities
+
+Model building → floor → room → bed/berth. Track bed-level states: Available, Reserved, Occupied, Maintenance and Blocked. Prevent overlapping active assignments and retain history.
+
+Model the physical property: blocks, floors (basement, ground, terrace and custom labels), rooms and dimensions, bathrooms, kitchens/pantries, dining spaces, beds/berths, mattress sizes, lockers/wardrobes and shared facilities. Maintain a configurable catalogue for geysers/water heaters, gas/electric/induction cooking appliances, AC types, fans, TVs, lighting, power backup, water systems, laundry equipment, gym equipment, lifts, networking and other assets. See [FACILITIES_EQUIPMENT.md](FACILITIES_EQUIPMENT.md).
+
+## 5. Resident lifecycle
+
+Support enquiry → application → booking/reservation → check-in → active resident → transfer/renewal → check-out → former resident. Include group bookings, walk-ins, contacts, documents where justified, status/agreement history, roommate assignment, deposits/refunds, bed transfer across properties, check-in/out checklists and institutional bookings. Preserve auditable occupancy and financial history after checkout. Revoke operational access appropriately after checkout.
+
+Collect only necessary profile and emergency-contact information. Avoid mandatory Aadhaar collection.
+
+## 6. Complete functional modules
+
+“Complete” below records the selected product scope; it does not mean every capability is part of the MVP.
 
 ### Food and mess
-Create menus and meal slots; manage preferences, opt-in/out, meal attendance and meal-demand estimates. Dietary labels must be user-provided, not inferred.
 
-### Communication
-Support tenant/property/floor/room announcements, direct resident-to-management communication and optional community discussion. Private complaints must never appear in public channels.
+Meal categories and schedules; daily/weekly/monthly menus; reusable templates; dietary preferences; kitchen assignments; meal subscriptions/entitlements; attendance; feedback; expenses; recipes; ingredient management; kitchen stock; purchase orders; supplier management; food costing; wastage and kitchen analytics. Keep menu planning, meal attendance and inventory independently configurable.
 
-### Billing and payments
-Support rent cycles, deposits, recurring and one-time charges, partial payments, due dates, balances and statements. Begin with manual payment recording and UPI reference reconciliation. Never store UPI PINs, card CVVs or payment credentials.
+### Billing and financial management
 
-### Complaints and maintenance
-Resident requests with category, description and optional photos. Assignment, priority, status, comments, expenses and resident resolution confirmation. Support preventive maintenance for property assets.
+Rent, daily/weekly stays, advances, prorated charges, deposits, deductions/refunds, additional charges (electricity, food, laundry, parking and maintenance), invoices/receipts, cash/UPI/bank/card/manual entries, expenses, suppliers, budgets, cashflow, reminders, reconciliation and reports. Store INR in integer paise. Preserve immutable/audited financial history; separate invoices, payments, refunds and expenses; support partial payments and idempotency. Start with manual UPI/bank reference entry. Initial scope is not statutory accounting/GST filing or bank disbursement.
 
-### Cleaning and housekeeping
-Daily, weekly, on-request and checkout cleaning. Schedule tasks, assign staff, add checklists and collect feedback. Respect pause/skip requests and property privacy policy.
+### Communication and notifications
 
-### Staff
-Staff profiles, role, property assignments, task assignment and completion. Shift/attendance features only after validation.
+In-app notifications, direct/group chat, announcements targeted by business/brand/property/role/resident, templates, automated workflows, scheduled messages and analytics. Conversations may link to residents, complaints, bookings and maintenance. Email, Android push, SMS and WhatsApp are optional integrations subject to current terms and the mandatory free-only policy. In-app delivery must work without an external provider.
 
-### Visitors and parking
-Property-specific visitor approval and logs. Configure parking slots, vehicle details and allocations. Avoid unnecessary visitor identity collection.
+### Maintenance and infrastructure
 
-### Laundry and other services
-Configurable catalogue, pricing and pickup/processing/delivery status. Later phase unless pilot operators prove it essential.
+Reactive requests, categories, priority, assignments, staff/vendors, execution status, notes/photos/parts, expenses, verification, closure, preventive schedules, asset-linked service history, spare parts, recurring maintenance, SLA tracking, vendor management and analytics. Track generator/inverter/UPS/solar, batteries, meters, pumps, water systems, utility readings, runtime, fuel, electricity/water bills and operational expenses. Manual readings first; hardware/IoT later.
 
-### Roommate compatibility
-Optional preferences only after consent, fairness and operational value are validated. Exclude from MVP.
+### Workforce
 
-### Languages
-Initial UI languages: English, Telugu and Hindi. Later candidates: Tamil, Kannada and Malayalam. Keep user language preference separate from property default. Localise dates, numbers and currency. Do not silently translate user messages.
+Staff profiles, employment, multi-property assignments, attendance, shifts, leave, tasks, salary records, payroll calculations, overtime, performance, documents and analytics. Initial scope excludes statutory payroll compliance, tax filing and bank salary disbursement.
 
-## Proposed MVP
-1. Tenant and property setup.
-2. Buildings, floors, rooms, beds, room dimensions and bed/mattress sizes.
-3. Basic room amenities, lockers and facility/asset register (kitchen, bathrooms, geysers, ACs, fans, TVs and shared equipment).
-4. Resident onboarding and occupancy lifecycle.
-5. Basic billing and payment tracking.
-6. Food menu and meal preferences.
-7. Announcements and resident communication.
-8. Complaints, asset maintenance and cleaning schedules/staff tasks.
-9. Role-based access.
-10. English, Telugu and Hindi foundations.
-11. Basic parking if pilot operators require it.
+### Housekeeping
 
-Visitor management can be pulled into MVP if pilot customers require it. Laundry, advanced analytics, roommate matching and public booking are later candidates.
+Scheduled/recurring cleaning for rooms, bathrooms, kitchen, corridors, terraces, gym and shared spaces; staff/team assignments; checklists; supervisor verification; consumables; deep cleaning; hygiene inspections; resident complaints and analytics.
 
-## Acceptance criteria
-- No cross-tenant reads or writes, including guessed IDs and altered payloads.
+### Visitors and access
+
+Visitor registration, resident approvals, visiting hours, overnight guest requests, optional QR passes, deliveries, restrictions, emergency visitor lists, reports and analytics. Policies are configurable per property; reception entry is the initial workflow. Physical locks/biometric integrations are later and optional.
+
+### Laundry
+
+Resident requests, collection/processing/delivery, item tracking, subscriptions, pricing, billing, vendors, equipment, processing batches, loss/damage claims, inventory, staff productivity and analytics. Optional per brand/property.
+
+### Parking and vehicles
+
+Parking inventory, vehicles (bike, scooter, car, bicycle, EV), allocation, availability, visitor parking, pricing, reservations, EV charging, violations, access records, staff vehicles and analytics. Hardware/EV integrations optional.
+
+### Resident community and engagement
+
+Noticeboard, announcements, events, polls, community posts, shared activities, lost and found, roommate preferences, resident profiles, community groups, marketplace, moderation and engagement analytics. Include reporting/blocking, moderation queues, visibility controls and clear marketplace safety/retention rules before launch.
+
+### Reports, dashboards and analytics
+
+Role-specific dashboards; business/brand/property comparisons; occupancy, admissions, revenue, expenses, dues, food, workforce, maintenance, housekeeping, visitor, laundry, parking, community and utility reports; historical trends; configurable KPIs; drill-down; CSV/PDF exports; scheduled reports; forecasts; anomaly detection and recommendations. Enforce the same scope rules on reports and exports as on operational data. Start with transparent statistical methods and explain assumptions.
+
+## 7. Languages
+
+Platform Super Admin controls supported languages. Tenant/brand/property configure available languages and defaults. Each user independently chooses their preferred language. Initial candidates: English, Telugu and Hindi; later Tamil, Kannada and Malayalam. Optional device-language detection may suggest a first-visit choice but must not override a saved preference. Store translations centrally, support Unicode and locale-aware dates/numbers/currency. User-generated content remains in its original language; do not silently translate names, addresses or complaints.
+
+## 8. Subscription and commercial requirements
+
+One subscription/account per business covers its brands and properties. Per-bed pricing is the preferred direction, but exact pricing and billing capacity calculation are deferred. Preserve the alternatives in [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md) and do not publish illustrative amounts as approved prices.
+
+Initial subscription collection is manual UPI/bank transfer with platform-admin verification. Automated payment gateway support may be optional later only after free-only review and explicit approval.
+
+Offer a time-limited free trial; duration, eligibility and feature limits are deferred. Do not automatically convert a trial into a paid subscription or charge a saved payment method.
+
+Lifecycle direction: active → configurable grace period after expiry → read-only mode. Owners retain historical view/export access; no automatic data deletion solely due to non-renewal. Exact grace period, cancellation and retention rules remain open.
+
+## 9. Authentication and API
+
+Custom NestJS authentication foundation. Product login methods: email/password, mobile OTP, Google sign-in and possible future passkeys, introduced progressively after provider/terms/cost review. Authentication is separate from authorization.
+
+Use REST + OpenAPI for standard workflows and GraphQL selectively for complex dashboards/aggregations. Both share domain services and authorization. Use Socket.IO for real-time chat, presence and updates. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## 10. File uploads and documents
+
+Support private resident, staff, finance, maintenance, asset and operational attachments. Use a provider-neutral StorageService, local private filesystem first, and optional self-hosted object storage later. Every file must have tenant/property ownership metadata, generated opaque keys, server-side validation, authorization on every read, retention rules, audit events and backup/restore coverage. No public static exposure of private documents. See [FILE_STORAGE.md](FILE_STORAGE.md).
+
+## 11. Platform Super Admin
+
+Complete administration includes business lifecycle; subscriptions, payments and trials; global module/language availability; platform roles; audited tenant support/impersonation; usage and platform analytics; feature flags and staged rollouts; security/incident management; tenant exports and account lifecycle. Privileged actions require least privilege, justification where appropriate and audit records.
+
+## 12. Proposed MVP and phased delivery
+
+Prioritise validated core operator workflows: tenant/brand/property setup; user/scope permissions; building/room/bed inventory; resident lifecycle; basic rent/deposits/manual payments; essential food menus; announcements; complaints/maintenance; cleaning/staff tasks; basic reports; privacy/security/audit; responsive web. Keep the Android app on the same API foundation and phase its release after web workflows stabilise.
+
+Advanced food inventory, full workforce/payroll calculations, community marketplace, extensive forecasting, integrations, IoT and advanced object storage may follow after pilot validation. The full scope does not force every module into MVP.
+
+## 13. Acceptance criteria
+
+- No cross-tenant reads/writes, including guessed IDs and altered payloads.
+- Brand and property access follows explicit scoped membership.
 - Managers can only access assigned properties.
 - Beds cannot have overlapping active occupancy.
 - Residents cannot see another resident's bills or private complaints.
@@ -84,9 +131,14 @@ Visitor management can be pulled into MVP if pilot customers require it. Laundry
 - Language changes update UI labels without rewriting message history.
 - Cleaning tasks respect configured resident preferences.
 - Deactivated users lose access to tenant resources.
+- File reads, uploads, exports and deletes enforce tenant/property authorization.
+- WebSocket room joins and GraphQL resolvers enforce the same authorization as REST.
+- Subscription expiry never silently deletes tenant records.
 
-## Discovery questions
-Validate current bed allocation and transfer workflows; rent cycles and deposit rules; food billing models; mobile vs desktop usage by role; minimum onboarding data; UPI reconciliation; cleaning expectations and resident privacy; and differences between 30-bed and 300-bed operations.
+## 14. Discovery and validation
 
-## Technology and cost constraint
-All libraries, frameworks, developer tools and production services must comply with [FREE_ONLY_POLICY.md](FREE_ONLY_POLICY.md). Paid software, paid APIs, paid plans, metered usage, hidden charges and trial-to-paid dependencies are prohibited unless the project owner explicitly changes this requirement. A free library paired with paid hosting or an API is not an acceptable solution.
+Validate operator workflows, bed allocation and transfers, rent cycles/deposits, food billing, mobile usage by role, onboarding data minimisation, UPI reconciliation, cleaning expectations, visitor policy, support expectations, file retention, staff operations and the differences between small and multi-property businesses.
+
+## 15. Technology and cost constraint
+
+All libraries, frameworks, developer tools and production services must comply with [FREE_ONLY_POLICY.md](FREE_ONLY_POLICY.md). Paid software, paid APIs, paid plans, metered usage, hidden charges and trial-to-paid dependencies are prohibited unless the project owner explicitly changes this requirement. A free library paired with paid hosting or an API is not acceptable.
