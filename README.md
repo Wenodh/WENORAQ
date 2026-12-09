@@ -126,7 +126,7 @@ Requirements: Node.js 20.9 or newer.
 ```bash
 pnpm install
 pnpm dev
-``
+```
 Open http://localhost:3000. This is a static product/brand introduction; operational features are not implemented.
 
 ## 🧭 Development status
