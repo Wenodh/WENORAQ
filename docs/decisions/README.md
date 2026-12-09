@@ -46,10 +46,14 @@ This directory contains one authoritative record for every product decision made
 | D38 | Resident-authorised cross-business references | Confirmed | [D38](38-cross-business-resident-references.md) |
 | D39 | Unified resident dashboard and history | Confirmed | [D39](39-resident-dashboard-and-history.md) |
 
+D06's technical implementation recommendation is documented separately in [Internationalization and Localization](../modules/INTERNATIONALIZATION.md). The library choice remains a proposed implementation direction until package/version/licence validation.
+
 ## Related specifications
 
 - [Module specifications](../modules/README.md) — detailed functional scope for each business module.
 - [Resident management and identity](../modules/RESIDENT_MANAGEMENT_AND_IDENTITY.md) — detailed registration, identity, account, portal and reference workflows.
+- [Internationalization and localization](../modules/INTERNATIONALIZATION.md) — language hierarchy, shared web/mobile translation architecture and locale rules.
+- [Documentation audit](../DOCUMENTATION_AUDIT.md) — consistency findings and remaining readiness gaps.
 - [Product decision register](../PRODUCT_DECISIONS.md) — concise status index.
 - [Architecture](../ARCHITECTURE.md), [data model](../DATA_MODEL.md), [security and privacy](../SECURITY_PRIVACY.md), [subscriptions](../SUBSCRIPTIONS.md), [file storage](../FILE_STORAGE.md) and [free-only policy](../FREE_ONLY_POLICY.md) — cross-cutting specifications.
 
