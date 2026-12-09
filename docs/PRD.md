@@ -22,6 +22,9 @@ Create tenant businesses and multiple properties. Configure property type, addre
 ### Inventory
 Model building → floor → room → bed. Track bed-level states: Available, Reserved, Occupied, Maintenance and Blocked. Prevent overlapping active assignments and retain history.
 
+### Facilities, rooms and equipment
+Model the physical property in detail: buildings/blocks, floors (including basement, ground and terrace labels), rooms and room dimensions, bathrooms, kitchens/pantries, dining spaces, beds/berths, mattress sizes, lockers/wardrobes and shared facilities. Maintain a configurable catalogue for geysers/water heaters, gas/electric/induction cooking appliances, AC types, fans, TVs, lighting, power backup, water systems, laundry equipment, gym equipment, lifts, networking and other assets. Each maintainable asset needs a location, condition, service/warranty history and operational status. See [Facilities and Equipment Catalogue](FACILITIES_EQUIPMENT.md).
+
 ### Resident lifecycle
 Invite and onboard residents; record check-in, check-out, bed assignment and transfers. Collect only necessary profile and emergency-contact information. Revoke access appropriately after checkout.
 
@@ -57,13 +60,13 @@ Initial UI languages: English, Telugu and Hindi. Later candidates: Tamil, Kannad
 
 ## Proposed MVP
 1. Tenant and property setup.
-2. Buildings, floors, rooms and beds.
-3. Resident onboarding and occupancy lifecycle.
-4. Basic billing and payment tracking.
-5. Food menu and meal preferences.
-6. Announcements and resident communication.
-7. Complaints and maintenance.
-8. Cleaning schedules and staff tasks.
+2. Buildings, floors, rooms, beds, room dimensions and bed/mattress sizes.
+3. Basic room amenities, lockers and facility/asset register (kitchen, bathrooms, geysers, ACs, fans, TVs and shared equipment).
+4. Resident onboarding and occupancy lifecycle.
+5. Basic billing and payment tracking.
+6. Food menu and meal preferences.
+7. Announcements and resident communication.
+8. Complaints, asset maintenance and cleaning schedules/staff tasks.
 9. Role-based access.
 10. English, Telugu and Hindi foundations.
 11. Basic parking if pilot operators require it.
@@ -84,3 +87,6 @@ Visitor management can be pulled into MVP if pilot customers require it. Laundry
 
 ## Discovery questions
 Validate current bed allocation and transfer workflows; rent cycles and deposit rules; food billing models; mobile vs desktop usage by role; minimum onboarding data; UPI reconciliation; cleaning expectations and resident privacy; and differences between 30-bed and 300-bed operations.
+
+## Technology and cost constraint
+All libraries, frameworks, developer tools and production services must comply with [FREE_ONLY_POLICY.md](FREE_ONLY_POLICY.md). Paid software, paid APIs, paid plans, metered usage, hidden charges and trial-to-paid dependencies are prohibited unless the project owner explicitly changes this requirement. A free library paired with paid hosting or an API is not an acceptable solution.
