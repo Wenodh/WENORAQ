@@ -27,6 +27,9 @@ See [Resident Management, Global Identity and Cross-Business References](modules
 
 See [D20 pricing model](decisions/20-pricing-model.md), [D21 capacity formula](decisions/21-capacity-formula.md), [D25 trial eligibility](decisions/25-trial-eligibility.md) and [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md). Earlier illustrative prices are not approved.
 
+## Language implementation direction
+- D06 confirms individual user language preference under platform/business/brand/property language configuration. The proposed i18next-based technical direction is documented in [Internationalization and Localization](modules/INTERNATIONALIZATION.md); it is not yet an installed dependency or completed translation set.
+
 ## Other open work
 - MVP scope cuts and delivery sequence.
 - Detailed role/permission matrix and module dependency graph.
