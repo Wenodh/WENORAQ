@@ -2,6 +2,8 @@
 
 **Status:** Mandatory project constraint.
 
+**Current owner clarification (10 December 2026):** WENORAQ remains free-only for libraries, software, APIs, hosted services and infrastructure for now. A previously discussed ₹5,000/month budget is not an approved allowance and does not authorise paid services. Revisit this only after an explicit product-owner decision and update this policy before adopting any paid option.
+
 ## 1. Non-negotiable rule
 
 WENORAQ must use only software, libraries, frameworks, developer tools and services that can be used at zero monetary cost for the intended use.
