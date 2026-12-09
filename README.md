@@ -10,8 +10,9 @@ The goal is to bring accommodation operations into one configurable platform: pr
 
 ## Start here
 
-- [Open the project landing page](./index.html)
-- [Read the complete project blueprint](./docs/PROJECT_BLUEPRINT.md)
+- [Open the Next.js landing page](https://github.com/Wenodh/WENORAQ/tree/main/src/app)
+- [Read the product vision](./docs/PRODUCT_VISION.md)
+- [Read the full documentation index below](#detailed-documentation)
 
 ## Product direction
 
