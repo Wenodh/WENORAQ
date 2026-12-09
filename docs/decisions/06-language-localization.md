@@ -1,0 +1,29 @@
+# D06 — Language and Localization
+
+**Status:** Confirmed  
+**Decision:** Each user independently chooses a preferred language from languages enabled by platform and tenant configuration.
+
+## Alternatives considered
+Property-forced language; automatic device language only; individual preference.
+
+## Selected direction and functional requirements
+Platform defines supported languages. Tenant/brand/property selects available languages and defaults. Initial priorities: English, Telugu, Hindi; later Tamil, Kannada, Malayalam. Optional device detection with manual override.
+
+## Business rules and constraints
+Unicode support, locale-aware dates/numbers/currency. User-generated content stays in original language; do not auto-translate names, addresses or complaints. Missing translations fall back predictably.
+
+## Architecture, data and security implications
+Use centrally managed translation keys/resources; store timestamps consistently and format at presentation boundaries.
+
+## Acceptance criteria
+- The implemented product behaviour matches the selected direction.
+- Authorization and tenant scope are enforced server-side wherever relevant.
+- Historical and audit data are retained where the domain requires it.
+- UI, API, background jobs and realtime behaviour remain consistent.
+- Documentation and tests cover the decision before implementation is considered complete.
+
+## Deferred / not approved
+Translation workflow, review ownership, RTL support and rollout dates.
+
+## Governance
+This document records product discovery, not proof of implementation. Recommendations and deferred items must not be treated as approved requirements. Update this document first if the decision changes, then update the decision index and dependent product/architecture documents.
