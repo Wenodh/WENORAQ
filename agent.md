@@ -5,9 +5,10 @@ This file is an entry point and working-rules document. **Do not copy the full p
 ## 1. Mandatory first steps
 1. Read [README.md](README.md) for repository status and navigation.
 2. Read the [Product Decision Register](docs/PRODUCT_DECISIONS.md) to identify confirmed, deferred and open decisions.
-3. Open the relevant detailed decision under [docs/decisions/](docs/decisions/README.md) and module specification under [docs/modules/](docs/modules/README.md).
-4. Read relevant system documents: [Architecture](docs/ARCHITECTURE.md), [Data Model](docs/DATA_MODEL.md), [Security and Privacy](docs/SECURITY_PRIVACY.md), [File Storage](docs/FILE_STORAGE.md), [White Label](docs/WHITE_LABEL.md), [Subscriptions](docs/SUBSCRIPTIONS.md), [Facilities](docs/FACILITIES_EQUIPMENT.md), and [Roadmap](docs/ROADMAP.md).
-5. Read [FREE_ONLY_POLICY.md](docs/FREE_ONLY_POLICY.md) before any dependency, API, SDK, hosted service, infrastructure, build tool or integration proposal.
+3. Read [docs/decisions/README.md](docs/decisions/README.md): it is the canonical index for the 36 chronological decision records (D01–D36). Open the relevant Dxx file for the full rationale, alternatives, rules and deferred items.
+4. Open the relevant module specification under [docs/modules/](docs/modules/README.md).
+5. Read relevant system documents: [Architecture](docs/ARCHITECTURE.md), [Data Model](docs/DATA_MODEL.md), [Security and Privacy](docs/SECURITY_PRIVACY.md), [File Storage](docs/FILE_STORAGE.md), [White Label](docs/WHITE_LABEL.md), [Subscriptions](docs/SUBSCRIPTIONS.md), [Facilities](docs/FACILITIES_EQUIPMENT.md), and [Roadmap](docs/ROADMAP.md).
+6. Read [FREE_ONLY_POLICY.md](docs/FREE_ONLY_POLICY.md) before any dependency, API, SDK, hosted service, infrastructure, build tool or integration proposal.
 6. Inspect the actual repository. Documentation does not prove code exists or works.
 
 If a task crosses multiple domains, read all relevant documents; do not rely on this summary alone. If documents conflict, flag and reconcile the authoritative domain document, decision register and dependent references before implementation.
