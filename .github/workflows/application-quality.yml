@@ -1,0 +1,44 @@
+name: Application quality
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: application-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate web, API and database schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://wenoraq:wenoraq@localhost:5432/wenoraq?schema=public
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Lint web
+        run: npm run lint
+      - name: Build web
+        run: npm run build
+      - name: Validate Prisma schema
+        run: npm run prisma:validate --workspace @wenoraq/api
+      - name: Generate Prisma Client
+        run: npm run prisma:generate --workspace @wenoraq/api
+      - name: Lint API
+        run: npm run lint:api
+      - name: Build API
+        run: npm run build:api
