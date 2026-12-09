@@ -5,15 +5,16 @@ This file is an entry point and working-rules document. **Do not copy the full p
 ## 1. Mandatory first steps
 1. Read [README.md](README.md) for repository status and navigation.
 2. Read the [Product Decision Register](docs/PRODUCT_DECISIONS.md) to identify confirmed, deferred and open decisions.
-3. Read [docs/decisions/README.md](docs/decisions/README.md): it is the canonical index for the 36 chronological decision records (D01–D36). Open the relevant Dxx file for the full rationale, alternatives, rules and deferred items.
-4. Open the relevant module specification under [docs/modules/](docs/modules/README.md).
+3. Read [docs/decisions/README.md](docs/decisions/README.md): it is the canonical index for the 39 chronological decision records (D01–D39). Open the relevant Dxx file for the full rationale, alternatives, rules and deferred items.
+4. Open the relevant module specification under [docs/modules/](docs/modules/README.md), including [Internationalization](docs/modules/INTERNATIONALIZATION.md) for language work.
 5. Read relevant system documents: [Architecture](docs/ARCHITECTURE.md), [Data Model](docs/DATA_MODEL.md), [Security and Privacy](docs/SECURITY_PRIVACY.md), [File Storage](docs/FILE_STORAGE.md), [White Label](docs/WHITE_LABEL.md), [Subscriptions](docs/SUBSCRIPTIONS.md), [Facilities](docs/FACILITIES_EQUIPMENT.md), and [Roadmap](docs/ROADMAP.md).
 6. Read [FREE_ONLY_POLICY.md](docs/FREE_ONLY_POLICY.md) before any dependency, API, SDK, hosted service, infrastructure, build tool or integration proposal.
-6. Inspect the actual repository. Documentation does not prove code exists or works.
+7. Inspect the actual repository. Documentation does not prove code exists or works.
 
 If a task crosses multiple domains, read all relevant documents; do not rely on this summary alone. If documents conflict, flag and reconcile the authoritative domain document, decision register and dependent references before implementation.
 
 ## 2. Zero-cost policy — hard constraint
+- Current owner instruction: free libraries/software and no paid or billable services/infrastructure for now. No ₹5,000/month budget or paid-service exception is approved. Revisit only after an explicit owner decision.
 - No paid plans, metered usage, usage billing, hidden overages, mandatory credits, paid trials or automatic paid upgrades.
 - A free SDK does not make its hosted service free.
 - Verify current licence, terms, quotas, charge triggers, transitive dependencies, telemetry and self-hosting requirements.
