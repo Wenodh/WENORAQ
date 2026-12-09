@@ -15,7 +15,10 @@ A tenant is the subscription and data-isolation boundary. A tenant may own multi
 - **Subscription/branding:** plans, subscriptions, subscription_entitlements, subscription_payment_records, trial_records, tenant_domains, tenant_branding, brands, properties, property_branding, tenant_module_settings, brand_module_settings, property_module_settings.
 - **Property structure:** buildings, floors, spaces, rooms, room_amenities, bathrooms, kitchens, dining_areas, facilities, facility_access_rules.
 - **Inventory/assets:** beds, bed_berths, lockers, locker_assignments, asset_categories, assets, asset_locations, asset_components, asset_condition_events, asset_status_events, asset_documents, asset_warranties, asset_service_records, asset_inspections, maintenance_schedules.
-- **Residents:** enquiries, applications, bookings, residents, resident_contacts, resident_documents, occupancy_assignments, check_in_events, check_out_events, room_transfer_events, resident_status_history.
+- **Resident accommodation (tenant-scoped):** enquiries, applications, bookings, resident_business_profiles, resident_stays, bed_assignments, resident_documents, check_in_events, check_out_events, room_transfer_events, resident_status_history, resident_incidents.
+- **Global resident identity (platform-controlled):** resident_identities, resident_contacts, resident_accounts, identity_verifications, identity_link_requests, identity_merge_cases. These records require a separate access boundary; tenant admins must not search or enumerate the global identity directory.
+- **Cross-business references (controlled disclosure):** resident_reference_requests, resident_reference_items, resident_reference_disputes, resident_reference_disclosures and reference_access_events. These are not general cross-tenant joins; only approved, resident-authorised disclosure payloads may cross tenant boundaries.
+- **Localization:** platform_supported_locales, tenant_locale_settings, brand_locale_settings, property_locale_settings and user_locale_preferences (or equivalent configuration fields where normalised tables are not justified). Store BCP 47 locale codes; never store translated enum labels as canonical state.
 - **Finance:** billing_accounts, charge_definitions, invoices, invoice_lines, payment_records, payment_allocations, financial_adjustments, refund_records, expenses, supplier_records, financial_audit_events.
 - **Food:** meal_menus, menu_templates, meal_slots, meal_preferences, meal_subscriptions, meal_attendance, recipes, ingredients, kitchen_stock, stock_movements, purchase_orders, suppliers, food_cost_records, wastage_records.
 - **Workforce/housekeeping:** staff_profiles, employment_records, staff_property_assignments, attendance_records, shifts, leave_records, salary_records, payroll_calculations, staff_tasks, cleaning_schedules, cleaning_task_occurrences, cleaning_checklists, cleaning_feedback.
@@ -28,6 +31,10 @@ A tenant is the subscription and data-isolation boundary. A tenant may own multi
 Entity names are conceptual. Avoid creating every table in one migration; validate module boundaries and workflows first.
 
 ## 3. Non-negotiable data rules
+
+### Global resident identity and tenant boundaries
+
+A resident may have one platform-level identity while each accommodation business retains its own tenant-scoped resident profile, stay, billing, incident and document records. The global identity is not a cross-tenant search API. Use opaque internal identifiers, narrowly scoped identity-linking workflows and explicit authorisation. Never let a tenant infer another tenant's relationship with a person. A cross-business reference is a separately consented, reviewed and audited disclosure object containing only approved fields; it must not expose source-tenant tables or private notes. See [Resident Management and Identity](modules/RESIDENT_MANAGEMENT_AND_IDENTITY.md).
 
 ### Tenant integrity
 
@@ -48,6 +55,10 @@ Store INR as integer paise, never floating point. Keep currency explicit. Financ
 ### Time
 
 Store instants in UTC using `timestamptz`. Keep property timezone as an IANA timezone; initial default is `Asia/Kolkata`. Define billing dates and local business dates explicitly.
+
+### Localization
+
+Store locale preferences as validated BCP 47 codes. Keep platform/business/brand/property language configuration separate from each user's preferred locale. Locale affects presentation only; it must not alter canonical names, addresses, enum values, money, timestamps or original user-generated content. See [Internationalization and Localization](modules/INTERNATIONALIZATION.md).
 
 ### User-generated content
 
@@ -86,7 +97,7 @@ Messages and durable notifications belong in PostgreSQL. Realtime Socket.IO even
 1. Tenant, brand, user, membership and role.
 2. Property and property membership.
 3. Building, floor, room and bed.
-4. Resident and occupancy assignment.
+4. Global resident identity foundation, tenant-scoped resident profile and stay/bed assignment.
 5. Audit foundation.
 6. Billing account, invoice, payment and allocation.
 7. File metadata and private storage foundation.
