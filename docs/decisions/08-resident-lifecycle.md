@@ -25,5 +25,8 @@ Separate application, booking, stay, occupancy assignment, bed, agreement, docum
 ## Deferred / not approved
 Exact application stages, documents, e-signature and retention schedule.
 
+## Related decisions and specification
+Global resident identity, optional resident accounts, duplicate identity linking and cross-business resident references are detailed in [D37](37-global-resident-identity-and-onboarding.md), [D38](38-cross-business-resident-references.md) and [D39](39-resident-dashboard-and-history.md), with the consolidated [Resident Management and Identity specification](../modules/RESIDENT_MANAGEMENT_AND_IDENTITY.md).
+
 ## Governance
 This document records product discovery, not proof of implementation. Recommendations and deferred items must not be treated as approved requirements. Update this document first if the decision changes, then update the decision index and dependent product/architecture documents.
