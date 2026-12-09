@@ -24,6 +24,16 @@ Design for applicable Indian data-protection requirements, including the DPDP Ac
 
 Plan privacy notices, purpose disclosure, appropriate consent or other lawful basis, data principal request handling, correction/deletion subject to legal retention, grievance handling, processor agreements, breach response, retention schedules and children's data safeguards if serving minors. Do not claim legal compliance merely because features are planned.
 
+## Global resident identity and cross-business references
+
+A platform-level resident identity must not become a global resident lookup or blacklist. Tenant users may access only their tenant-scoped resident profiles, stays and operational records. Identity matching/linking must prove account control through a secure workflow and must not rely solely on a shared/recycled mobile number, email address or name. Identity merge is a privileged, audited process; ordinary business admins cannot merge global identities.
+
+Cross-business references are controlled disclosures, not cross-tenant record access. Require specific resident authorisation, source-business review, structured factual fields, provenance, pre-disclosure resident dispute handling, approval, recipient scoping, expiry and audit events. A refusal or unanswered request must not imply misconduct. Support correction and grievance workflows for previously disclosed inaccuracies. Do not expose private complaints, subjective remarks or source-business internal notes. See [Resident Management and Identity](modules/RESIDENT_MANAGEMENT_AND_IDENTITY.md).
+
+## Localization and original content
+
+Use locale preferences only for presentation. Preserve original user-generated content and its language; do not silently translate complaints, messages, names, addresses, signed agreements or identity data. Store stable machine-readable API error codes and localise them at the client. Ensure translated notifications and generated documents use the recipient's permitted locale and appropriate font coverage. See [Internationalization and Localization](modules/INTERNATIONALIZATION.md).
+
 ## Financial safety
 
 Store integer paise. Never store UPI PINs, card CVVs or payment credentials. Use idempotency keys and unique references. Keep immutable audit history. Separate payment capture from invoice allocation. Restrict refunds and write-offs.
