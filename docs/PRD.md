@@ -142,3 +142,8 @@ Validate operator workflows, bed allocation and transfers, rent cycles/deposits,
 ## 15. Technology and cost constraint
 
 All libraries, frameworks, developer tools and production services must comply with [FREE_ONLY_POLICY.md](FREE_ONLY_POLICY.md). Paid software, paid APIs, paid plans, metered usage, hidden charges and trial-to-paid dependencies are prohibited unless the project owner explicitly changes this requirement. A free library paired with paid hosting or an API is not acceptable.
+
+
+## Detailed decision and module specifications
+
+This document is a cross-cutting summary. The authoritative detailed decisions are maintained separately under [docs/decisions/](decisions/README.md), and each product capability has its own specification under [docs/modules/](modules/README.md). Consult the [Product Decision Register](PRODUCT_DECISIONS.md) for confirmed/deferred/open status. Avoid duplicating detailed module workflows here; update the focused specification first when scope changes.
