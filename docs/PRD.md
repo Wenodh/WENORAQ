@@ -86,7 +86,7 @@ Role-specific dashboards; business/brand/property comparisons; occupancy, admiss
 
 ## 7. Languages
 
-Platform Super Admin controls supported languages. Tenant/brand/property configure available languages and defaults. Each user independently chooses their preferred language. Initial candidates: English, Telugu and Hindi; later Tamil, Kannada and Malayalam. Optional device-language detection may suggest a first-visit choice but must not override a saved preference. Store translations centrally, support Unicode and locale-aware dates/numbers/currency. User-generated content remains in its original language; do not silently translate names, addresses or complaints.
+Platform Super Admin controls supported languages. Tenant/brand/property configure available languages and defaults. Each user independently chooses their preferred language. Initial locales: English (India, `en-IN`), Telugu (`te-IN`) and Hindi (`hi-IN`); later Tamil, Kannada and Malayalam. Optional device-language detection may suggest a first-visit choice but must not override a saved preference. Use locale-aware dates/numbers/currency and preserve original user-generated content. The proposed implementation is the i18next + react-i18next ecosystem shared across web and Android, with native `Intl` formatting and Expo device-locale detection. See [Internationalization and Localization](modules/INTERNATIONALIZATION.md).
 
 ## 8. Subscription and commercial requirements
 
