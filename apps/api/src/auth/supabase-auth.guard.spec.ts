@@ -52,6 +52,7 @@ test("maps a verified Supabase subject to the principal used by tenant context",
   assert.equal(await guard.canActivate(createContext(request)), true);
   assert.deepEqual(request.user, {
     sub: "auth-user-123",
+    authSubject: "auth-user-123",
     email: "person@example.com",
   });
 });
