@@ -7,11 +7,39 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum AccountStatus { ACTIVE SUSPENDED INVITED }
-enum MembershipStatus { ACTIVE INVITED SUSPENDED REMOVED }
-enum PropertyStatus { ACTIVE INACTIVE ARCHIVED }
-enum BedStatus { AVAILABLE RESERVED OCCUPIED MAINTENANCE BLOCKED }
-enum StayStatus { ENQUIRY APPLICATION BOOKED CHECKED_IN ACTIVE TRANSFERRED CHECKED_OUT CANCELLED }
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  INVITED
+}
+enum MembershipStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+  REMOVED
+}
+enum PropertyStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+enum BedStatus {
+  AVAILABLE
+  RESERVED
+  OCCUPIED
+  MAINTENANCE
+  BLOCKED
+}
+enum StayStatus {
+  ENQUIRY
+  APPLICATION
+  BOOKED
+  CHECKED_IN
+  ACTIVE
+  TRANSFERRED
+  CHECKED_OUT
+  CANCELLED
+}
 
 model User {
   id           String        @id @default(cuid())
