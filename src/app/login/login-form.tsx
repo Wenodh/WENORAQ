@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import type { Provider } from "@supabase/supabase-js";
 import { getEnabledOAuthProviders } from "@/lib/supabase/providers";
 
 type Mode = "sign-in" | "sign-up";
@@ -65,7 +66,7 @@ export function LoginForm() {
     try {
       const supabase = createClient();
       const { error: authError } = await supabase.auth.signInWithOAuth({
-        provider: provider as never,
+        provider: provider as Provider,
         options: {
           redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
         },
