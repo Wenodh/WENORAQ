@@ -62,7 +62,7 @@ test("does not inherit a business permission into a property scope", async () =>
   const prisma = {
     userAssignment: {
       findFirst: async (args: Prisma.UserAssignmentFindFirstArgs) => {
-        requestedScope = args.where.scopeType;
+        requestedScope = args.where?.scopeType;
         return null;
       },
     },
