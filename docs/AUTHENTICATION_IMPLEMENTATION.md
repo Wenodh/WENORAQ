@@ -20,8 +20,9 @@ The web integration is being delivered in small parts:
 2. Email/password sign-up and sign-in UI.
 3. OAuth initiation and PKCE callback handling.
 4. Session refresh through Next.js Proxy.
-5. Protected API token verification and WENORAQ user mapping in NestJS.
-6. Native Expo session persistence and deep links in the mobile phase.
+5. NestJS bearer-token verification using Supabase Auth's `getUser(accessToken)` endpoint; map the verified Auth subject into the principal consumed by tenant context.
+6. Resolve active WENORAQ user records and memberships before allowing business operations.
+7. Native Expo session persistence and deep links in the mobile phase.
 
 ## Shared project warning
 
@@ -34,4 +35,6 @@ The Supabase project currently used by WENORAQ is also named Wenodh-Academy. Sup
 - Add any further provider credentials before enabling those providers.
 - Configure and verify production email delivery and templates.
 
-No secrets or provider credentials belong in Git. No Academy application tables or hosted database schema changes are required for this web authentication part.
+The NestJS API guard validates each supplied access token with Supabase Auth (an authoritative network verification, not merely JWT decoding). This adds an Auth-service round trip; local JWKS verification can be evaluated after asymmetric signing keys are configured and key rotation is tested.
+
+No secrets or provider credentials belong in Git. No Academy application tables or hosted database schema changes are required for this authentication integration.
