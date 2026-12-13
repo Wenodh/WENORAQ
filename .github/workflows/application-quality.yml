@@ -18,6 +18,20 @@ jobs:
     name: Validate web, API and database schema
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: wenoraq
+          POSTGRES_USER: wenoraq
+          POSTGRES_PASSWORD: wenoraq
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wenoraq -d wenoraq"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     env:
       DATABASE_URL: postgresql://wenoraq:wenoraq@localhost:5432/wenoraq?schema=public
     steps:
@@ -37,6 +51,10 @@ jobs:
         run: npm run prisma:validate --workspace @wenoraq/api
       - name: Generate Prisma Client
         run: npm run prisma:generate --workspace @wenoraq/api
+      - name: Apply committed migrations to PostgreSQL
+        run: npm run prisma:migrate:deploy --workspace @wenoraq/api
+      - name: Verify migration status
+        run: npm run prisma:migrate:status --workspace @wenoraq/api
       - name: Lint API
         run: npm run lint:api
       - name: Build API
