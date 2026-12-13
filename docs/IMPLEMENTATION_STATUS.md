@@ -10,10 +10,15 @@ This file distinguishes implemented code from confirmed product requirements and
 - [x] Add Prisma/PostgreSQL client lifecycle and a database-aware health endpoint.
 - [x] Add the initial tenant-scoped Prisma schema.
 - [x] Add a versioned initial PostgreSQL migration and local Docker Compose database.
-- [ ] Validate migration application and status in CI against a real PostgreSQL service.
-- [ ] Add schema-level occupancy constraints and concurrency tests for overlapping bed assignments.
+- [x] Validate both committed migrations apply successfully to PostgreSQL 17 in CI; the `psql` integration-test URL was separated from Prisma's schema-aware URL after an initial test-runner failure.
+- [ ] Confirm the full database integration and concurrency suite passes in the latest CI run.
+- [x] Add schema-level occupancy exclusion constraints and PostgreSQL regression tests for overlapping bed assignments.
+- [ ] Confirm the occupancy and concurrent-allocation tests pass in CI.
 - [ ] Add authentication, secure sessions, recovery and rate limits.
-- [ ] Add server-derived tenant context and authorization guards before exposing tenant data.
+- [x] Add a reusable server-side tenant membership guard that validates the authenticated principal against active tenant membership.
+- [ ] Implement email/password authentication and secure sessions so verified principals can be attached to requests.
+- [ ] Add brand/property scope assignments, roles and permissions before exposing tenant data.
+- [ ] Add transaction-local PostgreSQL tenant context, RLS policies and a least-privilege application role.
 - [ ] Add cross-tenant isolation tests before any tenant-owned endpoints are exposed.
 
 ## Non-negotiable implementation rules
@@ -30,7 +35,7 @@ This file distinguishes implemented code from confirmed product requirements and
 ## Delivery sequence
 
 1. Complete database migration validation and occupancy integrity constraints.
-2. Authentication, tenant context and RBAC.
+2. Authentication and secure sessions; then tenant context, scoped RBAC and RLS enforcement.
 3. Tenant/brand/property management.
 4. Room/bed inventory and occupancy assignment.
 5. Resident lifecycle and onboarding.
