@@ -8,7 +8,7 @@ import { SupabaseAuthService } from "./supabase-auth.service";
 
 export interface SupabaseAuthenticatedRequest {
   headers: { authorization?: string | string[] };
-  user?: { sub: string; email?: string };
+  user?: { sub: string; authSubject?: string; email?: string };
 }
 
 @Injectable()
@@ -33,9 +33,10 @@ export class SupabaseAuthGuard implements CanActivate {
       throw new UnauthorizedException("The access token is invalid or expired.");
     }
 
-    // Preserve the principal shape expected by TenantContextGuard.
+    // `sub` is the verified external Auth subject until the internal identity guard resolves it.
     request.user = {
       sub: user.id,
+      authSubject: user.id,
       ...(user.email ? { email: user.email } : {}),
     };
 
