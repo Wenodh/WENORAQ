@@ -6,6 +6,7 @@ import { OnboardingService } from "./onboarding.service";
 
 type PriorMembership = {
   id: string;
+  status: string;
   tenant: { id: string; name: string; slug: string };
 };
 type MockUser = {
