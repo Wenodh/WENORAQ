@@ -64,11 +64,14 @@ This plan is an execution breakdown, not a change to product decisions. Confirme
 - Audit every privileged membership change.
 
 ### 1.5 Authorization and scoped RBAC
-- Implement the confirmed business → brand → property access hierarchy.
-- Define role/permission assignments from canonical decision records.
-- Resolve effective scope server-side for every request.
-- Add property-level checks and deny-by-default policy evaluation.
-- Add cross-tenant and cross-property authorization test matrix.
+- [x] Add tenant-scoped roles, global permission keys, role-permission links and scoped user assignments.
+- [x] Enforce assignment membership and tenant/brand/property consistency with database foreign keys and scope-shape constraints.
+- [x] Add exact-scope permission evaluation with active account, membership, role, assignment and expiry checks.
+- [x] Deny platform-only permissions in tenant role evaluation.
+- [ ] Approve and seed the initial permission catalogue and sensitive-action matrix.
+- [ ] Provision predefined role templates and add custom role management behind explicit permission checks.
+- [ ] Add cross-tenant and cross-property integration tests.
+- [ ] Decide inheritance/precedence only after explicit product approval; until then, exact-scope only.
 
 ### 1.6 RLS enforcement
 - Transaction-local tenant and actor context.
@@ -270,10 +273,11 @@ This plan is an execution breakdown, not a change to product decisions. Confirme
 3. **P2 — Web session lifecycle:** complete in PR #7; runtime email delivery and end-to-end OAuth still require deployment verification.
 4. **P3 — NestJS Auth token verification and WENORAQ identity mapping:** complete in PRs #7 and #10.
 5. **P4 — First-business onboarding:** implemented in PR #11; production smoke test remains pending.
-6. **P5 — Scoped assignments and RBAC:** next; implement D02/D03 without inventing deferred inheritance or permission precedence.
+6. **P5 — Scoped assignments and RBAC:** foundation implemented in PR #11; permission catalogue, predefined roles and policy approval remain.
 7. **P6 — Transaction-local tenant context and RLS enforcement:** pending complete policy and least-privilege database role design.
 8. **P7 — Expo mobile authentication:** pending; secure session persistence, OAuth browser flow and app deep links.
-8. Continue in dependency order and record any risk-driven reordering here.
+
+Continue in dependency order and record any risk-driven reordering here.
 
 ## Progress tracking
 
