@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ForbiddenException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
@@ -206,6 +207,38 @@ export class RoleManagementService {
           select: { id: true },
         });
         if (!property) throw new NotFoundException("Active property not found in this business.");
+      }
+
+      const existingAssignment = await tx.userAssignment.findFirst({
+        where: {
+          tenantId: input.tenantId,
+          userId: input.userId,
+          roleId: input.roleId,
+          scopeType: input.scopeType,
+          brandId: input.brandId ?? null,
+          propertyId: input.propertyId ?? null,
+          status: AssignmentStatus.ACTIVE,
+        },
+        select: { id: true, expiresAt: true },
+      });
+      if (existingAssignment) {
+        if (!existingAssignment.expiresAt || existingAssignment.expiresAt.getTime() > Date.now()) {
+          throw new ConflictException("This user already has the selected role at this exact scope.");
+        }
+        await tx.userAssignment.update({
+          where: { id: existingAssignment.id },
+          data: { status: AssignmentStatus.REVOKED },
+        });
+        await tx.auditLog.create({
+          data: {
+            tenantId: input.tenantId,
+            actorUserId: input.actorUserId,
+            action: "USER_ROLE_EXPIRED",
+            entityType: "USER_ASSIGNMENT",
+            entityId: existingAssignment.id,
+            metadata: { replacementRequested: true },
+          },
+        });
       }
 
       const assignment = await tx.userAssignment.create({
