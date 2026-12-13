@@ -53,7 +53,7 @@ test("requires exactly one tenant selector", async () => {
 test("rejects users without an active tenant membership", async () => {
   let query: unknown;
   const guard = createGuard(async (args) => {
-    query = args;
+    query = args as typeof query;
     return null;
   });
   const request = {
@@ -69,9 +69,9 @@ test("rejects users without an active tenant membership", async () => {
 });
 
 test("sets tenant context only after active membership is verified", async () => {
-  let query: any;
+  let query: { where?: { tenantId?: string; userId?: string; status?: string; user?: { is?: { status?: string } }; tenant?: { is?: { status?: string } } } } | undefined;
   const guard = createGuard(async (args) => {
-    query = args;
+    query = args as typeof query;
     return { tenantId: "tenant-a" };
   });
   const request = {
@@ -81,9 +81,9 @@ test("sets tenant context only after active membership is verified", async () =>
 
   assert.equal(await guard.canActivate(createContext(request)), true);
   assert.deepEqual(request.tenant, { id: "tenant-a" });
-  assert.equal(query.where.tenantId, "tenant-a");
-  assert.equal(query.where.userId, "user-a");
-  assert.equal(query.where.status, "ACTIVE");
-  assert.equal(query.where.user.is.status, "ACTIVE");
-  assert.equal(query.where.tenant.is.status, "ACTIVE");
+  assert.equal(query?.where?.tenantId, "tenant-a");
+  assert.equal(query?.where?.userId, "user-a");
+  assert.equal(query?.where?.status, "ACTIVE");
+  assert.equal(query?.where?.user?.is?.status, "ACTIVE");
+  assert.equal(query?.where?.tenant?.is?.status, "ACTIVE");
 });
