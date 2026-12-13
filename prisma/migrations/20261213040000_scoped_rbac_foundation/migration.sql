@@ -83,4 +83,5 @@ CREATE UNIQUE INDEX "user_assignments_exact_scope_unique"
 ON wenoraq."user_assignments" (
   "tenant_id", "user_id", "role_id", "scope_type",
   COALESCE("brand_id", ''), COALESCE("property_id", '')
-);
+)
+WHERE "status" = 'ACTIVE';
