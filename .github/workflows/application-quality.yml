@@ -64,3 +64,5 @@ jobs:
         run: npm run lint:api
       - name: Build API
         run: npm run build:api
+      - name: Test API tenant context guard
+        run: npm run test:unit --workspace @wenoraq/api
