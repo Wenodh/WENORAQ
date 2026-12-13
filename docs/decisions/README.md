@@ -52,8 +52,8 @@ This directory contains one authoritative record for every product decision made
 | D29 | React Native + Expo Android app | Confirmed direction | [D29](29-android-technology.md) |
 | D30 | Tailwind + shadcn/ui + custom design system | Confirmed direction | [D30](30-frontend-design-system.md) |
 | D31 | TanStack Query + Zustand; Redux when justified | Confirmed direction | [D31](31-state-management.md) |
-| D32 | Multiple authentication methods | Confirmed product direction | [D32](32-auth-methods.md) |
-| D33 | Custom NestJS authentication | Confirmed direction | [D33](33-auth-implementation.md) |
+| D32 | Email/password + Google and extensible OAuth | Confirmed product direction | [D32](32-auth-methods.md) |
+| D33 | Supabase Auth; WENORAQ-owned authorization | Confirmed architecture | [D33](33-auth-implementation.md) |
 | D34 | Hybrid REST + GraphQL API | Confirmed direction | [D34](34-api-architecture.md) |
 | D35 | Socket.IO realtime | Confirmed direction | [D35](35-realtime.md) |
 | D36 | Provider-neutral file storage; local first | Confirmed direction | [D36](36-file-storage.md) |

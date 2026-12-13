@@ -1,8 +1,9 @@
 import { Module } from "@nestjs/common";
-import { PasswordService } from "./password.service";
+import { SupabaseAuthGuard } from "./supabase-auth.guard";
+import { SupabaseAuthService } from "./supabase-auth.service";
 
 @Module({
-  providers: [PasswordService],
-  exports: [PasswordService],
+  providers: [SupabaseAuthService, SupabaseAuthGuard],
+  exports: [SupabaseAuthGuard, SupabaseAuthService],
 })
 export class AuthModule {}

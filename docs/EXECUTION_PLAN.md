@@ -271,12 +271,12 @@ This plan is an execution breakdown, not a change to product decisions. Confirme
 ## Execution queue (current)
 
 1. **P0 — Confirm merged database foundation:** latest main CI is green; retain this as a passing baseline.
-2. **P1 — Authentication part 1:** implement password credential primitives and authentication module tests, without exposing public registration until email verification and abuse controls are ready.
-3. **P2 — Authentication part 2:** access-token signing/verification and protected-route integration.
-4. **P3 — Authentication part 3:** refresh-session persistence, rotation, reuse detection, logout and revocation.
-5. **P4 — Authentication part 4:** registration, verification and recovery adapters with no unapproved paid provider.
-6. **P5 — Tenant onboarding and scoped authorization.**
-7. **P6 — Database transaction context and RLS enforcement.**
+2. **P1 — Supabase Auth web foundation:** add request-scoped SSR/browser clients, email/password sign-up and sign-in, OAuth provider initiation and PKCE callback handling.
+3. **P2 — Session lifecycle:** Next.js Proxy refresh, safe sign-out, verification and password-recovery flows.
+4. **P3 — NestJS identity verification:** verify Supabase access tokens and map Auth subjects to WENORAQ internal users.
+5. **P4 — Tenant onboarding and scoped authorization:** resolve active WENORAQ memberships and roles independently of authentication.
+6. **P5 — Database transaction context and RLS enforcement.**
+7. **P6 — Expo mobile authentication:** secure session persistence, OAuth browser flow and app deep links.
 8. Continue in the phase/part order above. Reorder only when a real dependency or discovered risk requires it, and record the reason here.
 
 ## Progress tracking
