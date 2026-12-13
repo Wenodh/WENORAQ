@@ -7,7 +7,7 @@ import { OnboardingService } from "./onboarding.service";
 type PriorMembership = {
   id: string;
   status: string;
-  tenant: { id: string; name: string; slug: string };
+  tenant: { id: string; name: string; slug: string; status: string };
 };
 type MockUser = {
   id: string;
@@ -64,7 +64,7 @@ test("does not create a second business on a retry for the same slug", async () 
   const prior: PriorMembership = {
     id: "membership-1",
     status: "ACTIVE",
-    tenant: { id: "tenant-1", name: "Acme Living", slug: "acme-living" },
+    tenant: { id: "tenant-1", name: "Acme Living", slug: "acme-living", status: "ACTIVE" },
   };
   const prisma = prismaMock({
     findUnique: async () => ({ id: "user-1", status: "ACTIVE", memberships: [prior] }),
@@ -80,7 +80,7 @@ test("rejects an account that already belongs to a different business", async ()
     findUnique: async () => ({
       id: "user-1",
       status: "ACTIVE",
-      memberships: [{ id: "membership-1", tenant: { id: "tenant-1", name: "Existing", slug: "existing-business" } }],
+      memberships: [{ id: "membership-1", tenant: { id: "tenant-1", name: "Existing", slug: "existing-business", status: "ACTIVE" } }],
     }),
   });
   const service = new OnboardingService(prisma);
