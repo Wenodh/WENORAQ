@@ -80,7 +80,7 @@ test("rejects an account that already belongs to a different business", async ()
     findUnique: async () => ({
       id: "user-1",
       status: "ACTIVE",
-      memberships: [{ id: "membership-1", tenant: { id: "tenant-1", name: "Existing", slug: "existing-business", status: "ACTIVE" } }],
+      memberships: [{ id: "membership-1", status: "ACTIVE", tenant: { id: "tenant-1", name: "Existing", slug: "existing-business", status: "ACTIVE" } }],
     }),
   });
   const service = new OnboardingService(prisma);
