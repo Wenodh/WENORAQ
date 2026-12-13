@@ -33,7 +33,7 @@ mindmap
 See the [complete decision index](decisions/README.md) for all 39 individual documents, alternatives, rules, technical implications and deferred items.
 
 ### 🔐 Resident identity and history
-- **D37 — Global resident identity and onboarding:** one global resident identity; WENORAQ-generated ID; Aadhaar not mandatory; mobile required at registration but verification can wait until activation; account optional; duplicate linking requires verification; admin invitation and self-registration; password + OTP.
+- **D37 — Global resident identity and onboarding:** one global resident identity; WENORAQ-generated ID; Aadhaar not mandatory; mobile required at registration but verification can wait until activation; account optional; duplicate linking requires verification; admin invitation and self-registration. Authentication methods follow D32/D33: Supabase Auth email/password and configured OAuth; phone OTP is deferred.
 - **D38 — Cross-business resident references:** resident-authorised, requestable by resident or new business; structured factual fields only; resident pre-disclosure disputes; previous business participation voluntary; unanswered requests expire without disclosure.
 - **D39 — Unified resident dashboard:** resident sees their own current and previous stays and permitted documents across businesses; records remain separated by business; businesses cannot see each other's private records.
 
@@ -54,7 +54,7 @@ See [D20 pricing model](decisions/20-pricing-model.md), [D21 capacity formula](d
 - MVP scope cuts and delivery sequence.
 - Detailed role/permission matrix and module dependency graph.
 - Zero-cost production hosting, backups, storage hardware and deployment topology.
-- OTP/email/push provider and delivery architecture.
+- Email/push provider and delivery architecture; Google OAuth credentials and any additional OAuth provider credentials.
 - API versioning, rate limits, GraphQL launch scope and realtime scale-out.
 - File limits, quotas, retention, malware scanning and recovery objectives.
 - Legal review, privacy notices, customer contracts and retention schedules.
