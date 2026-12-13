@@ -1,14 +1,14 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { AssignmentScopeType } from "@prisma/client";
+import { AssignmentScopeType, Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuthorizationService } from "./authorization.service";
 
 test("checks an exact property assignment and permission", async () => {
-  let captured: any;
+  let captured: Prisma.UserAssignmentFindFirstArgs | undefined;
   const prisma = {
     userAssignment: {
-      findFirst: async (args: any) => { captured = args; return { id: "assignment-1" }; },
+      findFirst: async (args: Prisma.UserAssignmentFindFirstArgs) => { captured = args; return { id: "assignment-1" }; },
     },
   } as unknown as PrismaService;
   const service = new AuthorizationService(prisma);
@@ -20,11 +20,13 @@ test("checks an exact property assignment and permission", async () => {
     scopeType: AssignmentScopeType.PROPERTY,
     propertyId: "property-1",
   }), true);
-  assert.equal(captured.where.scopeType, AssignmentScopeType.PROPERTY);
-  assert.equal(captured.where.propertyId, "property-1");
-  assert.equal(captured.where.brandId, null);
-  assert.equal(captured.where.role.is.isActive, true);
-  assert.equal(captured.where.role.is.permissions.some.permission.is.isPlatformOnly, false);
+  assert.ok(captured);
+  assert.equal(captured.where?.scopeType, AssignmentScopeType.PROPERTY);
+  assert.equal(captured.where?.propertyId, "property-1");
+  assert.equal(captured.where?.brandId, null);
+  assert.equal((captured.where?.role as Prisma.RoleRelationFilter).is?.isActive, true);
+  assert.equal((captured.where?.property as Prisma.PropertyRelationFilter).is?.status, "ACTIVE");
+  assert.equal(((captured.where?.role as Prisma.RoleRelationFilter).is?.permissions as Prisma.RolePermissionListRelationFilter).some?.permission.is?.isPlatformOnly, false);
 });
 
 test("denies when no exact active assignment exists", async () => {
