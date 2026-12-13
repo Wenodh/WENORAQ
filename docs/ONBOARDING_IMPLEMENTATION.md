@@ -49,6 +49,9 @@ PR #11 also adds the first authorization data and evaluation layer:
 - An assignment is anchored to an active tenant membership and can target exactly one business, brand or property scope.
 - Database foreign keys prevent assignments from crossing tenant, brand or property boundaries; a check constraint enforces the selected scope shape.
 - The authorization service checks active user, tenant, membership, role, assignment and non-expired assignment state.
+- The role-management service supports permission-gated custom-role creation, replacement of custom-role permissions, scoped assignment, expiry handling and revocation; each mutation is audited.
+- Role-management service methods require the exact `access.roles.manage` permission at the relevant scope. Since the complete permission catalogue and initial sensitive-action policy are deferred, that key is not seeded and these operations remain unavailable until an approved role/permission bootstrap exists.
+- Predefined role permission bundles cannot be edited by tenant custom-role management. Platform-only permissions are rejected when assigning permissions to tenant custom roles.
 - Permission evaluation is exact-scope only. A business assignment does not implicitly authorize brand/property operations, and brand assignments do not implicitly authorize property operations.
 - Platform-only permissions are excluded from tenant role evaluation.
 
@@ -57,7 +60,7 @@ The permission registry is intentionally not seeded yet. D03 defers the complete
 ## Remaining authorization work
 
 - Confirm the initial permission catalogue and sensitive-action policy.
-- Provision predefined role templates and implement custom role management behind explicit permission checks.
+- Provision predefined role templates and approved permission catalogue; expose role-management endpoints only after permission bootstrap and integration tests.
 - Define any scope inheritance and precedence only after product approval.
-- Add API integration tests for permission enforcement and cross-tenant/brand/property denial.
+- Add API integration tests for permission enforcement and cross-tenant/brand/property denial; add tenant-context/RLS integration tests before any tenant-owned API is exposed.
 - Add transaction-local tenant context and RLS under D27 before exposing tenant-owned data APIs.
