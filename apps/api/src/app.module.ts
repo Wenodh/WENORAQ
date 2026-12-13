@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { HealthModule } from "./health/health.module";
 import { PrismaModule } from "./prisma/prisma.module";
-@Module({ imports: [PrismaModule, HealthModule] })
+import { TenancyModule } from "./tenancy/tenancy.module";
+@Module({ imports: [PrismaModule, HealthModule, TenancyModule] })
 export class AppModule {}
