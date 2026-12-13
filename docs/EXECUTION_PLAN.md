@@ -43,26 +43,19 @@ This plan is an execution breakdown, not a change to product decisions. Confirme
 
 ## Phase 1 — Identity, access and operational MVP
 
-### 1.1 Authentication primitives
-- Password policy, Argon2id hashing and credential validation.
-- Email normalization and uniqueness rules.
-- Authentication module boundaries and safe error responses.
-- Login throttling and generic credential failure responses.
+### 1.1 Authentication integration — implemented
+- Supabase Auth owns credentials, email verification, OAuth, access tokens and session lifecycle.
+- Next.js browser/server clients, PKCE callback, session refresh, sign-in, sign-up and password recovery are implemented.
+- NestJS verifies bearer tokens with Supabase Auth; WENORAQ internal identity mapping is in progress.
+- Do not add a parallel password hash, token issuer or refresh-token store.
 
-### 1.2 Session lifecycle
-- Short-lived access token issuance and verification.
-- Opaque refresh tokens stored as hashes, one-time rotation and reuse detection.
-- Session listing, per-session revocation, logout and global revocation.
-- Cookie/CSRF/CORS configuration for browser clients; bearer-token handling for non-browser clients.
-- Session expiry, clock-skew handling and audit events.
+### 1.2 WENORAQ identity mapping — in progress
+- Link verified Supabase Auth subjects to unique internal WENORAQ users.
+- Reject authenticated Auth users without an explicitly provisioned WENORAQ user.
+- Reject suspended internal users before tenant authorization.
+- Keep external Auth subject and internal user ID distinct in request context.
 
-### 1.3 Account lifecycle
-- Registration and email ownership verification adapter boundary.
-- Forgot/reset password with single-use, expiring, hashed tokens.
-- Account suspension and recovery controls.
-- Do not introduce OTP/email delivery vendors until a zero-cost provider and delivery model is explicitly verified.
-
-### 1.4 Tenant onboarding and membership
+### 1.3 Tenant onboarding and membership
 - Create business/tenant and initial owner membership in one transaction.
 - Tenant switching based on server-verified active memberships.
 - Membership invitation/acceptance and removal lifecycle.
@@ -270,14 +263,14 @@ This plan is an execution breakdown, not a change to product decisions. Confirme
 
 ## Execution queue (current)
 
-1. **P0 — Confirm merged database foundation:** latest main CI is green; retain this as a passing baseline.
-2. **P1 — Supabase Auth web foundation:** add request-scoped SSR/browser clients, email/password sign-up and sign-in, OAuth provider initiation and PKCE callback handling.
-3. **P2 — Session lifecycle:** Next.js Proxy refresh, safe sign-out, verification and password-recovery flows.
-4. **P3 — NestJS identity verification:** verify Supabase access tokens and map Auth subjects to WENORAQ internal users.
-5. **P4 — Tenant onboarding and scoped authorization:** resolve active WENORAQ memberships and roles independently of authentication.
-6. **P5 — Database transaction context and RLS enforcement.**
-7. **P6 — Expo mobile authentication:** secure session persistence, OAuth browser flow and app deep links.
-8. Continue in the phase/part order above. Reorder only when a real dependency or discovered risk requires it, and record the reason here.
+1. **P0 — Database foundation and occupancy integrity:** complete; migrations, invariants and concurrent bed allocation are green after PR #9.
+2. **P1 — Supabase Auth web foundation:** complete in PR #7; Google provider configured by product owner.
+3. **P2 — Web session lifecycle:** complete in PR #7; runtime email delivery and end-to-end OAuth still require deployment verification.
+4. **P3 — NestJS Auth token verification:** complete in PR #7; internal identity mapping is being implemented in the current slice.
+5. **P4 — Tenant onboarding and scoped authorization:** next; owner role/permission model must follow D02/D03 and must not be guessed.
+6. **P5 — Transaction-local tenant context and RLS enforcement:** pending complete policy and least-privilege database role design.
+7. **P6 — Expo mobile authentication:** pending; secure session persistence, OAuth browser flow and app deep links.
+8. Continue in dependency order and record any risk-driven reordering here.
 
 ## Progress tracking
 

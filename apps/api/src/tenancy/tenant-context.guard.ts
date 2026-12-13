@@ -28,7 +28,7 @@ export interface TenantAwareRequest extends Request {
  * active membership. The header is a selector, never proof of authorization.
  *
  * Apply after the access-token authentication guard:
- * @UseGuards(AccessTokenGuard, TenantContextGuard)
+ * @UseGuards(SupabaseAuthGuard, WenoraqIdentityGuard, TenantContextGuard)
  */
 @Injectable()
 export class TenantContextGuard implements CanActivate {
