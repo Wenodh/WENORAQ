@@ -62,6 +62,7 @@ test("creates an internal user, business, active membership and audit event atom
 test("does not create a second business on a retry for the same slug", async () => {
   const prior: PriorMembership = {
     id: "membership-1",
+    status: "ACTIVE",
     tenant: { id: "tenant-1", name: "Acme Living", slug: "acme-living" },
   };
   const prisma = prismaMock({
