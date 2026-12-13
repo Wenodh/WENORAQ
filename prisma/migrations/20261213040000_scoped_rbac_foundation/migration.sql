@@ -50,7 +50,9 @@ CREATE TABLE wenoraq."user_assignments" (
   "user_id" TEXT NOT NULL,
   "role_id" TEXT NOT NULL,
   "scope_type" wenoraq."AssignmentScopeType" NOT NULL,
+  "brand_tenant_id" TEXT,
   "brand_id" TEXT,
+  "property_tenant_id" TEXT,
   "property_id" TEXT,
   "status" wenoraq."AssignmentStatus" NOT NULL DEFAULT 'ACTIVE',
   "expires_at" TIMESTAMPTZ(6),
@@ -59,16 +61,16 @@ CREATE TABLE wenoraq."user_assignments" (
   "updated_at" TIMESTAMPTZ(6) NOT NULL,
   CONSTRAINT "user_assignments_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "user_assignments_scope_shape_check" CHECK (
-    ("scope_type" = 'BUSINESS' AND "brand_id" IS NULL AND "property_id" IS NULL)
-    OR ("scope_type" = 'BRAND' AND "brand_id" IS NOT NULL AND "property_id" IS NULL)
-    OR ("scope_type" = 'PROPERTY' AND "brand_id" IS NULL AND "property_id" IS NOT NULL)
+    ("scope_type" = 'BUSINESS' AND "brand_tenant_id" IS NULL AND "brand_id" IS NULL AND "property_tenant_id" IS NULL AND "property_id" IS NULL)
+    OR ("scope_type" = 'BRAND' AND "brand_tenant_id" = "tenant_id" AND "brand_id" IS NOT NULL AND "property_tenant_id" IS NULL AND "property_id" IS NULL)
+    OR ("scope_type" = 'PROPERTY' AND "brand_tenant_id" IS NULL AND "brand_id" IS NULL AND "property_tenant_id" = "tenant_id" AND "property_id" IS NOT NULL)
   ),
   CONSTRAINT "user_assignments_tenant_fkey" FOREIGN KEY ("tenant_id") REFERENCES wenoraq."tenants"("id") ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT "user_assignments_user_fkey" FOREIGN KEY ("user_id") REFERENCES wenoraq."users"("id") ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT "user_assignments_membership_fkey" FOREIGN KEY ("tenant_id", "user_id") REFERENCES wenoraq."tenant_memberships"("tenant_id", "user_id") ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT "user_assignments_role_fkey" FOREIGN KEY ("tenant_id", "role_id") REFERENCES wenoraq."roles"("tenant_id", "id") ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT "user_assignments_brand_fkey" FOREIGN KEY ("tenant_id", "brand_id") REFERENCES wenoraq."brands"("tenant_id", "id") ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT "user_assignments_property_fkey" FOREIGN KEY ("tenant_id", "property_id") REFERENCES wenoraq."properties"("tenant_id", "id") ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT "user_assignments_brand_fkey" FOREIGN KEY ("brand_tenant_id", "brand_id") REFERENCES wenoraq."brands"("tenant_id", "id") ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT "user_assignments_property_fkey" FOREIGN KEY ("property_tenant_id", "property_id") REFERENCES wenoraq."properties"("tenant_id", "id") ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT "user_assignments_creator_fkey" FOREIGN KEY ("created_by_user_id") REFERENCES wenoraq."users"("id") ON DELETE SET NULL ON UPDATE CASCADE
 );
 CREATE INDEX "user_assignments_tenant_id_user_id_status_idx" ON wenoraq."user_assignments"("tenant_id", "user_id", "status");
