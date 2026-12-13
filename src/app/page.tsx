@@ -24,7 +24,7 @@ export default function Home() {
         <nav className="desktop-nav" aria-label="Main navigation">
           <a href="#platform">Platform</a><a href="#journey">Resident journey</a><a href="#businesses">Who it’s for</a>
         </nav>
-        <a className="header-cta" href="https://github.com/Wenodh/WENORAQ" target="_blank" rel="noreferrer">Explore the project <span>↗</span></a>
+        <a className="header-cta" href="/login">Sign in <span>→</span></a>
         <details className="mobile-menu">
           <summary aria-label="Open navigation menu"><span></span><span></span></summary>
           <nav aria-label="Mobile navigation">
