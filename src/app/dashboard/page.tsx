@@ -15,6 +15,7 @@ export default async function DashboardPage() {
   const email = typeof data.claims.email === "string" ? data.claims.email : "Signed-in user";
   const { data: sessionData } = await supabase.auth.getSession();
   let businesses: Business[] = [];
+  let businessStatus: "ready" | "unavailable" = "unavailable";
 
   if (sessionData.session?.access_token) {
     try {
@@ -26,6 +27,7 @@ export default async function DashboardPage() {
       if (response.ok) {
         const result = await response.json() as { businesses?: Business[] };
         businesses = result.businesses ?? [];
+        businessStatus = "ready";
       }
     } catch {
       // Keep the authenticated shell usable if the API is temporarily unavailable.
@@ -41,7 +43,9 @@ export default async function DashboardPage() {
         <p className="auth-intro">
           {businesses.length
             ? "Your active business memberships are connected to this account."
-            : "Your Supabase identity is verified. Create your first WENORAQ business to get started."}
+            : businessStatus === "ready"
+              ? "Your Supabase identity is verified. Create your first WENORAQ business to get started."
+              : "We couldn't verify your business access right now. Please retry in a moment."}
         </p>
         <div className="identity-card">
           <span>AUTHENTICATED ACCOUNT</span>
@@ -59,8 +63,10 @@ export default async function DashboardPage() {
             ))}
             <small>Scoped roles and permissions are being implemented separately; business membership alone does not grant operational permissions.</small>
           </div>
-        ) : (
+        ) : businessStatus === "ready" ? (
           <Link className="button button-primary" href="/onboarding/business">Set up your business <span>→</span></Link>
+        ) : (
+          <p className="form-error" role="status">Business access is temporarily unavailable. Refresh this page to retry.</p>
         )}
         <SignOutButton />
       </section>
