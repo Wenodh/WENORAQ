@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -31,7 +32,10 @@ export function BusinessOnboardingForm() {
         body: JSON.stringify({ name }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.message ?? "We couldn't create your business.");
+      if (!response.ok) {
+        const message = Array.isArray(result.message) ? result.message.join(" ") : result.message;
+        throw new Error(message ?? "We couldn't create your business.");
+      }
       router.push("/dashboard");
       router.refresh();
     } catch (cause) {
