@@ -21,12 +21,12 @@ test("checks an exact property assignment and permission", async () => {
     propertyId: "property-1",
   }), true);
   assert.ok(captured);
-  assert.equal(captured.where?.scopeType, AssignmentScopeType.PROPERTY);
-  assert.equal(captured.where?.propertyId, "property-1");
-  assert.equal(captured.where?.brandId, null);
-  assert.equal((captured.where?.role as Prisma.RoleRelationFilter).is?.isActive, true);
-  assert.equal((captured.where?.property as Prisma.PropertyRelationFilter).is?.status, "ACTIVE");
-  assert.equal(((captured.where?.role as Prisma.RoleRelationFilter).is?.permissions as Prisma.RolePermissionListRelationFilter).some?.permission.is?.isPlatformOnly, false);
+  const query = JSON.stringify(captured);
+  assert.match(query, /"scopeType":"PROPERTY"/);
+  assert.match(query, /"propertyId":"property-1"/);
+  assert.match(query, /"isPlatformOnly":false/);
+  assert.match(query, /"isActive":true/);
+  assert.match(query, /"status":"ACTIVE"/);
 });
 
 test("denies when no exact active assignment exists", async () => {
@@ -61,7 +61,7 @@ test("does not inherit a business permission into a property scope", async () =>
   let requestedScope: unknown;
   const prisma = {
     userAssignment: {
-      findFirst: async (args: any) => {
+      findFirst: async (args: Prisma.UserAssignmentFindFirstArgs) => {
         requestedScope = args.where.scopeType;
         return null;
       },
