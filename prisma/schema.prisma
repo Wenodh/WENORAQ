@@ -195,6 +195,7 @@ model ResidentStay {
   checkedInAt       DateTime?        @map("checked_in_at") @db.Timestamptz(6)
   checkedOutAt      DateTime?        @map("checked_out_at") @db.Timestamptz(6)
   createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  tenant            Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   resident          ResidentProfile  @relation(fields: [tenantId, residentProfileId], references: [tenantId, id], onDelete: Restrict)
   property          Property         @relation(fields: [tenantId, propertyId], references: [tenantId, id], onDelete: Restrict)
   bedAssignments    BedAssignment[]
