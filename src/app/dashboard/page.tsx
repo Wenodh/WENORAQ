@@ -5,26 +5,63 @@ import { SignOutButton } from "./sign-out-button";
 
 export const dynamic = "force-dynamic";
 
+type Business = { id: string; name: string; slug: string; membershipStatus: string };
+
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims) redirect("/login");
 
   const email = typeof data.claims.email === "string" ? data.claims.email : "Signed-in user";
+  const { data: sessionData } = await supabase.auth.getSession();
+  let businesses: Business[] = [];
+
+  if (sessionData.session?.access_token) {
+    try {
+      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
+      const response = await fetch(`${apiBase}/api/v1/onboarding/status`, {
+        headers: { Authorization: `Bearer ${sessionData.session.access_token}` },
+        cache: "no-store",
+      });
+      if (response.ok) {
+        const result = await response.json() as { businesses?: Business[] };
+        businesses = result.businesses ?? [];
+      }
+    } catch {
+      // Keep the authenticated shell usable if the API is temporarily unavailable.
+    }
+  }
 
   return (
     <main className="auth-shell">
       <Link className="brand auth-brand" href="/"><span className="brand-mark">W</span><span>WENORAQ</span></Link>
       <section className="auth-panel dashboard-panel">
-        <p className="auth-eyebrow">AUTHENTICATED SESSION</p>
-        <h1>You’re <em>signed in.</em></h1>
-        <p className="auth-intro">Your Supabase identity is verified. Next, create or connect your WENORAQ business.</p>
+        <p className="auth-eyebrow">WENORAQ WORKSPACE</p>
+        <h1>{businesses.length ? <>Your <em>business.</em></> : <>You’re <em>signed in.</em></>}</h1>
+        <p className="auth-intro">
+          {businesses.length
+            ? "Your active business memberships are connected to this account."
+            : "Your Supabase identity is verified. Create your first WENORAQ business to get started."}
+        </p>
         <div className="identity-card">
           <span>AUTHENTICATED ACCOUNT</span>
           <strong>{email}</strong>
-          <small>Authentication and business membership are separate. Your business data remains inaccessible until WENORAQ verifies your membership.</small>
+          <small>Authentication and business membership are separate. WENORAQ verifies membership before granting business access.</small>
         </div>
-        <Link className="button button-primary" href="/onboarding/business">Set up your business <span>→</span></Link>
+        {businesses.length ? (
+          <div className="identity-card">
+            <span>ACTIVE BUSINESS MEMBERSHIPS</span>
+            {businesses.map((business) => (
+              <div key={business.id}>
+                <strong>{business.name}</strong>
+                <small>{business.slug} · {business.membershipStatus.toLowerCase()}</small>
+              </div>
+            ))}
+            <small>Scoped roles and permissions are being implemented separately; business membership alone does not grant operational permissions.</small>
+          </div>
+        ) : (
+          <Link className="button button-primary" href="/onboarding/business">Set up your business <span>→</span></Link>
+        )}
         <SignOutButton />
       </section>
     </main>
