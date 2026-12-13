@@ -1,0 +1,124 @@
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common";
+import { AccountStatus, MembershipStatus } from "@prisma/client";
+import { PrismaService } from "../prisma/prisma.service";
+
+interface VerifiedIdentity {
+  authSubject?: string;
+  email?: string;
+}
+
+@Injectable()
+export class OnboardingService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async createFirstBusiness(identity: VerifiedIdentity, rawName: string) {
+    const authSubject = identity.authSubject;
+    if (!authSubject) {
+      throw new UnauthorizedException("A verified Supabase identity is required.");
+    }
+
+    const name = rawName.trim().replace(/\s+/g, " ");
+    const slug = this.toSlug(name);
+    if (!slug) {
+      throw new ConflictException("Choose a business name containing letters or numbers.");
+    }
+
+    const existing = await this.prisma.user.findUnique({
+      where: { authSubject },
+      include: {
+        memberships: {
+          where: { status: MembershipStatus.ACTIVE },
+          include: { tenant: true },
+        },
+      },
+    });
+
+    if (existing && existing.status !== AccountStatus.ACTIVE) {
+      throw new ForbiddenException("This WENORAQ account is not active.");
+    }
+
+    if (existing?.memberships.length) {
+      const prior = existing.memberships.find((membership) => membership.tenant.slug === slug);
+      if (prior) {
+        return { tenant: prior.tenant, membership: prior, alreadyCreated: true };
+      }
+      throw new ConflictException("This account already belongs to a business. Use business management to add another one.");
+    }
+
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const user = existing ?? await tx.user.create({
+          data: {
+            authSubject,
+            ...(identity.email ? { email: identity.email } : {}),
+            status: AccountStatus.ACTIVE,
+          },
+        });
+
+        const tenant = await tx.tenant.create({
+          data: { name, slug, status: AccountStatus.ACTIVE },
+        });
+
+        const membership = await tx.tenantMembership.create({
+          data: {
+            tenantId: tenant.id,
+            userId: user.id,
+            status: MembershipStatus.ACTIVE,
+          },
+        });
+
+        await tx.auditLog.create({
+          data: {
+            tenantId: tenant.id,
+            actorUserId: user.id,
+            action: "BUSINESS_CREATED",
+            entityType: "TENANT",
+            entityId: tenant.id,
+            metadata: { source: "first_business_onboarding" },
+          },
+        });
+
+        return { tenant, membership, alreadyCreated: false };
+      });
+    } catch (error) {
+      if (this.isUniqueConstraintError(error)) {
+        const retry = await this.prisma.user.findUnique({
+          where: { authSubject },
+          include: {
+            memberships: {
+              where: { status: MembershipStatus.ACTIVE },
+              include: { tenant: true },
+            },
+          },
+        });
+        const prior = retry?.memberships.find((membership) => membership.tenant.slug === slug);
+        if (prior) {
+          return { tenant: prior.tenant, membership: prior, alreadyCreated: true };
+        }
+        throw new ConflictException("That business URL is already in use, or this account was onboarded concurrently. Try a different business name.");
+      }
+      throw error;
+    }
+  }
+
+  private toSlug(value: string): string {
+    return value
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 60)
+      .replace(/-$/g, "");
+  }
+
+  private isUniqueConstraintError(error: unknown): boolean {
+    return typeof error === "object" && error !== null && "code" in error &&
+      (error as { code?: string }).code === "P2002";
+  }
+}
