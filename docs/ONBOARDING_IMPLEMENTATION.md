@@ -39,3 +39,25 @@ Set `NEXT_PUBLIC_API_BASE_URL` to the deployed NestJS API origin. Local developm
 - Implement D03 predefined/custom roles, permissions and deny-by-default policy evaluation.
 - Add tenant switching only after membership and scope authorization are enforced.
 - Add deployment-level OAuth/onboarding smoke tests and verify API/web environment configuration.
+
+
+## D02/D03 authorization foundation
+
+PR #11 also adds the first authorization data and evaluation layer:
+
+- Tenant-scoped roles, a global permission-key registry, role-permission links and scoped user assignments are separate models.
+- An assignment is anchored to an active tenant membership and can target exactly one business, brand or property scope.
+- Database foreign keys prevent assignments from crossing tenant, brand or property boundaries; a check constraint enforces the selected scope shape.
+- The authorization service checks active user, tenant, membership, role, assignment and non-expired assignment state.
+- Permission evaluation is exact-scope only. A business assignment does not implicitly authorize brand/property operations, and brand assignments do not implicitly authorize property operations.
+- Platform-only permissions are excluded from tenant role evaluation.
+
+The permission registry is intentionally not seeded yet. D03 defers the complete permission catalogue, sensitive-action matrix and inheritance/deny precedence. No default owner/admin permission bundle is invented in this PR. The first business creator receives an active tenant membership, but operational APIs must remain closed until approved permissions are defined and assigned.
+
+## Remaining authorization work
+
+- Confirm the initial permission catalogue and sensitive-action policy.
+- Provision predefined role templates and implement custom role management behind explicit permission checks.
+- Define any scope inheritance and precedence only after product approval.
+- Add API integration tests for permission enforcement and cross-tenant/brand/property denial.
+- Add transaction-local tenant context and RLS under D27 before exposing tenant-owned data APIs.
