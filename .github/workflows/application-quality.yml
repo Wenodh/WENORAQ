@@ -55,6 +55,8 @@ jobs:
         run: npm run prisma:migrate:deploy --workspace @wenoraq/api
       - name: Test bed assignment database invariants
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/tests/bed-assignment-overlap.sql
+      - name: Test concurrent bed allocation
+        run: bash prisma/tests/bed-assignment-concurrency.sh
       - name: Verify migration status
         run: npm run prisma:migrate:status --workspace @wenoraq/api
       - name: Lint API
