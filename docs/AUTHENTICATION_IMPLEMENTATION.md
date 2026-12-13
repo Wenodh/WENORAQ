@@ -1,28 +1,37 @@
 # Authentication implementation status
 
-## Part 1 — Password credential primitives
+## Selected architecture
 
-**Status:** Implemented in the current pull request; pending CI and review.
+WENORAQ uses Supabase Auth for identity and credentials. NestJS remains responsible for authorization, tenant membership, roles and permissions.
 
-- Passwords are hashed with Argon2id using a 19 MiB memory cost, two iterations, one lane and a 32-byte output.
-- Each hash receives a fresh random salt from the Argon2 implementation.
-- Password input is preserved exactly; it is not trimmed or silently normalized.
-- Initial policy: 12–128 Unicode code points.
-- Invalid stored hashes fail closed during verification.
-- The password service is exported by the NestJS authentication module for later account and login flows.
+### Selected methods
 
-The existing `User.passwordHash` field is reused. This part does not change the database schema or create public registration/login endpoints.
+- Email/password registration and sign-in.
+- Email confirmation and password recovery.
+- Google OAuth as the first social provider.
+- Configuration-driven support for other Supabase-supported OAuth/OIDC providers.
 
-## Explicitly not implemented in this part
+Phone OTP and passkeys are deferred.
 
-- Access-token issuance or verification.
-- Refresh sessions, rotation or revocation.
-- Login endpoints, registration, email/OTP verification or password recovery.
-- Login throttling and account lockout.
-- Hosted identity-provider integration.
+## Current implementation scope
 
-These are separate execution parts and must not be inferred from the presence of the password service.
+The web integration is being delivered in small parts:
+1. Supabase browser/server client utilities using `@supabase/ssr`.
+2. Email/password sign-up and sign-in UI.
+3. OAuth initiation and PKCE callback handling.
+4. Session refresh through Next.js Proxy.
+5. Protected API token verification and WENORAQ user mapping in NestJS.
+6. Native Expo session persistence and deep links in the mobile phase.
 
-## Dependency
+## Shared project warning
 
-`@node-rs/argon2` is an open-source local hashing library; it does not call a hosted service or transmit credentials. Review its licence and native runtime compatibility when upgrading.
+The Supabase project currently used by WENORAQ is also named Wenodh-Academy. Supabase Auth users and Auth provider settings are shared at project level. The `wenoraq` database schema is separate from Academy's `public` schema, but this does not isolate Auth users or Auth configuration. WENORAQ must maintain its own internal identity and membership records and must never infer tenant access from authentication alone.
+
+## External configuration still required
+
+- Configure the WENORAQ site URL and allowed callback URLs in Supabase Auth.
+- Create Google OAuth credentials in Google Cloud and configure the Google provider in Supabase.
+- Add any further provider credentials before enabling those providers.
+- Configure and verify production email delivery and templates.
+
+No secrets or provider credentials belong in Git. No Academy application tables or hosted database schema changes are required for this web authentication part.
