@@ -12,17 +12,20 @@ enum AccountStatus {
   ACTIVE
   SUSPENDED
   INVITED  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 enum MembershipStatus {
   ACTIVE
   INVITED
   SUSPENDED
   REMOVED  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 enum PropertyStatus {
   ACTIVE
   INACTIVE
   ARCHIVED  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 enum BedStatus {
   AVAILABLE
@@ -30,6 +33,7 @@ enum BedStatus {
   OCCUPIED
   MAINTENANCE
   BLOCKED  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 enum StayStatus {
   ENQUIRY
@@ -40,6 +44,7 @@ enum StayStatus {
   TRANSFERRED
   CHECKED_OUT
   CANCELLED  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 
 model User {
@@ -53,6 +58,7 @@ model User {
   memberships  TenantMembership[]
   auditEvents  AuditLog[]    @relation("AuditActor")
   @@map("users")  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 
 model Tenant {
@@ -69,6 +75,7 @@ model Tenant {
   stays       ResidentStay[]
   auditLogs   AuditLog[]
   @@map("tenants")  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 
 model TenantMembership {
@@ -82,6 +89,7 @@ model TenantMembership {
   @@unique([tenantId, userId])
   @@index([userId, status])
   @@map("tenant_memberships")  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 
 model Brand {
@@ -96,6 +104,7 @@ model Brand {
   @@unique([tenantId, slug])
   @@index([tenantId, name])
   @@map("brands")  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 
 model Property {
@@ -115,6 +124,7 @@ model Property {
   @@unique([tenantId, brandId, slug])
   @@index([tenantId, brandId, status])
   @@map("properties")  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 
 model Building {
@@ -127,6 +137,7 @@ model Building {
   @@unique([tenantId, id])
   @@index([tenantId, propertyId])
   @@map("buildings")  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 
 model Floor {
@@ -139,6 +150,7 @@ model Floor {
   @@unique([tenantId, id])
   @@index([tenantId, buildingId])
   @@map("floors")  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 
 model Room {
@@ -152,6 +164,7 @@ model Room {
   @@unique([tenantId, id])
   @@index([tenantId, floorId])
   @@map("rooms")  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 
 model Bed {
@@ -166,6 +179,7 @@ model Bed {
   @@unique([tenantId, roomId, code])
   @@index([tenantId, status])
   @@map("beds")  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 
 model ResidentProfile {
@@ -184,6 +198,7 @@ model ResidentProfile {
   @@unique([tenantId, residentCode])
   @@index([tenantId, legalName])
   @@map("resident_profiles")  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 
 model ResidentStay {
@@ -204,6 +219,7 @@ model ResidentStay {
   @@index([tenantId, propertyId, status])
   @@index([tenantId, residentProfileId, createdAt])
   @@map("resident_stays")  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 
 model BedAssignment {
@@ -220,6 +236,7 @@ model BedAssignment {
   @@index([tenantId, bedId, startsAt, endsAt])
   @@index([tenantId, stayId])
   @@map("bed_assignments")  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
 
 model AuditLog {
@@ -236,4 +253,5 @@ model AuditLog {
   @@index([tenantId, occurredAt])
   @@index([tenantId, entityType, entityId])
   @@map("audit_logs")  @@schema("wenoraq")
+  @@schema("wenoraq")
 }
