@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { AccountStatus, AssignmentScopeType, AssignmentStatus, MembershipStatus } from "@prisma/client";
+import { AccountStatus, AssignmentScopeType, AssignmentStatus, MembershipStatus, PropertyStatus } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 
 export interface PermissionCheck {
@@ -34,6 +34,9 @@ export class AuthorizationService {
         propertyId: input.propertyId ?? null,
         OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
         tenant: { is: { status: AccountStatus.ACTIVE } },
+        ...(input.scopeType === AssignmentScopeType.PROPERTY
+          ? { property: { is: { status: PropertyStatus.ACTIVE } } }
+          : {}),
         membership: {
           is: {
             status: MembershipStatus.ACTIVE,
