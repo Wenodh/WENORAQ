@@ -1,5 +1,5 @@
 -- PostgreSQL integration tests for bed-assignment temporal invariants.
--- Run after migrations with: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/tests/bed-assignment-overlap.sql
+-- Run after migrations with: psql "$PSQL_DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/tests/bed-assignment-overlap.sql
 BEGIN;
 
 INSERT INTO wenoraq.tenants (id, name, slug, created_at, updated_at)
