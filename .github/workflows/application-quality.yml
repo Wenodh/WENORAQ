@@ -34,6 +34,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://wenoraq:wenoraq@localhost:5432/wenoraq?schema=wenoraq
+      PSQL_DATABASE_URL: postgresql://wenoraq:wenoraq@localhost:5432/wenoraq
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -54,7 +55,7 @@ jobs:
       - name: Apply committed migrations to PostgreSQL
         run: npm run prisma:migrate:deploy --workspace @wenoraq/api
       - name: Test bed assignment database invariants
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/tests/bed-assignment-overlap.sql
+        run: psql "$PSQL_DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/tests/bed-assignment-overlap.sql
       - name: Test concurrent bed allocation
         run: bash prisma/tests/bed-assignment-concurrency.sh
       - name: Verify migration status
