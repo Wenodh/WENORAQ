@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -16,20 +17,13 @@ interface VerifiedIdentity {
 export class OnboardingService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createFirstBusiness(identity: VerifiedIdentity, rawName: string) {
-    const authSubject = identity.authSubject;
-    if (!authSubject) {
+  async getStatus(identity: VerifiedIdentity) {
+    if (!identity.authSubject) {
       throw new UnauthorizedException("A verified Supabase identity is required.");
     }
 
-    const name = rawName.trim().replace(/\s+/g, " ");
-    const slug = this.toSlug(name);
-    if (!slug) {
-      throw new ConflictException("Choose a business name containing letters or numbers.");
-    }
-
-    const existing = await this.prisma.user.findUnique({
-      where: { authSubject },
+    const user = await this.prisma.user.findUnique({
+      where: { authSubject: identity.authSubject },
       include: {
         memberships: {
           where: { status: MembershipStatus.ACTIVE },
@@ -38,16 +32,53 @@ export class OnboardingService {
       },
     });
 
+    if (!user || user.status !== AccountStatus.ACTIVE) {
+      return { businesses: [] };
+    }
+
+    return {
+      businesses: user.memberships.map(({ tenant, status }) => ({
+        id: tenant.id,
+        name: tenant.name,
+        slug: tenant.slug,
+        membershipStatus: status,
+      })),
+    };
+  }
+
+  async createFirstBusiness(identity: VerifiedIdentity, rawName: string) {
+    const authSubject = identity.authSubject;
+    if (!authSubject) {
+      throw new UnauthorizedException("A verified Supabase identity is required.");
+    }
+
+    const name = rawName.trim().replace(/\s+/g, " ");
+    if (name.length < 2) {
+      throw new BadRequestException("Business name must contain at least two non-space characters.");
+    }
+
+    const slug = this.toSlug(name);
+    if (!slug) {
+      throw new BadRequestException("Choose a business name containing letters or numbers.");
+    }
+
+    const existing = await this.prisma.user.findUnique({
+      where: { authSubject },
+      include: { memberships: { include: { tenant: true } } },
+    });
+
     if (existing && existing.status !== AccountStatus.ACTIVE) {
       throw new ForbiddenException("This WENORAQ account is not active.");
     }
 
     if (existing?.memberships.length) {
-      const prior = existing.memberships.find((membership) => membership.tenant.slug === slug);
+      const prior = existing.memberships.find(
+        (membership) => membership.tenant.slug === slug && membership.status === MembershipStatus.ACTIVE,
+      );
       if (prior) {
         return { tenant: prior.tenant, membership: prior, alreadyCreated: true };
       }
-      throw new ConflictException("This account already belongs to a business. Use business management to add another one.");
+      throw new ConflictException("This account already has a business membership. Use business management to add or restore access.");
     }
 
     try {
@@ -89,14 +120,11 @@ export class OnboardingService {
       if (this.isUniqueConstraintError(error)) {
         const retry = await this.prisma.user.findUnique({
           where: { authSubject },
-          include: {
-            memberships: {
-              where: { status: MembershipStatus.ACTIVE },
-              include: { tenant: true },
-            },
-          },
+          include: { memberships: { include: { tenant: true } } },
         });
-        const prior = retry?.memberships.find((membership) => membership.tenant.slug === slug);
+        const prior = retry?.memberships.find(
+          (membership) => membership.tenant.slug === slug && membership.status === MembershipStatus.ACTIVE,
+        );
         if (prior) {
           return { tenant: prior.tenant, membership: prior, alreadyCreated: true };
         }
