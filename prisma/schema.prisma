@@ -21,6 +21,23 @@ enum MembershipStatus {
   REMOVED
   @@schema("wenoraq")
 }
+enum AssignmentScopeType {
+  BUSINESS
+  BRAND
+  PROPERTY
+  @@schema("wenoraq")
+}
+enum AssignmentStatus {
+  ACTIVE
+  SUSPENDED
+  REVOKED
+  @@schema("wenoraq")
+}
+enum RoleKind {
+  PREDEFINED
+  CUSTOM
+  @@schema("wenoraq")
+}
 enum PropertyStatus {
   ACTIVE
   INACTIVE
@@ -57,6 +74,8 @@ model User {
   updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
   memberships  TenantMembership[]
   auditEvents  AuditLog[]    @relation("AuditActor")
+  assignments  UserAssignment[] @relation("AssignmentUser")
+  createdAssignments UserAssignment[] @relation("AssignmentCreator")
   @@map("users")
   @@schema("wenoraq")
 }
@@ -74,6 +93,8 @@ model Tenant {
   residents   ResidentProfile[]
   stays       ResidentStay[]
   auditLogs   AuditLog[]
+  roles       Role[]
+  assignments UserAssignment[]
   @@map("tenants")
   @@schema("wenoraq")
 }
@@ -86,6 +107,7 @@ model TenantMembership {
   createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   tenant    Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignments UserAssignment[]
   @@unique([tenantId, userId])
   @@index([userId, status])
   @@map("tenant_memberships")
@@ -100,6 +122,7 @@ model Brand {
   createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   properties Property[]
+  assignments UserAssignment[]
   @@unique([tenantId, id])
   @@unique([tenantId, slug])
   @@index([tenantId, name])
@@ -120,6 +143,7 @@ model Property {
   brand      Brand          @relation(fields: [tenantId, brandId], references: [tenantId, id], onDelete: Restrict)
   buildings  Building[]
   stays      ResidentStay[]
+  assignments UserAssignment[]
   @@unique([tenantId, id])
   @@unique([tenantId, brandId, slug])
   @@index([tenantId, brandId, status])
@@ -253,5 +277,84 @@ model AuditLog {
   @@index([tenantId, occurredAt])
   @@index([tenantId, entityType, entityId])
   @@map("audit_logs")
+  @@schema("wenoraq")
+}
+
+
+/// Tenant-scoped role definition. Predefined roles are provisioned from the
+/// platform catalogue per tenant; custom roles are tenant-managed.
+model Role {
+  id          String       @id @default(cuid())
+  tenantId    String       @map("tenant_id")
+  key         String
+  name        String
+  description String?
+  kind        RoleKind     @default(CUSTOM)
+  isActive    Boolean      @default(true) @map("is_active")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  permissions RolePermission[]
+  assignments UserAssignment[]
+  @@unique([tenantId, id])
+  @@unique([tenantId, key])
+  @@index([tenantId, isActive])
+  @@map("roles")
+  @@schema("wenoraq")
+}
+
+/// Global permission key registry. No permissions are seeded until the
+/// product permission catalogue and sensitive-action policy are approved.
+model Permission {
+  id            String           @id @default(cuid())
+  key           String           @unique
+  name          String
+  description   String?
+  module        String
+  isPlatformOnly Boolean        @default(false) @map("is_platform_only")
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  roleLinks     RolePermission[]
+  @@map("permissions")
+  @@schema("wenoraq")
+}
+
+model RolePermission {
+  tenantId     String     @map("tenant_id")
+  roleId       String     @map("role_id")
+  permissionId String     @map("permission_id")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  role         Role       @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  @@id([tenantId, roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+  @@schema("wenoraq")
+}
+
+/// Assignment scope is exact-match only. D02 inheritance remains deferred.
+/// DB constraints ensure a brand/property selector belongs to the same tenant.
+model UserAssignment {
+  id              String             @id @default(cuid())
+  tenantId        String             @map("tenant_id")
+  userId          String             @map("user_id")
+  roleId          String             @map("role_id")
+  scopeType       AssignmentScopeType @map("scope_type")
+  brandId         String?            @map("brand_id")
+  propertyId      String?            @map("property_id")
+  status          AssignmentStatus   @default(ACTIVE)
+  expiresAt       DateTime?          @map("expires_at") @db.Timestamptz(6)
+  createdByUserId String?            @map("created_by_user_id")
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  tenant          Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user            User               @relation("AssignmentUser", fields: [userId], references: [id], onDelete: Cascade)
+  role            Role               @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Cascade)
+  brand           Brand?             @relation(fields: [tenantId, brandId], references: [tenantId, id], onDelete: Cascade)
+  property        Property?          @relation(fields: [tenantId, propertyId], references: [tenantId, id], onDelete: Cascade)
+  createdBy       User?              @relation("AssignmentCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  @@index([tenantId, userId, status])
+  @@index([tenantId, scopeType, brandId, propertyId, status])
+  @@index([tenantId, roleId, status])
+  @@map("user_assignments")
   @@schema("wenoraq")
 }
