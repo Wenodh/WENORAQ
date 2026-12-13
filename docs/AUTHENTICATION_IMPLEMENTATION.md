@@ -21,7 +21,7 @@ The web integration is being delivered in small parts:
 3. OAuth initiation and PKCE callback handling.
 4. Session refresh through Next.js Proxy.
 5. NestJS bearer-token verification using Supabase Auth's `getUser(accessToken)` endpoint.
-6. Resolve the verified Auth subject to an active WENORAQ internal user before tenant context or business authorization.
+6. Resolve the verified Auth subject to an active WENORAQ internal user before tenant context or business authorization. Protected tenant routes use the ordered guard chain `SupabaseAuthGuard → WenoraqIdentityGuard → TenantContextGuard`; onboarding routes may use the verified external identity without the internal identity guard until the first internal user is provisioned.
 7. Native Expo session persistence and deep links in the mobile phase.
 
 ## Shared project warning
