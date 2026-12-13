@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ResetPasswordForm } from "./reset-password-form";
@@ -13,7 +14,7 @@ export default async function ResetPasswordPage() {
 
   return (
     <main className="auth-shell">
-      <a className="brand auth-brand" href="/"><span className="brand-mark">W</span><span>WENORAQ</span></a>
+      <Link className="brand auth-brand" href="/"><span className="brand-mark">W</span><span>WENORAQ</span></Link>
       <section className="auth-panel">
         <p className="auth-eyebrow">ACCOUNT RECOVERY</p>
         <h1>Choose a new <em>password.</em></h1>

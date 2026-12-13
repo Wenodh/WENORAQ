@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SignOutButton } from "./sign-out-button";
@@ -13,7 +14,7 @@ export default async function DashboardPage() {
 
   return (
     <main className="auth-shell">
-      <a className="brand auth-brand" href="/"><span className="brand-mark">W</span><span>WENORAQ</span></a>
+      <Link className="brand auth-brand" href="/"><span className="brand-mark">W</span><span>WENORAQ</span></Link>
       <section className="auth-panel dashboard-panel">
         <p className="auth-eyebrow">AUTHENTICATED SESSION</p>
         <h1>You’re <em>signed in.</em></h1>
