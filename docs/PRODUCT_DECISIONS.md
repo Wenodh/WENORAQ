@@ -33,7 +33,7 @@ mindmap
 See the [complete decision index](decisions/README.md) for all 39 individual documents, alternatives, rules, technical implications and deferred items.
 
 ### 🔐 Resident identity and history
-- **D37 — Global resident identity and onboarding:** one global resident identity; WENORAQ-generated ID; Aadhaar not mandatory; mobile required at registration but verification can wait until activation; account optional; duplicate linking requires verification; admin invitation and self-registration. Authentication methods follow D32/D33: Supabase Auth email/password and configured OAuth; phone OTP is deferred.
+- **D37 — Global resident identity and onboarding:** one global resident identity; WENORAQ-generated ID; Aadhaar not mandatory; mobile required at registration but verification can wait until activation; account optional; duplicate linking requires verification; admin invitation and self-registration. Authentication methods follow D32/D33: Supabase Auth email/password and configured OAuth; password + OTP remains the resident activation, recovery and selected sensitive-action direction under D37.
 - **D38 — Cross-business resident references:** resident-authorised, requestable by resident or new business; structured factual fields only; resident pre-disclosure disputes; previous business participation voluntary; unanswered requests expire without disclosure.
 - **D39 — Unified resident dashboard:** resident sees their own current and previous stays and permitted documents across businesses; records remain separated by business; businesses cannot see each other's private records.
 
