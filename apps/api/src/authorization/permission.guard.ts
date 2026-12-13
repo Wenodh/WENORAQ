@@ -46,11 +46,15 @@ export class PermissionGuard implements CanActivate {
 
     if (required.scopeType === AssignmentScopeType.BRAND) {
       const brandId = request.params[required.scopeParam ?? "brandId"];
-      if (!brandId) throw new ForbiddenException("A brand scope is required.");
+      if (typeof brandId !== "string" || !brandId.trim()) {
+        throw new ForbiddenException("A single brand scope is required.");
+      }
       scope.brandId = brandId;
     } else if (required.scopeType === AssignmentScopeType.PROPERTY) {
       const propertyId = request.params[required.scopeParam ?? "propertyId"];
-      if (!propertyId) throw new ForbiddenException("A property scope is required.");
+      if (typeof propertyId !== "string" || !propertyId.trim()) {
+        throw new ForbiddenException("A single property scope is required.");
+      }
       scope.propertyId = propertyId;
     }
 
