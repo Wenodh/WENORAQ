@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Post, Req, UseGuards } from "@nestjs/common";
 import { SupabaseAuthGuard, SupabaseAuthenticatedRequest } from "../auth/supabase-auth.guard";
 import { CreateBusinessDto } from "./create-business.dto";
 import { OnboardingService } from "./onboarding.service";
@@ -7,6 +7,11 @@ import { OnboardingService } from "./onboarding.service";
 @UseGuards(SupabaseAuthGuard)
 export class OnboardingController {
   constructor(private readonly onboarding: OnboardingService) {}
+
+  @Get("status")
+  getStatus(@Req() request: SupabaseAuthenticatedRequest) {
+    return this.onboarding.getStatus(request.user ?? {});
+  }
 
   @Post("business")
   createBusiness(
