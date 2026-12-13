@@ -26,7 +26,7 @@ export class OnboardingService {
       where: { authSubject: identity.authSubject },
       include: {
         memberships: {
-          where: { status: MembershipStatus.ACTIVE },
+          where: { status: MembershipStatus.ACTIVE, tenant: { is: { status: AccountStatus.ACTIVE } } },
           include: { tenant: true },
         },
       },
@@ -73,7 +73,7 @@ export class OnboardingService {
 
     if (existing?.memberships.length) {
       const prior = existing.memberships.find(
-        (membership) => membership.tenant.slug === slug && membership.status === MembershipStatus.ACTIVE,
+        (membership) => membership.tenant.slug === slug && membership.status === MembershipStatus.ACTIVE && membership.tenant.status === AccountStatus.ACTIVE,
       );
       if (prior) {
         return { tenant: prior.tenant, membership: prior, alreadyCreated: true };
