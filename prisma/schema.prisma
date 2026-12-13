@@ -5,30 +5,31 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  schemas  = ["wenoraq"]
 }
 
 enum AccountStatus {
   ACTIVE
   SUSPENDED
-  INVITED
+  INVITED  @@schema("wenoraq")
 }
 enum MembershipStatus {
   ACTIVE
   INVITED
   SUSPENDED
-  REMOVED
+  REMOVED  @@schema("wenoraq")
 }
 enum PropertyStatus {
   ACTIVE
   INACTIVE
-  ARCHIVED
+  ARCHIVED  @@schema("wenoraq")
 }
 enum BedStatus {
   AVAILABLE
   RESERVED
   OCCUPIED
   MAINTENANCE
-  BLOCKED
+  BLOCKED  @@schema("wenoraq")
 }
 enum StayStatus {
   ENQUIRY
@@ -38,7 +39,7 @@ enum StayStatus {
   ACTIVE
   TRANSFERRED
   CHECKED_OUT
-  CANCELLED
+  CANCELLED  @@schema("wenoraq")
 }
 
 model User {
@@ -51,7 +52,7 @@ model User {
   updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
   memberships  TenantMembership[]
   auditEvents  AuditLog[]    @relation("AuditActor")
-  @@map("users")
+  @@map("users")  @@schema("wenoraq")
 }
 
 model Tenant {
@@ -67,7 +68,7 @@ model Tenant {
   residents   ResidentProfile[]
   stays       ResidentStay[]
   auditLogs   AuditLog[]
-  @@map("tenants")
+  @@map("tenants")  @@schema("wenoraq")
 }
 
 model TenantMembership {
@@ -80,7 +81,7 @@ model TenantMembership {
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([tenantId, userId])
   @@index([userId, status])
-  @@map("tenant_memberships")
+  @@map("tenant_memberships")  @@schema("wenoraq")
 }
 
 model Brand {
@@ -94,7 +95,7 @@ model Brand {
   @@unique([tenantId, id])
   @@unique([tenantId, slug])
   @@index([tenantId, name])
-  @@map("brands")
+  @@map("brands")  @@schema("wenoraq")
 }
 
 model Property {
@@ -113,7 +114,7 @@ model Property {
   @@unique([tenantId, id])
   @@unique([tenantId, brandId, slug])
   @@index([tenantId, brandId, status])
-  @@map("properties")
+  @@map("properties")  @@schema("wenoraq")
 }
 
 model Building {
@@ -125,7 +126,7 @@ model Building {
   floors     Floor[]
   @@unique([tenantId, id])
   @@index([tenantId, propertyId])
-  @@map("buildings")
+  @@map("buildings")  @@schema("wenoraq")
 }
 
 model Floor {
@@ -137,7 +138,7 @@ model Floor {
   rooms      Room[]
   @@unique([tenantId, id])
   @@index([tenantId, buildingId])
-  @@map("floors")
+  @@map("floors")  @@schema("wenoraq")
 }
 
 model Room {
@@ -150,7 +151,7 @@ model Room {
   beds     Bed[]
   @@unique([tenantId, id])
   @@index([tenantId, floorId])
-  @@map("rooms")
+  @@map("rooms")  @@schema("wenoraq")
 }
 
 model Bed {
@@ -164,7 +165,7 @@ model Bed {
   @@unique([tenantId, id])
   @@unique([tenantId, roomId, code])
   @@index([tenantId, status])
-  @@map("beds")
+  @@map("beds")  @@schema("wenoraq")
 }
 
 model ResidentProfile {
@@ -182,7 +183,7 @@ model ResidentProfile {
   @@unique([tenantId, id])
   @@unique([tenantId, residentCode])
   @@index([tenantId, legalName])
-  @@map("resident_profiles")
+  @@map("resident_profiles")  @@schema("wenoraq")
 }
 
 model ResidentStay {
@@ -202,7 +203,7 @@ model ResidentStay {
   @@unique([tenantId, id])
   @@index([tenantId, propertyId, status])
   @@index([tenantId, residentProfileId, createdAt])
-  @@map("resident_stays")
+  @@map("resident_stays")  @@schema("wenoraq")
 }
 
 model BedAssignment {
@@ -218,7 +219,7 @@ model BedAssignment {
   @@unique([tenantId, id])
   @@index([tenantId, bedId, startsAt, endsAt])
   @@index([tenantId, stayId])
-  @@map("bed_assignments")
+  @@map("bed_assignments")  @@schema("wenoraq")
 }
 
 model AuditLog {
@@ -234,5 +235,5 @@ model AuditLog {
   actor       User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
   @@index([tenantId, occurredAt])
   @@index([tenantId, entityType, entityId])
-  @@map("audit_logs")
+  @@map("audit_logs")  @@schema("wenoraq")
 }
