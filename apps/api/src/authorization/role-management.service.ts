@@ -10,6 +10,7 @@ import {
   AssignmentStatus,
   MembershipStatus,
   Permission,
+  Prisma,
   RoleKind,
 } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
@@ -311,7 +312,7 @@ export class RoleManagementService {
     }
   }
 
-  private async assertActiveTenant(tx: Parameters<Parameters<PrismaService["$transaction"]>[0]>[0], tenantId: string) {
+  private async assertActiveTenant(tx: Prisma.TransactionClient, tenantId: string) {
     const tenant = await tx.tenant.findFirst({
       where: { id: tenantId, status: AccountStatus.ACTIVE },
       select: { id: true },
