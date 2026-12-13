@@ -20,7 +20,7 @@ const supportedProviders = [
   "twitter",
   "workos",
   "zoom",
-] as const satisfies readonly Provider[];
+] as const;
 
 const providerLabels: Record<(typeof supportedProviders)[number], string> = {
   google: "Google",
@@ -54,5 +54,5 @@ export function getEnabledOAuthProviders(): { id: Provider; label: string }[] {
     .filter((provider): provider is (typeof supportedProviders)[number] =>
       (supportedProviders as readonly string[]).includes(provider),
     )
-    .map((id) => ({ id, label: providerLabels[id] }));
+    .map((id) => ({ id: id as Provider, label: providerLabels[id] }));
 }
