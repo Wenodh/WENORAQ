@@ -37,9 +37,9 @@ export function ResetPasswordForm() {
     <div className="auth-form-wrap">
       <form className="auth-form" onSubmit={submit}>
         <label htmlFor="password">New password</label>
-        <input id="password" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} />
+        <input id="password" type="password" autoComplete="new-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
         <label htmlFor="confirm-password">Confirm new password</label>
-        <input id="confirm-password" type="password" autoComplete="new-password" required minLength={8} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
+        <input id="confirm-password" type="password" autoComplete="new-password" required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
         <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Updating…" : "Update password"} <span>→</span></button>
       </form>
       {error && <p className="auth-error" role="alert">{error}</p>}
