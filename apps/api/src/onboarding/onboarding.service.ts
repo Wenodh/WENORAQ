@@ -123,7 +123,7 @@ export class OnboardingService {
           include: { memberships: { include: { tenant: true } } },
         });
         const prior = retry?.memberships.find(
-          (membership) => membership.tenant.slug === slug && membership.status === MembershipStatus.ACTIVE,
+          (membership) => membership.tenant.slug === slug && membership.status === MembershipStatus.ACTIVE && membership.tenant.status === AccountStatus.ACTIVE,
         );
         if (prior) {
           return { tenant: prior.tenant, membership: prior, alreadyCreated: true };
