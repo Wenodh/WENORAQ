@@ -19,7 +19,7 @@ The development database listens on `localhost:5432` with database/user/password
 Set `DATABASE_URL` in `apps/api/.env`:
 
 ```dotenv
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/wenoraq?schema=public
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/wenoraq?schema=wenoraq
 ```
 
 Then install dependencies and apply committed migrations:
@@ -47,13 +47,14 @@ The `-v` flag permanently deletes the local database volume. Do not run it again
 - Prisma Client generates CUID identifiers in the application; the database intentionally has no server-side ID default.
 - Store timestamps as UTC-aware `timestamptz`; convert to the property's configured IANA timezone only for presentation and business rules.
 - Tenant-aware composite foreign keys prevent cross-tenant parent/child relationships, but they do not replace authorization or tenant-scoped queries.
+- Prisma's `schema` connection parameter must be `wenoraq`; the datasource is configured for this schema and Prisma keeps its migration history there. Do not point this WENORAQ connection at `public`.
 - The initial migration only covers the current platform foundation. Do not treat it as the complete WENORAQ domain schema.
 
 ## Hosted Supabase PostgreSQL (WENORAQ)
 
 WENORAQ uses the existing `Wenodh-Academy` Supabase PostgreSQL project only as a database host. Its application tables live in the dedicated `wenoraq` schema. Do not place WENORAQ tables in `public`, and do not modify Academy's existing `public` tables, functions, policies, or migration history.
 
-The initial WENORAQ schema has been provisioned separately through a versioned Supabase migration. The migration creates the `wenoraq` schema, enums, and platform foundation tables. Supabase's migration history and Prisma's `_prisma_migrations` history are separate systems.
+The initial WENORAQ schema has been provisioned separately through a versioned Supabase migration. The migration creates the `wenoraq` schema, enums, and platform foundation tables. Supabase's migration history and Prisma's `_prisma_migrations` history are separate systems. Set the hosted `DATABASE_URL` query parameter to `schema=wenoraq` so Prisma creates and reads `_prisma_migrations` in the same schema as the WENORAQ models.
 
 Before running `prisma migrate deploy` against this already-provisioned hosted database for the first time, baseline the initial migration so Prisma does not try to recreate existing objects:
 
