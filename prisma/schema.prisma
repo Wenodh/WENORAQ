@@ -107,7 +107,7 @@ model TenantMembership {
   createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   tenant    Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  assignments UserAssignment[]
+  assignments UserAssignment[] @relation("MembershipAssignments")
   @@unique([tenantId, userId])
   @@index([userId, status])
   @@map("tenant_memberships")
@@ -348,6 +348,7 @@ model UserAssignment {
   updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
   tenant          Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user            User               @relation("AssignmentUser", fields: [userId], references: [id], onDelete: Cascade)
+  membership      TenantMembership   @relation("MembershipAssignments", fields: [tenantId, userId], references: [tenantId, userId], onDelete: Cascade)
   role            Role               @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Cascade)
   brand           Brand?             @relation(fields: [tenantId, brandId], references: [tenantId, id], onDelete: Cascade)
   property        Property?          @relation(fields: [tenantId, propertyId], references: [tenantId, id], onDelete: Cascade)
