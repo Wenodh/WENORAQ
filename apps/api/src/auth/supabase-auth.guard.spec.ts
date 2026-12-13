@@ -45,7 +45,9 @@ test("maps a verified Supabase subject to the principal used by tenant context",
     assert.equal(token, "verified-token");
     return { id: "auth-user-123", email: "person@example.com" };
   });
-  const request = { headers: { authorization: "Bearer verified-token" } };
+  const request: Parameters<typeof createContext>[0] = {
+    headers: { authorization: "Bearer verified-token" },
+  };
 
   assert.equal(await guard.canActivate(createContext(request)), true);
   assert.deepEqual(request.user, {
