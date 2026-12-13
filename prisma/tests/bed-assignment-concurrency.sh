@@ -30,6 +30,7 @@ SQL
 
 cleanup() {
   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+DELETE FROM wenoraq.bed_assignments WHERE tenant_id = 'ci-concurrency-tenant';
 DELETE FROM wenoraq.resident_stays WHERE tenant_id = 'ci-concurrency-tenant';
 DELETE FROM wenoraq.resident_profiles WHERE tenant_id = 'ci-concurrency-tenant';
 DELETE FROM wenoraq.tenants WHERE id = 'ci-concurrency-tenant';
