@@ -21,7 +21,8 @@ All methods resolve to one Supabase Auth identity and one WENORAQ internal user 
 - Google is the first social provider. Provider support is configuration-driven so GitHub, Microsoft/Azure, Apple, GitLab, Discord and other supported providers can be enabled without a new identity implementation.
 - Account linking must prove control of both identities; do not automatically merge accounts based only on matching email addresses.
 - Login does not grant tenant membership, property access or a business role.
-- Phone OTP and passkeys are not part of the initial authentication scope.
+- Phone OTP remains a resident contact-verification, activation, recovery or step-up mechanism where required by D37; it is not the primary account sign-in method. Its delivery provider is deferred.
+- Passkeys are deferred.
 
 ## Security and data implications
 
@@ -45,8 +46,8 @@ All methods resolve to one Supabase Auth identity and one WENORAQ internal user 
 ## Deferred
 
 - Which additional OAuth providers to activate beyond Google.
-- Passkeys and phone OTP.
-- Advanced MFA and enterprise SSO.
+- Passkeys and advanced MFA/enterprise SSO.
+- OTP delivery provider/channel and operational limits; preserve D37's resident verification use cases.
 - Final email delivery provider and production deliverability configuration.
 
 ## Change governance
