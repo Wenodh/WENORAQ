@@ -18,12 +18,13 @@ export default async function DashboardPage() {
       <section className="auth-panel dashboard-panel">
         <p className="auth-eyebrow">AUTHENTICATED SESSION</p>
         <h1>You’re <em>signed in.</em></h1>
-        <p className="auth-intro">Supabase Auth successfully verified this session.</p>
+        <p className="auth-intro">Your Supabase identity is verified. Next, create or connect your WENORAQ business.</p>
         <div className="identity-card">
           <span>AUTHENTICATED ACCOUNT</span>
           <strong>{email}</strong>
-          <small>WENORAQ tenant membership and role checks are a separate authorization step.</small>
+          <small>Authentication and business membership are separate. Your business data remains inaccessible until WENORAQ verifies your membership.</small>
         </div>
+        <Link className="button button-primary" href="/onboarding/business">Set up your business <span>→</span></Link>
         <SignOutButton />
       </section>
     </main>
