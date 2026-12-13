@@ -38,6 +38,7 @@ test("creates a brand assignment with tenant-bound scope keys and audit history"
     role: { findFirst: async () => ({ id: "role-1" }) },
     brand: { findFirst: async () => ({ id: "brand-1" }) },
     userAssignment: {
+      findFirst: async () => null,
       create: async ({ data }: { data: Record<string, unknown> }) => {
         createdAssignment = data;
         return { id: "assignment-1", ...data };
@@ -108,7 +109,7 @@ test("rejects platform-only or unknown permission keys for tenant custom roles",
 
 test("rejects malformed assignment scope before authorization or database access", async () => {
   let checked = false;
-  const prisma = {} as PrismaService;
+  const prisma = {} as unknown as PrismaService;
   const authorization = {
     hasPermission: async () => { checked = true; return true; },
   } as unknown as AuthorizationService;
