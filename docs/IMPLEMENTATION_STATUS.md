@@ -17,6 +17,8 @@ This file distinguishes implemented code from confirmed product requirements and
 - [ ] Add authentication, secure sessions, recovery and rate limits.
 - [x] Add a reusable server-side tenant membership guard that validates the authenticated principal against active tenant membership.
 - [ ] Implement email/password authentication and secure sessions so verified principals can be attached to requests.
+- [ ] Complete tenant onboarding runtime verification.
+- [ ] Add membership invitation, acceptance and removal lifecycle with audit history.
 - [ ] Add brand/property scope assignments, roles and permissions before exposing tenant data.
 - [ ] Add transaction-local PostgreSQL tenant context, RLS policies and a least-privilege application role.
 - [ ] Add cross-tenant isolation tests before any tenant-owned endpoints are exposed.

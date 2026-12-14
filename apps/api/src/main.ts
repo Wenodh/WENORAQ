@@ -5,7 +5,7 @@ import { AppModule } from "./app.module";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const origins = (process.env.WEB_ORIGIN ?? "http://localhost:3000").split(",").map((v) => v.trim()).filter(Boolean);
-  app.enableCors({ origin: origins, credentials: true, methods: ["GET","POST","PUT","PATCH","DELETE","OPTIONS"], allowedHeaders: ["Content-Type","Authorization","Idempotency-Key"] });
+  app.enableCors({ origin: origins, credentials: true, methods: ["GET","POST","PUT","PATCH","DELETE","OPTIONS"], allowedHeaders: ["Content-Type","Authorization","Idempotency-Key","X-Tenant-Id"] });
   app.setGlobalPrefix("api/v1");
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true, transformOptions: { enableImplicitConversion: true } }));
   app.enableShutdownHooks();
