@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { ConflictException } from "@nestjs/common";
+import { BusinessType } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { OnboardingService } from "./onboarding.service";
 
@@ -52,10 +53,12 @@ test("creates an internal user, business, active membership and audit event atom
   const result = await service.createFirstBusiness(
     { authSubject: "verified-auth-id", email: "owner@example.com" },
     "  Acme   Living  ",
+    BusinessType.BARBER_SHOP,
   );
 
   assert.deepEqual(calls, ["user", "tenant", "membership", "audit"]);
   assert.equal(result.tenant.slug, "acme-living");
+  assert.equal(result.tenant.businessType, BusinessType.BARBER_SHOP);
   assert.equal(result.membership.status, "ACTIVE");
   assert.equal(result.alreadyCreated, false);
 });
