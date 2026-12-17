@@ -5,7 +5,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common";
-import { AccountStatus, MembershipStatus } from "@prisma/client";
+import { AccountStatus, BusinessType, MembershipStatus } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 
 interface VerifiedIdentity {
@@ -46,7 +46,7 @@ export class OnboardingService {
     };
   }
 
-  async createFirstBusiness(identity: VerifiedIdentity, rawName: string) {
+  async createFirstBusiness(identity: VerifiedIdentity, rawName: string, businessType: BusinessType = BusinessType.ACCOMMODATION) {
     const authSubject = identity.authSubject;
     if (!authSubject) {
       throw new UnauthorizedException("A verified Supabase identity is required.");
@@ -92,7 +92,7 @@ export class OnboardingService {
         });
 
         const tenant = await tx.tenant.create({
-          data: { name, slug, status: AccountStatus.ACTIVE },
+          data: { name, slug, businessType, status: AccountStatus.ACTIVE },
         });
 
         const membership = await tx.tenantMembership.create({
