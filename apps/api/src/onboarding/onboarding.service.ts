@@ -41,6 +41,7 @@ export class OnboardingService {
         id: tenant.id,
         name: tenant.name,
         slug: tenant.slug,
+        businessType: tenant.businessType,
         membershipStatus: status,
       })),
     };
