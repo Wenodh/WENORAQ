@@ -18,6 +18,6 @@ export class OnboardingController {
     @Req() request: SupabaseAuthenticatedRequest,
     @Body() body: CreateBusinessDto,
   ) {
-    return this.onboarding.createFirstBusiness(request.user ?? {}, body.name);
+    return this.onboarding.createFirstBusiness(request.user ?? {}, body.name, body.businessType);
   }
 }
