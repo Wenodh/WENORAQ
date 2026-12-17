@@ -38,6 +38,12 @@ enum RoleKind {
   CUSTOM
   @@schema("wenoraq")
 }
+enum BusinessType {
+  ACCOMMODATION
+  BARBER_SHOP
+  @@schema("wenoraq")
+}
+
 enum PropertyStatus {
   ACTIVE
   INACTIVE
@@ -83,6 +89,7 @@ model User {
 model Tenant {
   id          String             @id @default(cuid())
   name        String
+  businessType BusinessType      @default(ACCOMMODATION) @map("business_type")
   slug        String             @unique
   status      AccountStatus      @default(ACTIVE)
   createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
