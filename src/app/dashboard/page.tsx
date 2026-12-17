@@ -5,7 +5,7 @@ import { SignOutButton } from "./sign-out-button";
 
 export const dynamic = "force-dynamic";
 
-type Business = { id: string; name: string; slug: string; membershipStatus: string };
+type Business = { id: string; name: string; slug: string; membershipStatus: string; businessType?: "ACCOMMODATION" | "BARBER_SHOP" };
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -58,7 +58,7 @@ export default async function DashboardPage() {
             {businesses.map((business) => (
               <div key={business.id}>
                 <strong>{business.name}</strong>
-                <small>{business.slug} · {business.membershipStatus.toLowerCase()}</small>
+                <small>{business.businessType === "BARBER_SHOP" ? "Barber shop / salon" : "Accommodation"} · {business.slug} · {business.membershipStatus.toLowerCase()}</small>
               </div>
             ))}
             <small>Scoped roles and permissions are being implemented separately; business membership alone does not grant operational permissions.</small>
