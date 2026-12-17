@@ -284,3 +284,11 @@ Continue in dependency order and record any risk-driven reordering here.
 ## Progress tracking
 
 A part is **complete** only when its code, migration (if needed), tests, documentation and CI checks are complete. A merged PR is not considered complete if the deployed/runtime configuration is missing. Keep this queue current and link each part to its PR and CI run in the relevant implementation status update.
+
+
+## Barber shop / salon vertical — MVP foundation (Dec 17, 2026)
+- Added an explicit business type at tenant creation: accommodation (default for existing tenants) or barber shop/salon.
+- Onboarding now captures the business type and the dashboard identifies the selected vertical.
+- Next MVP slice: tenant-scoped services, staff, customers and appointments with daily schedule and basic revenue summary.
+- Do not expose operational endpoints until the minimum permission catalogue and initial owner/admin assignment policy are explicitly approved. The existing fail-closed authorization boundary remains in force.
+- Initial release intentionally excludes inventory, loyalty, commissions, automated messaging and advanced analytics.
