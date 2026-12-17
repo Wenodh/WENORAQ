@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 export function BusinessOnboardingForm() {
   const router = useRouter();
   const [name, setName] = useState("");
+  const [businessType, setBusinessType] = useState<"ACCOMMODATION" | "BARBER_SHOP">("ACCOMMODATION");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -29,7 +30,7 @@ export function BusinessOnboardingForm() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${data.session.access_token}`,
         },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({ name, businessType }),
       });
       const result = await response.json();
       if (!response.ok) {
@@ -59,7 +60,12 @@ export function BusinessOnboardingForm() {
         onChange={(event) => setName(event.target.value)}
         placeholder="e.g. Acme Living"
       />
-      <p className="auth-intro">This name identifies your business account. Your business URL will be generated automatically.</p>
+      <label htmlFor="business-type">Business type</label>
+      <select id="business-type" name="businessType" value={businessType} onChange={(event) => setBusinessType(event.target.value as "ACCOMMODATION" | "BARBER_SHOP")}>
+        <option value="ACCOMMODATION">PG, hostel or co-living</option>
+        <option value="BARBER_SHOP">Barber shop or salon</option>
+      </select>
+      <p className="auth-intro">Choose the business type to set up the right workspace. You can configure its operations after creating your account.</p>
       {error && <p className="form-error" role="alert">{error}</p>}
       <button className="button button-primary" type="submit" disabled={loading}>
         {loading ? "Creating business…" : "Create business"}
