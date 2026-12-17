@@ -49,24 +49,31 @@ This plan is an execution breakdown, not a change to product decisions. Confirme
 - NestJS verifies bearer tokens with Supabase Auth; WENORAQ internal identity mapping is in progress.
 - Do not add a parallel password hash, token issuer or refresh-token store.
 
-### 1.2 WENORAQ identity mapping — in progress
+### 1.2 WENORAQ identity mapping — implemented in PR #10
 - Link verified Supabase Auth subjects to unique internal WENORAQ users.
 - Reject authenticated Auth users without an explicitly provisioned WENORAQ user.
 - Reject suspended internal users before tenant authorization.
 - Keep external Auth subject and internal user ID distinct in request context.
 
-### 1.3 Tenant onboarding and membership
-- Create business/tenant and initial owner membership in one transaction.
-- Tenant switching based on server-verified active memberships.
-- Membership invitation/acceptance and removal lifecycle.
+### 1.3 First-business onboarding — implemented in PR #11
+- Create the internal user, business/tenant and active membership in one transaction.
+- Record business creation in the tenant audit log.
+- Expose authenticated onboarding status and show active memberships on the web dashboard.
+- Do not infer or assign an unapproved owner role; D02/D03 scoped assignments and RBAC remain the next authorization slice.
+- Multi-business creation, invitations and membership lifecycle remain separate work.
 - Audit every privileged membership change.
 
 ### 1.5 Authorization and scoped RBAC
-- Implement the confirmed business → brand → property access hierarchy.
-- Define role/permission assignments from canonical decision records.
-- Resolve effective scope server-side for every request.
-- Add property-level checks and deny-by-default policy evaluation.
-- Add cross-tenant and cross-property authorization test matrix.
+- [x] Add tenant-scoped roles, global permission keys, role-permission links and scoped user assignments.
+- [x] Enforce assignment membership and tenant/brand/property consistency with database foreign keys and scope-shape constraints.
+- [x] Add exact-scope permission evaluation with active account, membership, role, assignment and expiry checks.
+- [x] Add permission-gated custom-role creation, permission replacement, scoped assignment, expiry handling, revocation and audit events.
+- [x] Deny platform-only permissions in tenant role evaluation.
+- [ ] Approve and seed the initial permission catalogue and sensitive-action matrix.
+- [ ] Approve and provision predefined role templates and initial permission catalogue.
+- [ ] Expose role-management API endpoints after the permission bootstrap is approved and integration-tested.
+- [ ] Add cross-tenant and cross-property integration tests.
+- [ ] Decide inheritance/precedence only after explicit product approval; until then, exact-scope only.
 
 ### 1.6 RLS enforcement
 - Transaction-local tenant and actor context.
@@ -266,12 +273,22 @@ This plan is an execution breakdown, not a change to product decisions. Confirme
 1. **P0 — Database foundation and occupancy integrity:** complete; migrations, invariants and concurrent bed allocation are green after PR #9.
 2. **P1 — Supabase Auth web foundation:** complete in PR #7; Google provider configured by product owner.
 3. **P2 — Web session lifecycle:** complete in PR #7; runtime email delivery and end-to-end OAuth still require deployment verification.
-4. **P3 — NestJS Auth token verification:** complete in PR #7; internal identity mapping is being implemented in the current slice.
-5. **P4 — Tenant onboarding and scoped authorization:** next; owner role/permission model must follow D02/D03 and must not be guessed.
-6. **P5 — Transaction-local tenant context and RLS enforcement:** pending complete policy and least-privilege database role design.
-7. **P6 — Expo mobile authentication:** pending; secure session persistence, OAuth browser flow and app deep links.
-8. Continue in dependency order and record any risk-driven reordering here.
+4. **P3 — NestJS Auth token verification and WENORAQ identity mapping:** complete in PRs #7 and #10.
+5. **P4 — First-business onboarding:** implemented in PR #11; production smoke test remains pending.
+6. **P5 — Scoped assignments and RBAC:** exact-scope evaluator and audited permission-gated role-management service implemented in PR #11; permission catalogue, predefined role bootstrap and policy approval remain.
+7. **P6 — Transaction-local tenant context and RLS enforcement:** pending complete policy and least-privilege database role design.
+8. **P7 — Expo mobile authentication:** pending; secure session persistence, OAuth browser flow and app deep links.
+
+Continue in dependency order and record any risk-driven reordering here.
 
 ## Progress tracking
 
 A part is **complete** only when its code, migration (if needed), tests, documentation and CI checks are complete. A merged PR is not considered complete if the deployed/runtime configuration is missing. Keep this queue current and link each part to its PR and CI run in the relevant implementation status update.
+
+
+## Barber shop / salon vertical — MVP foundation (Dec 17, 2026)
+- Added an explicit business type at tenant creation: accommodation (default for existing tenants) or barber shop/salon.
+- Onboarding now captures the business type and the dashboard identifies the selected vertical.
+- Next MVP slice: tenant-scoped services, staff, customers and appointments with daily schedule and basic revenue summary.
+- Do not expose operational endpoints until the minimum permission catalogue and initial owner/admin assignment policy are explicitly approved. The existing fail-closed authorization boundary remains in force.
+- Initial release intentionally excludes inventory, loyalty, commissions, automated messaging and advanced analytics.
