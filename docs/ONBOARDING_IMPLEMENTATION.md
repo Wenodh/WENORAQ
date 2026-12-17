@@ -64,3 +64,7 @@ The permission registry is intentionally not seeded yet. D03 defers the complete
 - Define any scope inheritance and precedence only after product approval.
 - Add API integration tests for permission enforcement and cross-tenant/brand/property denial; add tenant-context/RLS integration tests before any tenant-owned API is exposed.
 - Add transaction-local tenant context and RLS under D27 before exposing tenant-owned data APIs.
+
+
+## Business vertical selection
+The first-business onboarding flow accepts an explicit business type. Existing tenants are migrated as `ACCOMMODATION`; new accounts can choose `ACCOMMODATION` or `BARBER_SHOP`. The barber-shop operational module is not exposed yet: service, staff, customer and appointment APIs must remain behind the approved scoped-permission policy.
