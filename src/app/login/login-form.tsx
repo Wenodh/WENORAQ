@@ -39,7 +39,7 @@ export function LoginForm() {
         }
         if (demoResponse.status === 401) {
           // Not a demo account: continue with regular Supabase authentication.
-        } else if (demoResponse.status !== 404 && demoResponse.status !== 503) {
+        } else if (demoResponse.status !== 404) {
           const result = await demoResponse.json().catch(() => ({}));
           throw new Error(result.error ?? "Demo sign-in failed.");
         }
