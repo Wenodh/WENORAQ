@@ -92,7 +92,7 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
   }
 
   const field: CSSProperties = { width: "100%", padding: "11px 12px", border: "1px solid #dce5df", borderRadius: 8, background: "#fff", color: "#183528", font: "inherit" };
-  const card: React.CSSProperties = { background: "#fff", border: "1px solid #e5ebe6", borderRadius: 14, padding: 18, boxShadow: "0 4px 18px #163b2510" };
+  const card: CSSProperties = { background: "#fff", border: "1px solid #e5ebe6", borderRadius: 14, padding: 18, boxShadow: "0 4px 18px #163b2510" };
 
   if (loading) return <main style={{ maxWidth: 1100, margin: "48px auto", padding: 20, color: "#244735" }}>Loading barber shop…</main>;
 
