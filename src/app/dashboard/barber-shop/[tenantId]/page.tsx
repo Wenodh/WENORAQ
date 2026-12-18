@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import type { CSSProperties, FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Overview = {
@@ -73,11 +74,11 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
       .finally(() => setLoading(false));
   }, [tenantId, refresh]);
 
-  async function createAppointment(event: React.FormEvent<HTMLFormElement>) {
+  async function createAppointment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true); setError("");
     try {
-      await request("appointments", { method: "POST", body: JSON.stringify(form) });
+      await request("appointments", { method: "POST", body: JSON.stringify({ ...form, startsAt: new Date(form.startsAt + ":00+05:30").toISOString() }) });
       setForm((current) => ({ ...current, customerName: "", customerPhone: "", customerNote: "", startsAt: "" }));
       await refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to create appointment."); }
@@ -90,7 +91,7 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
     catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to update appointment."); }
   }
 
-  const field: React.CSSProperties = { width: "100%", padding: "11px 12px", border: "1px solid #dce5df", borderRadius: 8, background: "#fff", color: "#183528", font: "inherit" };
+  const field: CSSProperties = { width: "100%", padding: "11px 12px", border: "1px solid #dce5df", borderRadius: 8, background: "#fff", color: "#183528", font: "inherit" };
   const card: React.CSSProperties = { background: "#fff", border: "1px solid #e5ebe6", borderRadius: 14, padding: 18, boxShadow: "0 4px 18px #163b2510" };
 
   if (loading) return <main style={{ maxWidth: 1100, margin: "48px auto", padding: 20, color: "#244735" }}>Loading barber shop…</main>;
