@@ -10,6 +10,7 @@ export function SignOutButton() {
 
   async function signOut() {
     setBusy(true);
+    await fetch("/api/demo-logout", { method: "POST" }).catch(() => undefined);
     const supabase = createClient();
     const { error } = await supabase.auth.signOut();
     if (error) {
