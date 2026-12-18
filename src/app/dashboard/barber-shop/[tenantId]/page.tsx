@@ -69,7 +69,6 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
   useEffect(() => { params.then(({ tenantId: id }) => setTenantId(id)); }, [params]);
   useEffect(() => {
     if (!tenantId) return;
-    setLoading(true);
     refresh().catch((cause) => setError(cause instanceof Error ? cause.message : "Unable to load this shop."))
       .finally(() => setLoading(false));
   }, [tenantId, refresh]);
