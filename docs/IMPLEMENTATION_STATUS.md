@@ -21,6 +21,12 @@ This file distinguishes implemented code from confirmed product requirements and
 - [ ] Add transaction-local PostgreSQL tenant context, RLS policies and a least-privilege application role.
 - [ ] Add cross-tenant isolation tests before any tenant-owned endpoints are exposed.
 
+## Tenant onboarding API follow-up
+
+- [x] Add authenticated tenant creation with atomic tenant, active membership and audit-log writes.
+- [x] Add active tenant membership listing, filtered by active user, membership and tenant status.
+- [ ] Complete runtime verification against the configured Supabase/PostgreSQL environment.
+
 ## Non-negotiable implementation rules
 
 - Do not expose tenant-owned data until authentication, tenant membership and server-side authorization exist.
