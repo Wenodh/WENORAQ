@@ -1,0 +1,130 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { SalonAppointmentStatus } from "@prisma/client";
+import { PrismaService } from "../prisma/prisma.service";
+
+const activeStatuses = [SalonAppointmentStatus.SCHEDULED, SalonAppointmentStatus.CONFIRMED];
+
+function getIndiaDayRange() {
+  const now = new Date();
+  const india = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
+  const start = new Date(Date.UTC(india.getUTCFullYear(), india.getUTCMonth(), india.getUTCDate()) - 5.5 * 60 * 60 * 1000);
+  return { start, end: new Date(start.getTime() + 24 * 60 * 60 * 1000) };
+}
+
+@Injectable()
+export class BarberShopService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async overview(tenantId: string) {
+    const { start, end } = getIndiaDayRange();
+    const [appointments, completed, upcoming, services, staff, customers] = await Promise.all([
+      this.prisma.salonAppointment.count({ where: { tenantId, startsAt: { gte: start, lt: end }, status: { not: SalonAppointmentStatus.CANCELLED } } }),
+      this.prisma.salonAppointment.aggregate({ where: { tenantId, startsAt: { gte: start, lt: end }, status: SalonAppointmentStatus.COMPLETED }, _sum: { pricePaise: true }, _count: true }),
+      this.prisma.salonAppointment.count({ where: { tenantId, startsAt: { gte: new Date() }, status: { in: activeStatuses } } }),
+      this.prisma.salonService.count({ where: { tenantId, isActive: true } }),
+      this.prisma.salonStaff.count({ where: { tenantId, isActive: true } }),
+      this.prisma.salonCustomer.count({ where: { tenantId } }),
+    ]);
+    return {
+      today: { appointments, completed: completed._count, revenuePaise: completed._sum.pricePaise ?? 0 },
+      upcomingAppointments: upcoming,
+      activeServices: services,
+      activeStaff: staff,
+      totalCustomers: customers,
+    };
+  }
+
+  async catalogue(tenantId: string) {
+    const [services, staff] = await Promise.all([
+      this.prisma.salonService.findMany({ where: { tenantId, isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true, description: true, durationMinutes: true, pricePaise: true } }),
+      this.prisma.salonStaff.findMany({ where: { tenantId, isActive: true }, orderBy: { displayName: "asc" }, select: { id: true, displayName: true } }),
+    ]);
+    return { services, staff };
+  }
+
+  listAppointments(tenantId: string, from?: string, to?: string) {
+    const startsAt: { gte?: Date; lt?: Date } = {};
+    if (from) {
+      const parsed = new Date(from);
+      if (Number.isNaN(parsed.getTime())) throw new BadRequestException("Invalid from date.");
+      startsAt.gte = parsed;
+    }
+    if (to) {
+      const parsed = new Date(to);
+      if (Number.isNaN(parsed.getTime())) throw new BadRequestException("Invalid to date.");
+      startsAt.lt = parsed;
+    }
+    return this.prisma.salonAppointment.findMany({
+      where: { tenantId, ...(Object.keys(startsAt).length ? { startsAt } : {}) },
+      orderBy: { startsAt: "asc" },
+      take: 200,
+      select: {
+        id: true, startsAt: true, endsAt: true, status: true, pricePaise: true, customerNote: true,
+        service: { select: { name: true } },
+        staff: { select: { displayName: true } },
+        customer: { select: { fullName: true, phone: true } },
+      },
+    });
+  }
+
+  async createAppointment(tenantId: string, input: {
+    serviceId: string; staffId: string; customerName: string; customerPhone: string; startsAt: string; customerNote?: string;
+  }) {
+    const startsAt = new Date(input.startsAt);
+    if (Number.isNaN(startsAt.getTime()) || startsAt.getTime() <= Date.now()) {
+      throw new BadRequestException("Choose a valid future appointment time.");
+    }
+    const [service, staff] = await Promise.all([
+      this.prisma.salonService.findFirst({ where: { id: input.serviceId, tenantId, isActive: true } }),
+      this.prisma.salonStaff.findFirst({ where: { id: input.staffId, tenantId, isActive: true } }),
+    ]);
+    if (!service || !staff) throw new BadRequestException("Select an active service and staff member from this shop.");
+    const endsAt = new Date(startsAt.getTime() + service.durationMinutes * 60_000);
+    const overlap = await this.prisma.salonAppointment.findFirst({
+      where: { tenantId, staffId: staff.id, status: { in: activeStatuses }, startsAt: { lt: endsAt }, endsAt: { gt: startsAt } },
+      select: { id: true },
+    });
+    if (overlap) throw new ConflictException("This staff member already has an appointment during that time.");
+
+    const phone = input.customerPhone.trim().replace(/[\s()-]/g, "");
+    const fullName = input.customerName.trim().replace(/\s+/g, " ");
+    if (phone.length < 7) throw new BadRequestException("Enter a valid customer phone number.");
+
+    return this.prisma.$transaction(async (tx) => {
+      const customer = await tx.salonCustomer.upsert({
+        where: { tenantId_phone: { tenantId, phone } },
+        create: { tenantId, fullName, phone },
+        update: { fullName },
+      });
+      return tx.salonAppointment.create({
+        data: {
+          tenantId, serviceId: service.id, staffId: staff.id, customerId: customer.id,
+          startsAt, endsAt, pricePaise: service.pricePaise,
+          customerNote: input.customerNote?.trim() || null,
+        },
+        select: { id: true, startsAt: true, endsAt: true, status: true, pricePaise: true },
+      });
+    });
+  }
+
+  async updateStatus(tenantId: string, id: string, status: SalonAppointmentStatus) {
+    const existing = await this.prisma.salonAppointment.findFirst({ where: { id, tenantId }, select: { id: true, status: true } });
+    if (!existing) throw new NotFoundException("Appointment not found.");
+    if (existing.status === SalonAppointmentStatus.CANCELLED || existing.status === SalonAppointmentStatus.NO_SHOW) {
+      throw new ConflictException("A cancelled or no-show appointment cannot be changed.");
+    }
+    if (existing.status === SalonAppointmentStatus.COMPLETED && status !== SalonAppointmentStatus.COMPLETED) {
+      throw new ConflictException("A completed appointment cannot be reopened.");
+    }
+    return this.prisma.salonAppointment.update({
+      where: { id },
+      data: { status },
+      select: { id: true, status: true, startsAt: true, pricePaise: true },
+    });
+  }
+}
