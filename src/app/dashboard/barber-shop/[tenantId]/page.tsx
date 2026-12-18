@@ -1,0 +1,147 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+type Overview = {
+  today: { appointments: number; completed: number; revenuePaise: number };
+  upcomingAppointments: number; activeServices: number; activeStaff: number; totalCustomers: number;
+};
+type Catalogue = {
+  services: { id: string; name: string; durationMinutes: number; pricePaise: number }[];
+  staff: { id: string; displayName: string }[];
+};
+type Appointment = {
+  id: string; startsAt: string; endsAt: string; status: string; pricePaise: number;
+  service: { name: string }; staff: { displayName: string }; customer: { fullName: string; phone: string };
+};
+
+const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
+const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(paise / 100);
+const time = (value: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+
+export default function BarberShopDashboard({ params }: { params: Promise<{ tenantId: string }> }) {
+  const [tenantId, setTenantId] = useState("");
+  const [overview, setOverview] = useState<Overview | null>(null);
+  const [catalogue, setCatalogue] = useState<Catalogue>({ services: [], staff: [] });
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ serviceId: "", staffId: "", customerName: "", customerPhone: "", startsAt: "", customerNote: "" });
+
+  const request = useCallback(async (path: string, init: RequestInit = {}) => {
+    const supabase = createClient();
+    const { data } = await supabase.auth.getSession();
+    if (!data.session?.access_token) throw new Error("Your session has expired. Please sign in again.");
+    const response = await fetch(`${apiBase}/api/v1/barber-shop/${path}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${data.session.access_token}`,
+        "x-tenant-id": tenantId,
+        ...init.headers,
+      },
+      cache: "no-store",
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(Array.isArray(result.message) ? result.message.join(" ") : result.message ?? "Request failed.");
+    return result;
+  }, [tenantId]);
+
+  const refresh = useCallback(async () => {
+    if (!tenantId) return;
+    const [summary, data, list] = await Promise.all([
+      request("overview"), request("catalogue"), request("appointments"),
+    ]);
+    setOverview(summary);
+    setCatalogue(data);
+    setAppointments(list);
+    setForm((current) => ({
+      ...current,
+      serviceId: current.serviceId || data.services[0]?.id || "",
+      staffId: current.staffId || data.staff[0]?.id || "",
+    }));
+  }, [request, tenantId]);
+
+  useEffect(() => { params.then(({ tenantId: id }) => setTenantId(id)); }, [params]);
+  useEffect(() => {
+    if (!tenantId) return;
+    setLoading(true);
+    refresh().catch((cause) => setError(cause instanceof Error ? cause.message : "Unable to load this shop."))
+      .finally(() => setLoading(false));
+  }, [tenantId, refresh]);
+
+  async function createAppointment(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true); setError("");
+    try {
+      await request("appointments", { method: "POST", body: JSON.stringify(form) });
+      setForm((current) => ({ ...current, customerName: "", customerPhone: "", customerNote: "", startsAt: "" }));
+      await refresh();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to create appointment."); }
+    finally { setSaving(false); }
+  }
+
+  async function changeStatus(id: string, status: string) {
+    setError("");
+    try { await request(`appointments/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }); await refresh(); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to update appointment."); }
+  }
+
+  const field: React.CSSProperties = { width: "100%", padding: "11px 12px", border: "1px solid #dce5df", borderRadius: 8, background: "#fff", color: "#183528", font: "inherit" };
+  const card: React.CSSProperties = { background: "#fff", border: "1px solid #e5ebe6", borderRadius: 14, padding: 18, boxShadow: "0 4px 18px #163b2510" };
+
+  if (loading) return <main style={{ maxWidth: 1100, margin: "48px auto", padding: 20, color: "#244735" }}>Loading barber shop…</main>;
+
+  return (
+    <main style={{ maxWidth: 1100, margin: "32px auto", padding: "0 18px 48px", color: "#183528", fontFamily: "Arial, sans-serif" }}>
+      <Link href="/dashboard" style={{ color: "#557a62", textDecoration: "none" }}>← All businesses</Link>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, margin: "18px 0 24px", flexWrap: "wrap" }}>
+        <div><p style={{ color: "#66836f", letterSpacing: 2, fontSize: 11, fontWeight: 700 }}>WENORAQ · BARBER SHOP</p><h1 style={{ margin: "5px 0", fontSize: 30 }}>Shop overview</h1><p style={{ color: "#718078", margin: 0 }}>Appointments, services and your daily business at a glance.</p></div>
+        <button onClick={() => refresh().catch((e) => setError(e.message))} style={{ border: "1px solid #cddbd1", borderRadius: 9, padding: "10px 14px", background: "#fff", color: "#244735" }}>Refresh</button>
+      </header>
+      {error && <p role="alert" style={{ background: "#fff0ed", color: "#9a3528", borderRadius: 9, padding: 12 }}>{error}</p>}
+      {overview && <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, marginBottom: 22 }}>
+        {[
+          ["Today's appointments", overview.today.appointments],
+          ["Completed", overview.today.completed],
+          ["Today's revenue", money(overview.today.revenuePaise)],
+          ["Upcoming", overview.upcomingAppointments],
+          ["Active services", overview.activeServices],
+          ["Customers", overview.totalCustomers],
+        ].map(([label, value]) => <div key={label} style={card}><p style={{ color: "#748278", fontSize: 12, margin: "0 0 10px" }}>{label}</p><strong style={{ fontSize: 25 }}>{value}</strong></div>)}
+      </section>}
+      <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 18, alignItems: "start" }}>
+        <div style={card}>
+          <h2 style={{ marginTop: 0, fontSize: 19 }}>Book an appointment</h2>
+          <form onSubmit={createAppointment} style={{ display: "grid", gap: 11 }}>
+            <label>Customer name<input required minLength={2} value={form.customerName} onChange={e => setForm({ ...form, customerName: e.target.value })} style={field} /></label>
+            <label>Phone number<input required value={form.customerPhone} onChange={e => setForm({ ...form, customerPhone: e.target.value })} style={field} /></label>
+            <label>Service<select required value={form.serviceId} onChange={e => setForm({ ...form, serviceId: e.target.value })} style={field}>{catalogue.services.map(s => <option key={s.id} value={s.id}>{s.name} · {s.durationMinutes} min · {money(s.pricePaise)}</option>)}</select></label>
+            <label>Staff member<select required value={form.staffId} onChange={e => setForm({ ...form, staffId: e.target.value })} style={field}>{catalogue.staff.map(s => <option key={s.id} value={s.id}>{s.displayName}</option>)}</select></label>
+            <label>Date and time<input required type="datetime-local" value={form.startsAt} onChange={e => setForm({ ...form, startsAt: e.target.value })} style={field} /></label>
+            <label>Note (optional)<input value={form.customerNote} onChange={e => setForm({ ...form, customerNote: e.target.value })} style={field} /></label>
+            <button disabled={saving || !catalogue.services.length || !catalogue.staff.length} style={{ background: "#214b36", color: "#fff", border: 0, borderRadius: 9, padding: 13, fontWeight: 700 }}>{saving ? "Booking…" : "Create appointment"}</button>
+          </form>
+          {!catalogue.services.length && <p style={{ color: "#8b5b27" }}>No active services are configured for this shop yet.</p>}
+        </div>
+        <div style={card}>
+          <h2 style={{ marginTop: 0, fontSize: 19 }}>Services & team</h2>
+          <h3 style={{ fontSize: 13, color: "#6c7d72" }}>SERVICES</h3>
+          {catalogue.services.map(s => <div key={s.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "9px 0", borderBottom: "1px solid #edf1ed" }}><span>{s.name}<small style={{ display: "block", color: "#829087" }}>{s.durationMinutes} min</small></span><strong>{money(s.pricePaise)}</strong></div>)}
+          <h3 style={{ fontSize: 13, color: "#6c7d72", marginTop: 20 }}>STAFF</h3>
+          {catalogue.staff.map(s => <p key={s.id} style={{ margin: "8px 0" }}>✂ {s.displayName}</p>)}
+        </div>
+      </section>
+      <section style={{ ...card, marginTop: 20 }}>
+        <h2 style={{ marginTop: 0, fontSize: 19 }}>Appointments</h2>
+        {!appointments.length ? <p style={{ color: "#7a8980" }}>No appointments yet. Create the first booking above.</p> : appointments.map(a => <article key={a.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, padding: "13px 0", borderBottom: "1px solid #edf1ed", alignItems: "center" }}>
+          <div><strong>{a.customer.fullName}</strong><span style={{ color: "#7b8980" }}> · {a.customer.phone}</span><p style={{ margin: "5px 0", color: "#607168", fontSize: 13 }}>{a.service.name} with {a.staff.displayName} · {time(a.startsAt)} · {money(a.pricePaise)}</p><small style={{ color: "#68806f" }}>{a.status}</small></div>
+          {a.status === "SCHEDULED" ? <button onClick={() => changeStatus(a.id, "CONFIRMED")} style={{ border: "1px solid #cbd9ce", borderRadius: 8, padding: "8px 10px", background: "#f6faf6", color: "#244735" }}>Confirm</button> : a.status === "CONFIRMED" ? <button onClick={() => changeStatus(a.id, "COMPLETED")} style={{ border: 0, borderRadius: 8, padding: "8px 10px", background: "#214b36", color: "#fff" }}>Complete</button> : null}
+        </article>)}
+      </section>
+    </main>
+  );
+}
