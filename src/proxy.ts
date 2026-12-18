@@ -4,7 +4,7 @@ import { DEMO_COOKIE_NAME, verifyDemoSession } from "@/lib/demo-auth";
 
 export async function proxy(request: NextRequest) {
   const isDashboard = request.nextUrl.pathname.startsWith("/dashboard");
-  if (isDashboard && process.env.DEMO_LOGIN_ENABLED === "true" && verifyDemoSession(request.cookies.get(DEMO_COOKIE_NAME)?.value)) {
+  if ((request.nextUrl.pathname === "/dashboard" || request.nextUrl.pathname === "/dashboard/demo") && process.env.DEMO_LOGIN_ENABLED === "true" && verifyDemoSession(request.cookies.get(DEMO_COOKIE_NAME)?.value)) {
     return NextResponse.next({ request });
   }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
