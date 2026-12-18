@@ -1,7 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { DEMO_COOKIE_NAME, verifyDemoSession } from "@/lib/demo-auth";
 
 export async function proxy(request: NextRequest) {
+  const isDashboard = request.nextUrl.pathname.startsWith("/dashboard");
+  if (isDashboard && process.env.DEMO_LOGIN_ENABLED === "true" && verifyDemoSession(request.cookies.get(DEMO_COOKIE_NAME)?.value)) {
+    return NextResponse.next({ request });
+  }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
@@ -35,8 +40,6 @@ export async function proxy(request: NextRequest) {
 
   // getClaims verifies the JWT. Do not use getSession() to authorize SSR routes.
   const { data } = await supabase.auth.getClaims();
-  const isDashboard = request.nextUrl.pathname.startsWith("/dashboard");
-
   if (isDashboard && !data?.claims) {
     const redirectUrl = new URL("/login", request.url);
     redirectUrl.searchParams.set("next", request.nextUrl.pathname);
