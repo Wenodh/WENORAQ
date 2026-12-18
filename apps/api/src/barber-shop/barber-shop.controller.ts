@@ -1,5 +1,7 @@
 import { Controller, Get, Headers, Param, Patch, Post, Query, Body, UseGuards } from "@nestjs/common";
-import { SalonAppointmentStatus } from "@prisma/client";
+import { AssignmentScopeType, SalonAppointmentStatus } from "@prisma/client";
+import { PermissionGuard } from "../authorization/permission.guard";
+import { RequirePermission } from "../authorization/require-permission.decorator";
 import { SupabaseAuthGuard } from "../auth/supabase-auth.guard";
 import { WenoraqIdentityGuard } from "../auth/wenoraq-identity.guard";
 import { TenantContextGuard } from "../tenancy/tenant-context.guard";
@@ -8,7 +10,8 @@ import { UpdateAppointmentStatusDto } from "./dto/update-appointment-status.dto"
 import { BarberShopService } from "./barber-shop.service";
 
 @Controller("barber-shop")
-@UseGuards(SupabaseAuthGuard, WenoraqIdentityGuard, TenantContextGuard)
+@UseGuards(SupabaseAuthGuard, WenoraqIdentityGuard, TenantContextGuard, PermissionGuard)
+@RequirePermission("barber_shop.manage", AssignmentScopeType.BUSINESS)
 export class BarberShopController {
   constructor(private readonly barberShop: BarberShopService) {}
 
