@@ -85,31 +85,39 @@ export class BarberShopService {
     ]);
     if (!service || !staff) throw new BadRequestException("Select an active service and staff member from this shop.");
     const endsAt = new Date(startsAt.getTime() + service.durationMinutes * 60_000);
-    const overlap = await this.prisma.salonAppointment.findFirst({
-      where: { tenantId, staffId: staff.id, status: { in: activeStatuses }, startsAt: { lt: endsAt }, endsAt: { gt: startsAt } },
-      select: { id: true },
-    });
-    if (overlap) throw new ConflictException("This staff member already has an appointment during that time.");
-
-    const phone = input.customerPhone.trim().replace(/[\s()-]/g, "");
-    const fullName = input.customerName.trim().replace(/\s+/g, " ");
+    const phone = input.customerPhone.trim().replace(/[\\s()-]/g, "");
+    const fullName = input.customerName.trim().replace(/\\s+/g, " ");
     if (phone.length < 7) throw new BadRequestException("Enter a valid customer phone number.");
 
-    return this.prisma.$transaction(async (tx) => {
-      const customer = await tx.salonCustomer.upsert({
-        where: { tenantId_phone: { tenantId, phone } },
-        create: { tenantId, fullName, phone },
-        update: { fullName },
-      });
-      return tx.salonAppointment.create({
-        data: {
-          tenantId, serviceId: service.id, staffId: staff.id, customerId: customer.id,
-          startsAt, endsAt, pricePaise: service.pricePaise,
-          customerNote: input.customerNote?.trim() || null,
-        },
-        select: { id: true, startsAt: true, endsAt: true, status: true, pricePaise: true },
-      });
-    });
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        // Check and insert in one serializable transaction to prevent double-booking races.
+        const overlap = await tx.salonAppointment.findFirst({
+          where: { tenantId, staffId: staff.id, status: { in: activeStatuses }, startsAt: { lt: endsAt }, endsAt: { gt: startsAt } },
+          select: { id: true },
+        });
+        if (overlap) throw new ConflictException("This staff member already has an appointment during that time.");
+
+        const customer = await tx.salonCustomer.upsert({
+          where: { tenantId_phone: { tenantId, phone } },
+          create: { tenantId, fullName, phone },
+          update: { fullName },
+        });
+        return tx.salonAppointment.create({
+          data: {
+            tenantId, serviceId: service.id, staffId: staff.id, customerId: customer.id,
+            startsAt, endsAt, pricePaise: service.pricePaise,
+            customerNote: input.customerNote?.trim() || null,
+          },
+          select: { id: true, startsAt: true, endsAt: true, status: true, pricePaise: true },
+        });
+      }, { isolationLevel: "Serializable" });
+    } catch (error) {
+      if (typeof error === "object" && error !== null && "code" in error && (error as { code?: string }).code === "P2034") {
+        throw new ConflictException("This slot was booked by another request. Choose another time.");
+      }
+      throw error;
+    }
   }
 
   async updateStatus(tenantId: string, id: string, status: SalonAppointmentStatus) {
