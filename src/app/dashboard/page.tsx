@@ -2,12 +2,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SignOutButton } from "./sign-out-button";
+import { cookies } from "next/headers";
+import { DEMO_COOKIE_NAME, verifyDemoSession } from "@/lib/demo-auth";
 
 export const dynamic = "force-dynamic";
 
 type Business = { id: string; name: string; slug: string; membershipStatus: string; businessType?: "ACCOMMODATION" | "BARBER_SHOP" };
 
 export default async function DashboardPage() {
+  const cookieStore = await cookies();
+  if (process.env.DEMO_LOGIN_ENABLED === "true" && verifyDemoSession(cookieStore.get(DEMO_COOKIE_NAME)?.value)) redirect("/dashboard/demo");
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims) redirect("/login");

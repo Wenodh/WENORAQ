@@ -26,6 +26,25 @@ export function LoginForm() {
     setError("");
 
     try {
+      if (mode === "sign-in") {
+        const demoResponse = await fetch("/api/demo-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim(), password }),
+        });
+        if (demoResponse.ok) {
+          router.replace("/dashboard/demo");
+          router.refresh();
+          return;
+        }
+        if (demoResponse.status === 401) {
+          // Not a demo account: continue with regular Supabase authentication.
+        } else if (demoResponse.status !== 404) {
+          const result = await demoResponse.json().catch(() => ({}));
+          throw new Error(result.error ?? "Demo sign-in failed.");
+        }
+      }
+
       const supabase = createClient();
       if (mode === "sign-up") {
         const { data, error: authError } = await supabase.auth.signUp({
