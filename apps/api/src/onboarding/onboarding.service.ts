@@ -104,40 +104,42 @@ export class OnboardingService {
           },
         });
 
-        // The first business creator receives an explicit business-scoped owner role.
-        // Membership alone never grants operational access.
-        const ownerRole = await tx.role.create({
-          data: {
-            tenantId: tenant.id,
-            key: "business-owner",
-            name: "Business Owner",
-            kind: RoleKind.PREDEFINED,
-          },
-        });
-        const managePermission = await tx.permission.upsert({
-          where: { key: "barber_shop.manage" },
-          update: {},
-          create: {
-            key: "barber_shop.manage",
-            name: "Manage barber shop",
-            description: "Manage services, staff, customers and appointments for this barber shop.",
-            module: "barber_shop",
-            isPlatformOnly: false,
-          },
-        });
-        await tx.rolePermission.create({
-          data: { tenantId: tenant.id, roleId: ownerRole.id, permissionId: managePermission.id },
-        });
-        await tx.userAssignment.create({
-          data: {
-            tenantId: tenant.id,
-            userId: user.id,
-            roleId: ownerRole.id,
-            scopeType: AssignmentScopeType.BUSINESS,
-            status: AssignmentStatus.ACTIVE,
-            createdByUserId: user.id,
-          },
-        });
+        if (businessType === BusinessType.BARBER_SHOP) {
+          // The first business creator receives an explicit business-scoped owner role.
+          // Membership alone never grants operational access.
+          const ownerRole = await tx.role.create({
+            data: {
+              tenantId: tenant.id,
+              key: "business-owner",
+              name: "Business Owner",
+              kind: RoleKind.PREDEFINED,
+            },
+          });
+          const managePermission = await tx.permission.upsert({
+            where: { key: "barber_shop.manage" },
+            update: {},
+            create: {
+              key: "barber_shop.manage",
+              name: "Manage barber shop",
+              description: "Manage services, staff, customers and appointments for this barber shop.",
+              module: "barber_shop",
+              isPlatformOnly: false,
+            },
+          });
+          await tx.rolePermission.create({
+            data: { tenantId: tenant.id, roleId: ownerRole.id, permissionId: managePermission.id },
+          });
+          await tx.userAssignment.create({
+            data: {
+              tenantId: tenant.id,
+              userId: user.id,
+              roleId: ownerRole.id,
+              scopeType: AssignmentScopeType.BUSINESS,
+              status: AssignmentStatus.ACTIVE,
+              createdByUserId: user.id,
+            },
+          });
+        }
 
         await tx.auditLog.create({
           data: {
