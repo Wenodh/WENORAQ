@@ -274,7 +274,7 @@ This plan is an execution breakdown, not a change to product decisions. Confirme
 2. **P1 — Supabase Auth web foundation:** complete in PR #7; Google provider configured by product owner.
 3. **P2 — Web session lifecycle:** complete in PR #7; runtime email delivery and end-to-end OAuth still require deployment verification.
 4. **P3 — NestJS Auth token verification and WENORAQ identity mapping:** complete in PRs #7 and #10.
-5. **P4 — First-business onboarding:** implemented in PR #11; production smoke test remains pending.
+5. **P4 — First-business onboarding:** implemented in PR #11; production smoke test remains pending. Additional authenticated tenant creation and active-membership listing are implemented in the tenant-onboarding follow-up; runtime verification remains pending.
 6. **P5 — Scoped assignments and RBAC:** exact-scope evaluator and audited permission-gated role-management service implemented in PR #11; permission catalogue, predefined role bootstrap and policy approval remain.
 7. **P6 — Transaction-local tenant context and RLS enforcement:** pending complete policy and least-privilege database role design.
 8. **P7 — Expo mobile authentication:** pending; secure session persistence, OAuth browser flow and app deep links.
