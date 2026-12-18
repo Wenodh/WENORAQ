@@ -59,9 +59,12 @@ export default async function DashboardPage() {
               <div key={business.id}>
                 <strong>{business.name}</strong>
                 <small>{business.businessType === "BARBER_SHOP" ? "Barber shop / salon" : "Accommodation"} · {business.slug} · {business.membershipStatus.toLowerCase()}</small>
+                {business.businessType === "BARBER_SHOP" && (
+                  <Link className="button button-primary" href={"/dashboard/barber-shop/" + business.id}>Open barber shop <span>→</span></Link>
+                )}
               </div>
             ))}
-            <small>Scoped roles and permissions are being implemented separately; business membership alone does not grant operational permissions.</small>
+            <small>Each workspace is isolated by its verified tenant membership.</small>
           </div>
         ) : businessStatus === "ready" ? (
           <Link className="button button-primary" href="/onboarding/business">Set up your business <span>→</span></Link>

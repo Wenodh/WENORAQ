@@ -19,6 +19,10 @@ type MockTx = {
   user: { create: (args: { data: Record<string, unknown> }) => Promise<Record<string, unknown>> };
   tenant: { create: (args: { data: Record<string, unknown> }) => Promise<Record<string, unknown>> };
   tenantMembership: { create: (args: { data: Record<string, unknown> }) => Promise<Record<string, unknown>> };
+  role: { create: (args: { data: Record<string, unknown> }) => Promise<Record<string, unknown>> };
+  permission: { upsert: (args: { where: Record<string, unknown>; update: Record<string, unknown>; create: Record<string, unknown> }) => Promise<Record<string, unknown>> };
+  rolePermission: { create: (args: { data: Record<string, unknown> }) => Promise<Record<string, unknown>> };
+  userAssignment: { create: (args: { data: Record<string, unknown> }) => Promise<Record<string, unknown>> };
   auditLog: { create: (args: { data: Record<string, unknown> }) => Promise<Record<string, unknown>> };
 };
 
@@ -31,6 +35,10 @@ function prismaMock(options: {
       user: { create: async ({ data }) => ({ id: "user-1", ...data }) },
       tenant: { create: async ({ data }) => ({ id: "tenant-1", ...data }) },
       tenantMembership: { create: async ({ data }) => ({ id: "membership-1", ...data }) },
+      role: { create: async ({ data }) => ({ id: "role-1", ...data }) },
+      permission: { upsert: async () => ({ id: "permission-1" }) },
+      rolePermission: { create: async () => ({}) },
+      userAssignment: { create: async () => ({}) },
       auditLog: { create: async () => ({ id: "audit-1" }) },
     });
   return {
@@ -46,6 +54,10 @@ test("creates an internal user, business, active membership and audit event atom
       user: { create: async ({ data }) => { calls.push("user"); return { id: "user-1", ...data }; } },
       tenant: { create: async ({ data }) => { calls.push("tenant"); return { id: "tenant-1", ...data }; } },
       tenantMembership: { create: async ({ data }) => { calls.push("membership"); return { id: "membership-1", ...data }; } },
+      role: { create: async ({ data }) => { calls.push("owner-role"); return { id: "role-1", ...data }; } },
+      permission: { upsert: async () => { calls.push("owner-permission"); return { id: "permission-1" }; } },
+      rolePermission: { create: async () => { calls.push("role-permission"); return {}; } },
+      userAssignment: { create: async () => { calls.push("owner-assignment"); return {}; } },
       auditLog: { create: async () => { calls.push("audit"); return { id: "audit-1" }; } },
     }),
   });
@@ -56,7 +68,7 @@ test("creates an internal user, business, active membership and audit event atom
     BusinessType.BARBER_SHOP,
   );
 
-  assert.deepEqual(calls, ["user", "tenant", "membership", "audit"]);
+  assert.deepEqual(calls, ["user", "tenant", "membership", "owner-role", "owner-permission", "role-permission", "owner-assignment", "audit"]);
   assert.equal(result.tenant.slug, "acme-living");
   assert.equal(result.tenant.businessType, BusinessType.BARBER_SHOP);
   assert.equal(result.membership.status, "ACTIVE");
