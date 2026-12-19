@@ -23,6 +23,21 @@ mindmap
 
 **Status:** Indicative roadmap, not a delivery commitment. The product scope includes complete modules, but MVP sequencing must be validated with operators.
 
+## 💈 Barber shop MVP — active delivery track
+
+WENORAQ supports a second vertical without weakening the accommodation product direction. The initial commercial validation track is barber shops: prove a narrow, repeatable owner workflow before expanding into additional verticals.
+
+**Implemented:** tenant-scoped overview, service/staff catalogue, appointment booking with staff-overlap protection, customer upsert, appointment status lifecycle, cancellation/no-show controls, and service/team create-edit-deactivate management.
+
+**Next delivery slices:**
+1. Walk-in checkout with payment method, amount collected and receipt.
+2. Customer directory and visit history.
+3. Daily cash/card/UPI collection reconciliation and expense capture.
+4. Shop onboarding and first-run setup that connects a new business to its owner.
+5. Pilot instrumentation and operator feedback from Hyderabad shops.
+
+**MVP exit:** an owner can configure a shop, manage staff and services, book appointments or walk-ins, complete a service, record payment, and review daily collections without relying on a spreadsheet. Do not expand into messaging, loyalty, inventory or multi-location analytics until pilot usage demonstrates demand.
+
 ## 🗺️ Phase 0 — Discovery and documentation foundation
 
 - Interview PG, hostel and co-living operators; observe check-in, allocation, rent, food and complaint workflows.
