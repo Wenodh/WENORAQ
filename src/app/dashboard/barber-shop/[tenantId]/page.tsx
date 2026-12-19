@@ -67,13 +67,14 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
   const refresh = useCallback(async () => {
     if (!tenantId) return;
     const [summary, data, list, sales, customerList, dayReport] = await Promise.all([
-      request("overview"), request("catalogue"), request("appointments"), request("sales/walk-ins"), request("customers"),
+      request("overview"), request("catalogue"), request("appointments"), request("sales/walk-ins"), request("customers"), request("reconciliation?date=" + reportDate),
     ]);
     setOverview(summary);
     setCatalogue(data);
     setAppointments(list);
     setWalkInSales(sales);
-    setCustomers(customerList);\n    setReconciliation(dayReport);
+    setCustomers(customerList);
+    setReconciliation(dayReport);
     setWalkIn((current) => ({ ...current, serviceIds: current.serviceIds.filter((id) => data.services.some((item: Catalogue["services"][number]) => item.id === id && item.isActive)).length ? current.serviceIds.filter((id) => data.services.some((item: Catalogue["services"][number]) => item.id === id && item.isActive)) : data.services.filter((item: Catalogue["services"][number]) => item.isActive).slice(0, 1).map((item: Catalogue["services"][number]) => item.id), staffId: data.staff.some((item: Catalogue["staff"][number]) => item.id === current.staffId && item.isActive) ? current.staffId : data.staff.find((item: Catalogue["staff"][number]) => item.isActive)?.id || "" }));
     setForm((current) => ({
       ...current,
@@ -276,7 +277,8 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
           <button disabled={saving} style={{ border: 0, borderRadius: 8, padding: 11, background: "#214b36", color: "#fff" }}>Record expense</button>
         </form>
       </section>
-\n      <section style={{ ...card, marginTop: 20 }}>
+
+      <section style={{ ...card, marginTop: 20 }}>
         <h2 style={{ marginTop: 0, fontSize: 19 }}>Customers & visit history</h2>
         <p style={{ color: "#748278", fontSize: 13 }}>Customers are matched by phone number within this shop. Walk-in receipts are linked when customer details are provided.</p>
         {!customers.length ? <p style={{ color: "#7a8980" }}>No customer visits recorded yet.</p> : <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10 }}>
