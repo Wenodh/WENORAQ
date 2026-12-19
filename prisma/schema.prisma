@@ -53,6 +53,13 @@ enum SalonAppointmentStatus {
   @@schema("wenoraq")
 }
 
+enum SalonPaymentMethod {
+  CASH
+  UPI
+  CARD
+  @@schema("wenoraq")
+}
+
 enum PropertyStatus {
   ACTIVE
   INACTIVE
@@ -115,6 +122,7 @@ model Tenant {
   salonStaff SalonStaff[]
   salonCustomers SalonCustomer[]
   salonAppointments SalonAppointment[]
+  salonSales SalonSale[]
   @@map("tenants")
   @@schema("wenoraq")
 }
@@ -377,6 +385,40 @@ model SalonAppointment {
   @@index([tenantId, staffId, startsAt, endsAt])
   @@index([tenantId, customerId, startsAt])
   @@map("salon_appointments")
+  @@schema("wenoraq")
+}
+
+model SalonSale {
+  id            String             @id @default(cuid())
+  tenantId      String             @map("tenant_id")
+  receiptNumber String             @map("receipt_number")
+  customerName  String?            @map("customer_name")
+  customerPhone String?            @map("customer_phone")
+  totalPaise    Int                @map("total_paise")
+  paymentMethod SalonPaymentMethod @map("payment_method")
+  paidAt        DateTime           @default(now()) @map("paid_at") @db.Timestamptz(6)
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  tenant        Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  items         SalonSaleItem[]
+  @@unique([tenantId, id])
+  @@unique([tenantId, receiptNumber])
+  @@index([tenantId, paidAt])
+  @@map("salon_sales")
+  @@schema("wenoraq")
+}
+
+model SalonSaleItem {
+  id             String    @id @default(cuid())
+  tenantId       String    @map("tenant_id")
+  saleId         String    @map("sale_id")
+  serviceName    String    @map("service_name")
+  staffName      String?   @map("staff_name")
+  quantity       Int
+  unitPricePaise Int       @map("unit_price_paise")
+  lineTotalPaise Int       @map("line_total_paise")
+  sale           SalonSale @relation(fields: [tenantId, saleId], references: [tenantId, id], onDelete: Cascade)
+  @@index([tenantId, saleId])
+  @@map("salon_sale_items")
   @@schema("wenoraq")
 }
 
