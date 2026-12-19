@@ -6,6 +6,8 @@ import { SupabaseAuthGuard } from "../auth/supabase-auth.guard";
 import { WenoraqIdentityGuard } from "../auth/wenoraq-identity.guard";
 import { TenantContextGuard } from "../tenancy/tenant-context.guard";
 import { CreateAppointmentDto } from "./dto/create-appointment.dto";
+import { CreateServiceDto, UpdateServiceDto } from "./dto/service.dto";
+import { CreateStaffDto, UpdateStaffDto } from "./dto/staff.dto";
 import { UpdateAppointmentStatusDto } from "./dto/update-appointment-status.dto";
 import { BarberShopService } from "./barber-shop.service";
 
@@ -24,6 +26,18 @@ export class BarberShopController {
   catalogue(@Headers("x-tenant-id") tenantId: string) {
     return this.barberShop.catalogue(tenantId);
   }
+
+  @Post("services")
+  createService(@Headers("x-tenant-id") tenantId: string, @Body() input: CreateServiceDto) { return this.barberShop.createService(tenantId, input); }
+
+  @Patch("services/:id")
+  updateService(@Headers("x-tenant-id") tenantId: string, @Param("id") id: string, @Body() input: UpdateServiceDto) { return this.barberShop.updateService(tenantId, id, input); }
+
+  @Post("staff")
+  createStaff(@Headers("x-tenant-id") tenantId: string, @Body() input: CreateStaffDto) { return this.barberShop.createStaff(tenantId, input); }
+
+  @Patch("staff/:id")
+  updateStaff(@Headers("x-tenant-id") tenantId: string, @Param("id") id: string, @Body() input: UpdateStaffDto) { return this.barberShop.updateStaff(tenantId, id, input); }
 
   @Get("appointments")
   appointments(@Headers("x-tenant-id") tenantId: string, @Query("from") from?: string, @Query("to") to?: string) {

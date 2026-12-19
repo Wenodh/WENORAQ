@@ -1,0 +1,54 @@
+# Barber shop operations
+
+## Product goal
+
+Help an independent barber shop owner run daily operations from one mobile-friendly workspace. The initial release optimises for one shop and a small team; multi-location workflows remain later scope.
+
+## Core entities
+
+- **Service:** name, optional description, duration in minutes, price in paise, active/inactive state.
+- **Staff member:** display name, optional phone, active/inactive state.
+- **Customer:** tenant-scoped phone identity, name and visit history.
+- **Appointment:** customer, service, staff member, time range, price snapshot and lifecycle status.
+
+All reads and writes must be scoped to the authenticated tenant. Never trust a tenant ID from a body; use the validated tenant context/header established by the API guards.
+
+## Service and team management
+
+- Owners can create, edit and deactivate/reactivate services.
+- Duration is constrained to 5–480 minutes; prices are integer paise to avoid floating-point currency errors.
+- Owners can create, edit and deactivate/reactivate staff members.
+- Deactivation is a soft state change. Historical appointments remain linked to the original service/staff record.
+- Inactive services and staff cannot be selected for new bookings.
+- Existing appointments remain visible after deactivation.
+- Do not hard-delete records referenced by appointment history.
+
+## Appointment workflow
+
+1. Select an active service and staff member.
+2. Capture customer name and phone; normalise phone and upsert the customer within the tenant.
+3. Choose a future start time. End time and price are derived from the selected service.
+4. Reject overlapping active appointments for the same staff member using a serializable transaction.
+5. Allow scheduled → confirmed → completed, plus cancellation and no-show outcomes.
+6. Preserve the price snapshot on the appointment even if the service price changes later.
+
+## MVP delivery order
+
+1. Shop overview, service/team catalogue and appointment lifecycle.
+2. Service/team create, edit and deactivate (current implementation).
+3. Walk-in checkout and payment recording.
+4. Customer directory and repeat-visit history.
+5. Daily collection reconciliation and basic expenses.
+6. Owner onboarding, operational hardening and pilot feedback.
+
+## Explicitly deferred
+
+WhatsApp automation, loyalty points, inventory, payroll, advanced staff shifts, multi-location reporting, online customer self-booking and paid payment-gateway integrations. Add these only after pilot evidence supports them.
+
+## Pilot success criteria
+
+- A shop owner can configure services and staff without developer assistance.
+- Booking conflicts are prevented.
+- Appointment completion and payment are traceable.
+- A day’s sales can be reconciled against cash, UPI and card collections.
+- Initial shop setup takes less than 15 minutes.

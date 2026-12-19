@@ -10,8 +10,8 @@ type Overview = {
   upcomingAppointments: number; activeServices: number; activeStaff: number; totalCustomers: number;
 };
 type Catalogue = {
-  services: { id: string; name: string; durationMinutes: number; pricePaise: number }[];
-  staff: { id: string; displayName: string }[];
+  services: { id: string; name: string; description?: string | null; durationMinutes: number; pricePaise: number; isActive: boolean }[];
+  staff: { id: string; displayName: string; phone?: string | null; isActive: boolean }[];
 };
 type Appointment = {
   id: string; startsAt: string; endsAt: string; status: string; pricePaise: number;
@@ -61,8 +61,8 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
     setAppointments(list);
     setForm((current) => ({
       ...current,
-      serviceId: current.serviceId || data.services[0]?.id || "",
-      staffId: current.staffId || data.staff[0]?.id || "",
+      serviceId: data.services.some((item: Catalogue["services"][number]) => item.id === current.serviceId && item.isActive) ? current.serviceId : data.services.find((item: Catalogue["services"][number]) => item.isActive)?.id || "",
+      staffId: data.staff.some((item: Catalogue["staff"][number]) => item.id === current.staffId && item.isActive) ? current.staffId : data.staff.find((item: Catalogue["staff"][number]) => item.isActive)?.id || "",
     }));
   }, [request, tenantId]);
 
@@ -81,6 +81,13 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
       setForm((current) => ({ ...current, customerName: "", customerPhone: "", customerNote: "", startsAt: "" }));
       await refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to create appointment."); }
+    finally { setSaving(false); }
+  }
+
+  async function manageRecord(path: string, method: "POST" | "PATCH", payload: object) {
+    setSaving(true); setError("");
+    try { await request(path, { method, body: JSON.stringify(payload) }); await refresh(); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save changes."); }
     finally { setSaving(false); }
   }
 
@@ -119,20 +126,40 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
           <form onSubmit={createAppointment} style={{ display: "grid", gap: 11 }}>
             <label>Customer name<input required minLength={2} value={form.customerName} onChange={e => setForm({ ...form, customerName: e.target.value })} style={field} /></label>
             <label>Phone number<input required value={form.customerPhone} onChange={e => setForm({ ...form, customerPhone: e.target.value })} style={field} /></label>
-            <label>Service<select required value={form.serviceId} onChange={e => setForm({ ...form, serviceId: e.target.value })} style={field}>{catalogue.services.map(s => <option key={s.id} value={s.id}>{s.name} · {s.durationMinutes} min · {money(s.pricePaise)}</option>)}</select></label>
-            <label>Staff member<select required value={form.staffId} onChange={e => setForm({ ...form, staffId: e.target.value })} style={field}>{catalogue.staff.map(s => <option key={s.id} value={s.id}>{s.displayName}</option>)}</select></label>
+            <label>Service<select required value={form.serviceId} onChange={e => setForm({ ...form, serviceId: e.target.value })} style={field}>{catalogue.services.filter(s => s.isActive).map(s => <option key={s.id} value={s.id}>{s.name} · {s.durationMinutes} min · {money(s.pricePaise)}</option>)}</select></label>
+            <label>Staff member<select required value={form.staffId} onChange={e => setForm({ ...form, staffId: e.target.value })} style={field}>{catalogue.staff.filter(s => s.isActive).map(s => <option key={s.id} value={s.id}>{s.displayName}</option>)}</select></label>
             <label>Date and time<input required type="datetime-local" value={form.startsAt} onChange={e => setForm({ ...form, startsAt: e.target.value })} style={field} /></label>
             <label>Note (optional)<input value={form.customerNote} onChange={e => setForm({ ...form, customerNote: e.target.value })} style={field} /></label>
-            <button disabled={saving || !catalogue.services.length || !catalogue.staff.length} style={{ background: "#214b36", color: "#fff", border: 0, borderRadius: 9, padding: 13, fontWeight: 700 }}>{saving ? "Booking…" : "Create appointment"}</button>
+            <button disabled={saving || !catalogue.services.some(s => s.isActive) || !catalogue.staff.some(s => s.isActive)} style={{ background: "#214b36", color: "#fff", border: 0, borderRadius: 9, padding: 13, fontWeight: 700 }}>{saving ? "Booking…" : "Create appointment"}</button>
           </form>
-          {!catalogue.services.length && <p style={{ color: "#8b5b27" }}>No active services are configured for this shop yet.</p>}
+          {!catalogue.services.some(s => s.isActive) && <p style={{ color: "#8b5b27" }}>No active services are configured for this shop yet.</p>}
         </div>
         <div style={card}>
           <h2 style={{ marginTop: 0, fontSize: 19 }}>Services & team</h2>
-          <h3 style={{ fontSize: 13, color: "#6c7d72" }}>SERVICES</h3>
-          {catalogue.services.map(s => <div key={s.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "9px 0", borderBottom: "1px solid #edf1ed" }}><span>{s.name}<small style={{ display: "block", color: "#829087" }}>{s.durationMinutes} min</small></span><strong>{money(s.pricePaise)}</strong></div>)}
-          <h3 style={{ fontSize: 13, color: "#6c7d72", marginTop: 20 }}>STAFF</h3>
-          {catalogue.staff.map(s => <p key={s.id} style={{ margin: "8px 0" }}>✂ {s.displayName}</p>)}
+          <h3 style={{ fontSize: 13, color: "#6c7d72" }}>ADD SERVICE</h3>
+          <form onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); void manageRecord("services", "POST", { name: String(f.get("name")), durationMinutes: Number(f.get("duration")), pricePaise: Math.round(Number(f.get("price")) * 100), description: String(f.get("description") || "") }); e.currentTarget.reset(); }} style={{ display: "grid", gridTemplateColumns: "1fr 100px 110px", gap: 8 }}>
+            <input name="name" required minLength={2} placeholder="Service name" style={field} />
+            <input name="duration" required type="number" min="5" max="480" placeholder="Minutes" style={field} />
+            <input name="price" required type="number" min="0" step="1" placeholder="₹ Price" style={field} />
+            <input name="description" placeholder="Description (optional)" style={{ ...field, gridColumn: "1 / -1" }} />
+            <button disabled={saving} style={{ gridColumn: "1 / -1", border: 0, borderRadius: 8, padding: 10, background: "#214b36", color: "#fff" }}>Add service</button>
+          </form>
+          <h3 style={{ fontSize: 13, color: "#6c7d72", marginTop: 22 }}>SERVICE CATALOGUE</h3>
+          {catalogue.services.map(s => <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: "1px solid #edf1ed", opacity: s.isActive ? 1 : .55 }}>
+            <div><strong>{s.name}</strong><small style={{ display: "block", color: "#829087" }}>{s.durationMinutes} min · {money(s.pricePaise)} · {s.isActive ? "Active" : "Inactive"}</small></div>
+            <div style={{ display: "flex", gap: 6 }}><button disabled={saving} onClick={() => { const name = window.prompt("Service name", s.name); if (name === null) return; const duration = window.prompt("Duration in minutes", String(s.durationMinutes)); if (duration === null) return; const price = window.prompt("Price in rupees", String(s.pricePaise / 100)); if (price === null || !name.trim() || !Number.isInteger(Number(duration)) || Number(duration) < 5 || Number(duration) > 480 || !Number.isFinite(Number(price)) || Number(price) < 0) { setError("Enter a valid service name, duration (5–480 minutes) and price."); return; } void manageRecord(`services/${s.id}`, "PATCH", { name: name.trim(), durationMinutes: Number(duration), pricePaise: Math.round(Number(price) * 100) }); }} style={{ border: "1px solid #cbd9ce", borderRadius: 7, padding: "7px 9px", background: "#fff", color: "#244735" }}>Edit</button><button disabled={saving} onClick={() => void manageRecord(`services/${s.id}`, "PATCH", { isActive: !s.isActive })} style={{ border: "1px solid #cbd9ce", borderRadius: 7, padding: "7px 9px", background: "#fff", color: "#244735" }}>{s.isActive ? "Disable" : "Enable"}</button></div>
+          </div>)}
+          <h3 style={{ fontSize: 13, color: "#6c7d72", marginTop: 22 }}>ADD TEAM MEMBER</h3>
+          <form onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); void manageRecord("staff", "POST", { displayName: String(f.get("displayName")), phone: String(f.get("phone") || "") }); e.currentTarget.reset(); }} style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 8 }}>
+            <input name="displayName" required minLength={2} placeholder="Staff name" style={field} />
+            <input name="phone" placeholder="Phone (optional)" style={field} />
+            <button disabled={saving} style={{ border: 0, borderRadius: 8, padding: 10, background: "#214b36", color: "#fff" }}>Add</button>
+          </form>
+          <h3 style={{ fontSize: 13, color: "#6c7d72", marginTop: 18 }}>TEAM</h3>
+          {catalogue.staff.map(member => <div key={member.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid #edf1ed", opacity: member.isActive ? 1 : .55 }}>
+            <div><strong>{member.displayName}</strong><small style={{ display: "block", color: "#829087" }}>{member.phone || "No phone"} · {member.isActive ? "Active" : "Inactive"}</small></div>
+            <div style={{ display: "flex", gap: 6 }}><button disabled={saving} onClick={() => { const displayName = window.prompt("Staff member name", member.displayName); if (displayName === null || !displayName.trim()) return; const phone = window.prompt("Phone number (optional)", member.phone || ""); if (phone !== null) void manageRecord(`staff/${member.id}`, "PATCH", { displayName: displayName.trim(), phone }); }} style={{ border: "1px solid #cbd9ce", borderRadius: 7, padding: "7px 9px", background: "#fff", color: "#244735" }}>Edit</button><button disabled={saving} onClick={() => void manageRecord(`staff/${member.id}`, "PATCH", { isActive: !member.isActive })} style={{ border: "1px solid #cbd9ce", borderRadius: 7, padding: "7px 9px", background: "#fff", color: "#244735" }}>{member.isActive ? "Deactivate" : "Reactivate"}</button></div>
+          </div>)}
         </div>
       </section>
       <section style={{ ...card, marginTop: 20 }}>
