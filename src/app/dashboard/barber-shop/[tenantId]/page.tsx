@@ -64,6 +64,7 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
     setCatalogue(data);
     setAppointments(list);
     setWalkInSales(sales);
+    setWalkIn((current) => ({ ...current, serviceId: data.services.some((item: Catalogue["services"][number]) => item.id === current.serviceId && item.isActive) ? current.serviceId : data.services.find((item: Catalogue["services"][number]) => item.isActive)?.id || "", staffId: data.staff.some((item: Catalogue["staff"][number]) => item.id === current.staffId && item.isActive) ? current.staffId : data.staff.find((item: Catalogue["staff"][number]) => item.isActive)?.id || "" }));
     setForm((current) => ({
       ...current,
       serviceId: data.services.some((item: Catalogue["services"][number]) => item.id === current.serviceId && item.isActive) ? current.serviceId : data.services.find((item: Catalogue["services"][number]) => item.isActive)?.id || "",
