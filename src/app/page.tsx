@@ -29,6 +29,7 @@ export default function Home() {
           <summary aria-label="Open navigation menu"><span></span><span></span></summary>
           <nav aria-label="Mobile navigation">
             <a href="#platform">Platform</a><a href="#journey">Resident journey</a><a href="#businesses">Who it’s for</a>
+            <a href="/login">Sign in →</a>
             <a href="https://github.com/Wenodh/WENORAQ" target="_blank" rel="noreferrer">GitHub ↗</a>
           </nav>
         </details>
