@@ -15,6 +15,7 @@ All reads and writes must be scoped to the authenticated tenant. Never trust a t
 
 ## Service and team management
 
+- New barber shops receive an editable starter menu: Classic Haircut (₹250 / 30 min), Beard Trim (₹150 / 20 min), Haircut + Beard (₹350 / 45 min), Hair Wash (₹120 / 15 min), and Hair Colour (₹900 / 60 min). These are illustrative defaults, not recommended market prices; owners should adjust them before taking bookings.
 - Owners can create, edit and deactivate/reactivate services.
 - Duration is constrained to 5–480 minutes; prices are integer paise to avoid floating-point currency errors.
 - Owners can create, edit and deactivate/reactivate staff members.
@@ -62,7 +63,7 @@ All reads and writes must be scoped to the authenticated tenant. Never trust a t
 3. Walk-in checkout and payment recording.
 4. Customer directory and repeat-visit history.
 5. Daily collection reconciliation and basic expenses (implemented in this delivery).
-6. Owner onboarding, operational hardening and pilot feedback.
+6. Owner onboarding creates an editable starter service menu, assigns the creator the business-owner permission, and opens the new shop dashboard directly.
 
 ## Explicitly deferred
 
