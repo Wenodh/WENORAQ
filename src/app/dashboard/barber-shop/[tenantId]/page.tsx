@@ -86,8 +86,16 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
   useEffect(() => { params.then(({ tenantId: id }) => setTenantId(id)); }, [params]);
   useEffect(() => {
     if (!tenantId) return;
-    refresh().catch((cause) => setError(cause instanceof Error ? cause.message : "Unable to load this shop."))
-      .finally(() => setLoading(false));
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      refresh().catch((cause) => {
+        if (active) setError(cause instanceof Error ? cause.message : "Unable to load this shop.");
+      }).finally(() => {
+        if (active) setLoading(false);
+      });
+    });
+    return () => { active = false; };
   }, [tenantId, refresh]);
 
   async function createAppointment(event: FormEvent<HTMLFormElement>) {
@@ -185,7 +193,7 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
           <hr/><p><strong>Total: {money(receipt.totalPaise)}</strong> · Paid by {receipt.paymentMethod}</p></div>
           <button type="button" onClick={() => window.print()} style={{ border: "1px solid #cbd9ce", borderRadius: 8, padding: "8px 12px", background: "#fff", color: "#244735" }}>Print receipt</button>
         </div>}
-        <h3 style={{ fontSize: 14, marginTop: 20 }}>Today's walk-in sales</h3>
+        <h3 style={{ fontSize: 14, marginTop: 20 }}>Today&apos;s walk-in sales</h3>
         {!walkInSales.length ? <p style={{ color: "#7a8980" }}>No walk-in sales recorded today.</p> : walkInSales.map(sale => <div key={sale.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "8px 0", borderBottom: "1px solid #edf1ed" }}><span>{sale.receiptNumber} · {sale.customerName || "Walk-in"} · {sale.paymentMethod}</span><strong>{money(sale.totalPaise)}</strong></div>)}
       </section>
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 18, alignItems: "start" }}>
@@ -238,7 +246,7 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
             {a.status === "SCHEDULED" && <button onClick={() => changeStatus(a.id, "CONFIRMED")} style={{ border: "1px solid #cbd9ce", borderRadius: 8, padding: "8px 10px", background: "#f6faf6", color: "#244735" }}>Confirm</button>}
             {a.status === "CONFIRMED" && <button onClick={() => changeStatus(a.id, "COMPLETED")} style={{ border: 0, borderRadius: 8, padding: "8px 10px", background: "#214b36", color: "#fff" }}>Complete</button>}
             {!a.payment && <select aria-label={"Record payment for " + a.customer.fullName} disabled={saving} defaultValue="" onChange={e => { if (e.target.value) void recordAppointmentPayment(a.id, e.target.value); }} style={{ ...field, width: "auto", padding: "7px 8px" }}><option value="">Collect payment…</option><option value="CASH">Cash · {money(a.pricePaise)}</option><option value="UPI">UPI · {money(a.pricePaise)}</option><option value="CARD">Card · {money(a.pricePaise)}</option></select>}
-            {new Date(a.endsAt).getTime() < Date.now() && <button onClick={() => changeStatus(a.id, "NO_SHOW")} style={{ border: "1px solid #e6d8bd", borderRadius: 8, padding: "8px 10px", background: "#fffaf0", color: "#805a20" }}>No-show</button>}
+            <button onClick={() => changeStatus(a.id, "NO_SHOW")} style={{ border: "1px solid #e6d8bd", borderRadius: 8, padding: "8px 10px", background: "#fffaf0", color: "#805a20" }}>No-show</button>
             <button onClick={() => { if (window.confirm("Cancel this appointment?")) changeStatus(a.id, "CANCELLED"); }} style={{ border: "1px solid #ecd2ce", borderRadius: 8, padding: "8px 10px", background: "#fff7f5", color: "#9a3528" }}>Cancel</button>
           </div> : <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}><small style={{ color: "#829087" }}>{a.status === "CANCELLED" ? "Cancelled" : a.status === "NO_SHOW" ? "Marked no-show" : "Completed"}</small>{a.status === "COMPLETED" && !a.payment && <select aria-label={"Record payment for " + a.customer.fullName} disabled={saving} defaultValue="" onChange={e => { if (e.target.value) void recordAppointmentPayment(a.id, e.target.value); }} style={{ ...field, width: "auto", padding: "7px 8px" }}><option value="">Collect payment…</option><option value="CASH">Cash · {money(a.pricePaise)}</option><option value="UPI">UPI · {money(a.pricePaise)}</option><option value="CARD">Card · {money(a.pricePaise)}</option></select>}</div>}
         </article>)}
