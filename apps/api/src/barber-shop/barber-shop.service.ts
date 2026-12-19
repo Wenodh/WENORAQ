@@ -108,8 +108,8 @@ export class BarberShopService {
     ]);
     if (!service || !staff) throw new BadRequestException("Select an active service and staff member from this shop.");
     const endsAt = new Date(startsAt.getTime() + service.durationMinutes * 60_000);
-    const phone = input.customerPhone.trim().replace(/[\\s()-]/g, "");
-    const fullName = input.customerName.trim().replace(/\\s+/g, " ");
+    const phone = input.customerPhone.trim().replace(/[\s()-]/g, "");
+    const fullName = input.customerName.trim().replace(/\s+/g, " ");
     if (phone.length < 7) throw new BadRequestException("Enter a valid customer phone number.");
 
     try {
@@ -167,8 +167,8 @@ export class BarberShopService {
     });
     const totalPaise = lines.reduce((sum, item) => sum + item.lineTotalPaise, 0);
     if (!Number.isSafeInteger(totalPaise) || totalPaise <= 0) throw new BadRequestException("Sale total must be greater than zero.");
-    const customerName = input.customerName?.trim().replace(/\\s+/g, " ") || null;
-    const customerPhone = input.customerPhone?.trim().replace(/[\\s()-]/g, "") || null;
+    const customerName = input.customerName?.trim().replace(/\s+/g, " ") || null;
+    const customerPhone = input.customerPhone?.trim().replace(/[\s()-]/g, "") || null;
     if ((customerName && !customerPhone) || (!customerName && customerPhone)) throw new BadRequestException("Enter both customer name and phone, or leave both blank.");
     if (customerPhone && customerPhone.length < 7) throw new BadRequestException("Enter a valid customer phone number.");
     const receiptNumber = "WQ-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + Date.now().toString(36).toUpperCase();
