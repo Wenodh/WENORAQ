@@ -139,7 +139,12 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
         <h2 style={{ marginTop: 0, fontSize: 19 }}>Appointments</h2>
         {!appointments.length ? <p style={{ color: "#7a8980" }}>No appointments yet. Create the first booking above.</p> : appointments.map(a => <article key={a.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, padding: "13px 0", borderBottom: "1px solid #edf1ed", alignItems: "center" }}>
           <div><strong>{a.customer.fullName}</strong><span style={{ color: "#7b8980" }}> · {a.customer.phone}</span><p style={{ margin: "5px 0", color: "#607168", fontSize: 13 }}>{a.service.name} with {a.staff.displayName} · {time(a.startsAt)} · {money(a.pricePaise)}</p><small style={{ color: "#68806f" }}>{a.status}</small></div>
-          {a.status === "SCHEDULED" ? <button onClick={() => changeStatus(a.id, "CONFIRMED")} style={{ border: "1px solid #cbd9ce", borderRadius: 8, padding: "8px 10px", background: "#f6faf6", color: "#244735" }}>Confirm</button> : a.status === "CONFIRMED" ? <button onClick={() => changeStatus(a.id, "COMPLETED")} style={{ border: 0, borderRadius: 8, padding: "8px 10px", background: "#214b36", color: "#fff" }}>Complete</button> : null}
+          {a.status === "SCHEDULED" || a.status === "CONFIRMED" ? <div style={{ display: "flex", flexWrap: "wrap", gap: 7, justifyContent: "flex-end" }}>
+            {a.status === "SCHEDULED" && <button onClick={() => changeStatus(a.id, "CONFIRMED")} style={{ border: "1px solid #cbd9ce", borderRadius: 8, padding: "8px 10px", background: "#f6faf6", color: "#244735" }}>Confirm</button>}
+            {a.status === "CONFIRMED" && <button onClick={() => changeStatus(a.id, "COMPLETED")} style={{ border: 0, borderRadius: 8, padding: "8px 10px", background: "#214b36", color: "#fff" }}>Complete</button>}
+            {new Date(a.endsAt).getTime() < Date.now() && <button onClick={() => changeStatus(a.id, "NO_SHOW")} style={{ border: "1px solid #e6d8bd", borderRadius: 8, padding: "8px 10px", background: "#fffaf0", color: "#805a20" }}>No-show</button>}
+            <button onClick={() => { if (window.confirm("Cancel this appointment?")) changeStatus(a.id, "CANCELLED"); }} style={{ border: "1px solid #ecd2ce", borderRadius: 8, padding: "8px 10px", background: "#fff7f5", color: "#9a3528" }}>Cancel</button>
+          </div> : <small style={{ color: "#829087" }}>{a.status === "CANCELLED" ? "Cancelled" : a.status === "NO_SHOW" ? "Marked no-show" : "Completed"}</small>}
         </article>)}
       </section>
     </main>
