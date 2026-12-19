@@ -24,6 +24,24 @@ CREATE TABLE wenoraq."salon_sale_items" (
 );
 CREATE INDEX "salon_sale_items_tenant_id_sale_id_idx" ON wenoraq."salon_sale_items"("tenant_id", "sale_id");
 
+-- Ensure the membership predicate also exists on fresh installs. This touches only wenoraq.
+CREATE OR REPLACE FUNCTION wenoraq.has_active_tenant_membership(target_tenant_id TEXT)
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = wenoraq, pg_temp
+AS $
+  SELECT EXISTS (
+    SELECT 1
+    FROM wenoraq.tenant_memberships membership
+    JOIN wenoraq.users account ON account.id = membership.user_id
+    WHERE membership.tenant_id = target_tenant_id
+      AND membership.status = 'ACTIVE'
+      AND account.auth_subject = auth.uid()::TEXT
+  );
+$;
+
 -- Keep the same tenant-membership read boundary used by the other WENORAQ tables.
 ALTER TABLE wenoraq."salon_sales" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE wenoraq."salon_sale_items" ENABLE ROW LEVEL SECURITY;
