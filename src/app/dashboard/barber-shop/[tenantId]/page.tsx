@@ -43,6 +43,8 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState({ category: "GENERAL", rating: 5, comment: "" });
+  const [feedbackSent, setFeedbackSent] = useState(false);
   const [form, setForm] = useState({ serviceId: "", staffId: "", customerName: "", customerPhone: "", startsAt: "", customerNote: "" });
 
   const request = useCallback(async (path: string, init: RequestInit = {}) => {
@@ -146,6 +148,16 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
     try { await request("appointments/" + id + "/payment", { method: "POST", body: JSON.stringify({ paymentMethod }) }); await refresh(); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to record payment."); } finally { setSaving(false); }
   }
 
+  async function submitFeedback(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setSaving(true); setError(""); setFeedbackSent(false);
+    try {
+      await request("feedback", { method: "POST", body: JSON.stringify(feedback) });
+      setFeedback({ category: "GENERAL", rating: 5, comment: "" });
+      setFeedbackSent(true);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to send feedback."); }
+    finally { setSaving(false); }
+  }
+
   async function changeStatus(id: string, status: string) {
     setError("");
     try { await request(`appointments/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }); await refresh(); }
@@ -165,6 +177,27 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
         <button onClick={() => refresh().catch((e) => setError(e.message))} style={{ border: "1px solid #cddbd1", borderRadius: 9, padding: "10px 14px", background: "#fff", color: "#244735" }}>Refresh</button>
       </header>
       {error && <p role="alert" style={{ background: "#fff0ed", color: "#9a3528", borderRadius: 9, padding: 12 }}>{error}</p>}
+      {overview && (() => {
+        const steps = [
+          { label: "Review your service menu", done: overview.activeServices > 0, target: "#services-team", hint: "Add or adjust services and prices." },
+          { label: "Add your team", done: overview.activeStaff > 0, target: "#services-team", hint: "Add at least one staff member." },
+          { label: "Record your first visit", done: appointments.length > 0 || walkInSales.length > 0, target: "#appointment-booking", hint: "Create an appointment or complete a walk-in." },
+          { label: "Record your first payment", done: (overview.today.paidAppointments ?? 0) > 0 || walkInSales.length > 0 || appointments.some((item) => Boolean(item.payment)), target: "#walk-in-checkout", hint: "Record cash, UPI or card when a customer pays." },
+        ];
+        const completed = steps.filter((step) => step.done).length;
+        return <section style={{ ...card, marginBottom: 18, background: "#f8fbf8" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+            <div><p style={{ margin: "0 0 4px", color: "#66836f", fontSize: 11, fontWeight: 700, letterSpacing: 1.5 }}>YOUR FIRST-RUN CHECKLIST</p><h2 style={{ margin: 0, fontSize: 18 }}>{completed === steps.length ? "Your shop is ready for daily operations 🎉" : "Get your shop ready"}</h2></div>
+            <strong style={{ color: "#214b36" }}>{completed}/{steps.length} complete</strong>
+          </div>
+          <div style={{ height: 7, background: "#e4ece5", borderRadius: 9, overflow: "hidden", margin: "12px 0 14px" }}><div style={{ height: "100%", width: (completed / steps.length * 100) + "%", background: "#39734f", transition: "width .2s ease" }} /></div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 9 }}>
+            {steps.map((step) => <a key={step.label} href={step.target} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: 11, border: "1px solid #e1e9e2", borderRadius: 10, background: "#fff", color: "#244735", textDecoration: "none" }}>
+              <span aria-hidden="true" style={{ fontSize: 18, color: step.done ? "#39734f" : "#9aa99d" }}>{step.done ? "✓" : "○"}</span><span><strong style={{ display: "block", fontSize: 13 }}>{step.label}</strong><small style={{ display: "block", color: "#75847a", marginTop: 3 }}>{step.done ? "Completed" : step.hint}</small></span>
+            </a>)}
+          </div>
+        </section>;
+      })()}
       {overview && <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, marginBottom: 22 }}>
         {[
           ["Today's appointments", overview.today.appointments],
@@ -176,7 +209,7 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
           ["Customers", overview.totalCustomers],
         ].map(([label, value]) => <div key={label} style={card}><p style={{ color: "#748278", fontSize: 12, margin: "0 0 10px" }}>{label}</p><strong style={{ fontSize: 25 }}>{value}</strong></div>)}
       </section>}
-      <section style={{ ...card, marginBottom: 18 }}>
+      <section id="walk-in-checkout" style={{ ...card, marginBottom: 18 }}>
         <h2 style={{ marginTop: 0, fontSize: 19 }}>⚡ Walk-in checkout</h2>
         <form onSubmit={createWalkIn} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 10, alignItems: "end" }}>
           <label>Services (select multiple)<select required multiple value={walkIn.serviceIds} onChange={e => setWalkIn({ ...walkIn, serviceIds: Array.from(e.target.selectedOptions, option => option.value) })} style={{ ...field, minHeight: 94 }}>{catalogue.services.filter(s => s.isActive).map(s => <option key={s.id} value={s.id}>{s.name} · {money(s.pricePaise)}</option>)}</select></label>
@@ -196,7 +229,7 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
         <h3 style={{ fontSize: 14, marginTop: 20 }}>Today&apos;s walk-in sales</h3>
         {!walkInSales.length ? <p style={{ color: "#7a8980" }}>No walk-in sales recorded today.</p> : walkInSales.map(sale => <div key={sale.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "8px 0", borderBottom: "1px solid #edf1ed" }}><span>{sale.receiptNumber} · {sale.customerName || "Walk-in"} · {sale.paymentMethod}</span><strong>{money(sale.totalPaise)}</strong></div>)}
       </section>
-      <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 18, alignItems: "start" }}>
+      <section id="appointment-booking" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 18, alignItems: "start" }}>
         <div style={card}>
           <h2 style={{ marginTop: 0, fontSize: 19 }}>Book an appointment</h2>
           <form onSubmit={createAppointment} style={{ display: "grid", gap: 11 }}>
@@ -302,6 +335,16 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
             <small style={{ display: "block", color: visit.payment ? "#477552" : "#9a6a2b" }}>{visit.payment ? "Paid " + visit.payment.paymentMethod + " · " + visit.payment.receiptNumber : "Payment not recorded"}</small>
           </div>)}
         </div>}
+      </section>
+      <section style={{ ...card, marginTop: 20 }}>
+        <div><p style={{ margin: "0 0 4px", color: "#66836f", fontSize: 11, fontWeight: 700, letterSpacing: 1.5 }}>PILOT FEEDBACK</p><h2 style={{ margin: 0, fontSize: 19 }}>Help us improve WENORAQ</h2><p style={{ color: "#748278", fontSize: 13 }}>Tell us what worked or where you got stuck. Please don&apos;t include customer names, phone numbers or payment details.</p></div>
+        {feedbackSent ? <p role="status" style={{ color: "#28613d", background: "#f0f8f1", padding: 12, borderRadius: 9 }}>Thanks — your feedback has been sent to the WENORAQ product team.</p> : <form onSubmit={submitFeedback} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 10, alignItems: "end" }}>
+          <label>What is this about?<select value={feedback.category} onChange={e => setFeedback({ ...feedback, category: e.target.value })} style={field}><option value="GENERAL">General experience</option><option value="SETUP">Shop setup</option><option value="BOOKING">Appointments & walk-ins</option><option value="PAYMENTS">Payments & reconciliation</option><option value="BUG">Something is not working</option><option value="IDEA">Feature idea</option></select></label>
+          <label>How was your experience?<select value={feedback.rating} onChange={e => setFeedback({ ...feedback, rating: Number(e.target.value) })} style={field}><option value={5}>5 · Excellent</option><option value={4}>4 · Good</option><option value={3}>3 · Okay</option><option value={2}>2 · Poor</option><option value={1}>1 · Very poor</option></select></label>
+          <label style={{ gridColumn: "1 / -1" }}>What should we know? (optional)<textarea maxLength={1000} rows={3} value={feedback.comment} onChange={e => setFeedback({ ...feedback, comment: e.target.value })} placeholder="What were you trying to do? What happened?" style={{ ...field, resize: "vertical" }} /></label>
+          <button disabled={saving} style={{ border: 0, borderRadius: 8, padding: 12, background: "#214b36", color: "#fff", fontWeight: 700, justifySelf: "start" }}>{saving ? "Sending…" : "Send feedback"}</button>
+        </form>}
+      </section>
       </section>
     </main>
   );
