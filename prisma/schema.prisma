@@ -403,7 +403,7 @@ model SalonSale {
   paidAt        DateTime           @default(now()) @map("paid_at") @db.Timestamptz(6)
   createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
   tenant        Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  customer      SalonCustomer?     @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: SetNull)
+  customer      SalonCustomer?     @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Restrict)
   items         SalonSaleItem[]
   @@unique([tenantId, id])
   @@unique([tenantId, receiptNumber])
