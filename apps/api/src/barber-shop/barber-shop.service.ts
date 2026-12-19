@@ -41,10 +41,30 @@ export class BarberShopService {
 
   async catalogue(tenantId: string) {
     const [services, staff] = await Promise.all([
-      this.prisma.salonService.findMany({ where: { tenantId, isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true, description: true, durationMinutes: true, pricePaise: true } }),
-      this.prisma.salonStaff.findMany({ where: { tenantId, isActive: true }, orderBy: { displayName: "asc" }, select: { id: true, displayName: true } }),
+      this.prisma.salonService.findMany({ where: { tenantId }, orderBy: { name: "asc" }, select: { id: true, name: true, description: true, durationMinutes: true, pricePaise: true, isActive: true } }),
+      this.prisma.salonStaff.findMany({ where: { tenantId }, orderBy: { displayName: "asc" }, select: { id: true, displayName: true, phone: true, isActive: true } }),
     ]);
     return { services, staff };
+  }
+
+  async createService(tenantId: string, input: { name: string; description?: string; durationMinutes: number; pricePaise: number }) {
+    return this.prisma.salonService.create({ data: { tenantId, name: input.name.trim(), description: input.description?.trim() || null, durationMinutes: input.durationMinutes, pricePaise: input.pricePaise } });
+  }
+
+  async updateService(tenantId: string, id: string, input: { name?: string; description?: string; durationMinutes?: number; pricePaise?: number; isActive?: boolean }) {
+    const existing = await this.prisma.salonService.findFirst({ where: { id, tenantId }, select: { id: true } });
+    if (!existing) throw new NotFoundException("Service not found.");
+    return this.prisma.salonService.update({ where: { id }, data: { ...input, ...(input.name !== undefined ? { name: input.name.trim() } : {}), ...(input.description !== undefined ? { description: input.description.trim() || null } : {}) } });
+  }
+
+  async createStaff(tenantId: string, input: { displayName: string; phone?: string }) {
+    return this.prisma.salonStaff.create({ data: { tenantId, displayName: input.displayName.trim(), phone: input.phone?.trim() || null } });
+  }
+
+  async updateStaff(tenantId: string, id: string, input: { displayName?: string; phone?: string; isActive?: boolean }) {
+    const existing = await this.prisma.salonStaff.findFirst({ where: { id, tenantId }, select: { id: true } });
+    if (!existing) throw new NotFoundException("Staff member not found.");
+    return this.prisma.salonStaff.update({ where: { id }, data: { ...input, ...(input.displayName !== undefined ? { displayName: input.displayName.trim() } : {}), ...(input.phone !== undefined ? { phone: input.phone.trim() || null } : {}) } });
   }
 
   listAppointments(tenantId: string, from?: string, to?: string) {
