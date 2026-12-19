@@ -172,9 +172,18 @@ export class BarberShopService {
     if ((customerName && !customerPhone) || (!customerName && customerPhone)) throw new BadRequestException("Enter both customer name and phone, or leave both blank.");
     if (customerPhone && customerPhone.length < 7) throw new BadRequestException("Enter a valid customer phone number.");
     const receiptNumber = "WQ-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + Date.now().toString(36).toUpperCase();
-    return this.prisma.salonSale.create({
-      data: { tenantId, receiptNumber, customerName, customerPhone, totalPaise, paymentMethod: input.paymentMethod, items: { create: lines.map((line) => ({ tenantId, ...line })) } },
-      include: { items: true },
+    return this.prisma.$transaction(async (tx) => {
+      const customer = customerName && customerPhone
+        ? await tx.salonCustomer.upsert({
+            where: { tenantId_phone: { tenantId, phone: customerPhone } },
+            create: { tenantId, fullName: customerName, phone: customerPhone },
+            update: { fullName: customerName },
+          })
+        : null;
+      return tx.salonSale.create({
+        data: { tenantId, receiptNumber, customerName, customerPhone, customerId: customer?.id ?? null, totalPaise, paymentMethod: input.paymentMethod, items: { create: lines.map((line) => ({ tenantId, ...line })) } },
+        include: { items: true },
+      });
     });
   }
 
