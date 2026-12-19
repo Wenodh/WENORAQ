@@ -25,7 +25,7 @@ CREATE TABLE wenoraq."salon_appointment_payments" (
     FOREIGN KEY ("tenant_id") REFERENCES wenoraq."tenants"("id")
     ON DELETE CASCADE ON UPDATE CASCADE
 );
-CREATE UNIQUE INDEX "salon_appointment_payments_appointment_id_key" ON wenoraq."salon_appointment_payments"("appointment_id");
+CREATE UNIQUE INDEX "salon_appointment_payments_tenant_id_appointment_id_key" ON wenoraq."salon_appointment_payments"("tenant_id", "appointment_id");
 CREATE UNIQUE INDEX "salon_appointment_payments_tenant_id_id_key" ON wenoraq."salon_appointment_payments"("tenant_id", "id");
 CREATE UNIQUE INDEX "salon_appointment_payments_tenant_id_receipt_number_key" ON wenoraq."salon_appointment_payments"("tenant_id", "receipt_number");
 CREATE INDEX "salon_appointment_payments_tenant_id_paid_at_idx" ON wenoraq."salon_appointment_payments"("tenant_id", "paid_at");
