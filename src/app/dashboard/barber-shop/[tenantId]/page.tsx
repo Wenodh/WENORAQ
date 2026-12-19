@@ -6,7 +6,7 @@ import type { CSSProperties, FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Overview = {
-  today: { appointments: number; completed: number; revenuePaise: number };
+  today: { appointments: number; completed: number; paidAppointments?: number; walkInSales?: number; revenuePaise: number };
   upcomingAppointments: number; activeServices: number; activeStaff: number; totalCustomers: number;
 };
 type Catalogue = {
@@ -14,8 +14,10 @@ type Catalogue = {
   staff: { id: string; displayName: string; phone?: string | null; isActive: boolean }[];
 };
 type WalkInSale = { id: string; receiptNumber: string; customerName?: string | null; customerPhone?: string | null; totalPaise: number; paymentMethod: string; paidAt: string; items: { serviceName: string; staffName?: string | null; quantity: number; lineTotalPaise: number }[] };
+type Customer = { id: string; fullName: string; phone: string; visitCount: number; appointmentCount: number; walkInCount: number };
+type CustomerHistory = { customer: { id: string; fullName: string; phone: string }; totalVisits: number; totalPaidPaise: number; visits: { id: string; type: string; occurredAt: string; status: string; serviceName: string; staffName?: string | null; amountPaise: number; payment?: { receiptNumber: string; amountPaise: number; paymentMethod: string; paidAt: string } | null }[] };
 type Appointment = {
-  id: string; startsAt: string; endsAt: string; status: string; pricePaise: number;
+  id: string; startsAt: string; endsAt: string; status: string; pricePaise: number; payment?: { id: string; receiptNumber: string; amountPaise: number; paymentMethod: string; paidAt: string } | null;
   service: { name: string }; staff: { displayName: string }; customer: { fullName: string; phone: string };
 };
 
@@ -28,6 +30,8 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
   const [overview, setOverview] = useState<Overview | null>(null);
   const [catalogue, setCatalogue] = useState<Catalogue>({ services: [], staff: [] });
   const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [customerHistory, setCustomerHistory] = useState<CustomerHistory | null>(null);
   const [walkInSales, setWalkInSales] = useState<WalkInSale[]>([]);
   const [walkIn, setWalkIn] = useState<{ serviceIds: string[]; quantity: number; staffId: string; customerName: string; customerPhone: string; paymentMethod: string }>({ serviceIds: [], quantity: 1, staffId: "", customerName: "", customerPhone: "", paymentMethod: "CASH" });
   const [receipt, setReceipt] = useState<WalkInSale | null>(null);
@@ -57,13 +61,14 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
 
   const refresh = useCallback(async () => {
     if (!tenantId) return;
-    const [summary, data, list, sales] = await Promise.all([
-      request("overview"), request("catalogue"), request("appointments"), request("sales/walk-ins"),
+    const [summary, data, list, sales, customerList] = await Promise.all([
+      request("overview"), request("catalogue"), request("appointments"), request("sales/walk-ins"), request("customers"),
     ]);
     setOverview(summary);
     setCatalogue(data);
     setAppointments(list);
     setWalkInSales(sales);
+    setCustomers(customerList);
     setWalkIn((current) => ({ ...current, serviceIds: current.serviceIds.filter((id) => data.services.some((item: Catalogue["services"][number]) => item.id === id && item.isActive)).length ? current.serviceIds.filter((id) => data.services.some((item: Catalogue["services"][number]) => item.id === id && item.isActive)) : data.services.filter((item: Catalogue["services"][number]) => item.isActive).slice(0, 1).map((item: Catalogue["services"][number]) => item.id), staffId: data.staff.some((item: Catalogue["staff"][number]) => item.id === current.staffId && item.isActive) ? current.staffId : data.staff.find((item: Catalogue["staff"][number]) => item.isActive)?.id || "" }));
     setForm((current) => ({
       ...current,
@@ -107,6 +112,16 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
     finally { setSaving(false); }
   }
 
+  async function showCustomerHistory(id: string) {
+    setError("");
+    try { setCustomerHistory(await request("customers/" + id + "/history")); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to load customer history."); }
+  }
+
+  async function recordAppointmentPayment(id: string, paymentMethod: string) {
+    setSaving(true); setError("");
+    try { await request("appointments/" + id + "/payment", { method: "POST", body: JSON.stringify({ paymentMethod }) }); await refresh(); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to record payment."); } finally { setSaving(false); }
+  }
+
   async function changeStatus(id: string, status: string) {
     setError("");
     try { await request(`appointments/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }); await refresh(); }
@@ -130,6 +145,7 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
         {[
           ["Today's appointments", overview.today.appointments],
           ["Completed", overview.today.completed],
+          ["Appointments paid", overview.today.paidAppointments ?? 0],
           ["Today's revenue", money(overview.today.revenuePaise)],
           ["Upcoming", overview.upcomingAppointments],
           ["Active services", overview.activeServices],
@@ -201,14 +217,33 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
       <section style={{ ...card, marginTop: 20 }}>
         <h2 style={{ marginTop: 0, fontSize: 19 }}>Appointments</h2>
         {!appointments.length ? <p style={{ color: "#7a8980" }}>No appointments yet. Create the first booking above.</p> : appointments.map(a => <article key={a.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, padding: "13px 0", borderBottom: "1px solid #edf1ed", alignItems: "center" }}>
-          <div><strong>{a.customer.fullName}</strong><span style={{ color: "#7b8980" }}> · {a.customer.phone}</span><p style={{ margin: "5px 0", color: "#607168", fontSize: 13 }}>{a.service.name} with {a.staff.displayName} · {time(a.startsAt)} · {money(a.pricePaise)}</p><small style={{ color: "#68806f" }}>{a.status}</small></div>
+          <div><strong>{a.customer.fullName}</strong><span style={{ color: "#7b8980" }}> · {a.customer.phone}</span><p style={{ margin: "5px 0", color: "#607168", fontSize: 13 }}>{a.service.name} with {a.staff.displayName} · {time(a.startsAt)} · {money(a.pricePaise)}</p><small style={{ color: "#68806f" }}>{a.status} · {a.payment ? "Paid " + a.payment.paymentMethod : "Payment pending"}</small></div>
           {a.status === "SCHEDULED" || a.status === "CONFIRMED" ? <div style={{ display: "flex", flexWrap: "wrap", gap: 7, justifyContent: "flex-end" }}>
             {a.status === "SCHEDULED" && <button onClick={() => changeStatus(a.id, "CONFIRMED")} style={{ border: "1px solid #cbd9ce", borderRadius: 8, padding: "8px 10px", background: "#f6faf6", color: "#244735" }}>Confirm</button>}
             {a.status === "CONFIRMED" && <button onClick={() => changeStatus(a.id, "COMPLETED")} style={{ border: 0, borderRadius: 8, padding: "8px 10px", background: "#214b36", color: "#fff" }}>Complete</button>}
+            {!a.payment && <select aria-label={"Record payment for " + a.customer.fullName} disabled={saving} defaultValue="" onChange={e => { if (e.target.value) void recordAppointmentPayment(a.id, e.target.value); }} style={{ ...field, width: "auto", padding: "7px 8px" }}><option value="">Collect payment…</option><option value="CASH">Cash · {money(a.pricePaise)}</option><option value="UPI">UPI · {money(a.pricePaise)}</option><option value="CARD">Card · {money(a.pricePaise)}</option></select>}
             {new Date(a.endsAt).getTime() < Date.now() && <button onClick={() => changeStatus(a.id, "NO_SHOW")} style={{ border: "1px solid #e6d8bd", borderRadius: 8, padding: "8px 10px", background: "#fffaf0", color: "#805a20" }}>No-show</button>}
             <button onClick={() => { if (window.confirm("Cancel this appointment?")) changeStatus(a.id, "CANCELLED"); }} style={{ border: "1px solid #ecd2ce", borderRadius: 8, padding: "8px 10px", background: "#fff7f5", color: "#9a3528" }}>Cancel</button>
-          </div> : <small style={{ color: "#829087" }}>{a.status === "CANCELLED" ? "Cancelled" : a.status === "NO_SHOW" ? "Marked no-show" : "Completed"}</small>}
+          </div> : <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}><small style={{ color: "#829087" }}>{a.status === "CANCELLED" ? "Cancelled" : a.status === "NO_SHOW" ? "Marked no-show" : "Completed"}</small>{a.status === "COMPLETED" && !a.payment && <select aria-label={"Record payment for " + a.customer.fullName} disabled={saving} defaultValue="" onChange={e => { if (e.target.value) void recordAppointmentPayment(a.id, e.target.value); }} style={{ ...field, width: "auto", padding: "7px 8px" }}><option value="">Collect payment…</option><option value="CASH">Cash · {money(a.pricePaise)}</option><option value="UPI">UPI · {money(a.pricePaise)}</option><option value="CARD">Card · {money(a.pricePaise)}</option></select>}</div>}
         </article>)}
+      </section>
+
+      <section style={{ ...card, marginTop: 20 }}>
+        <h2 style={{ marginTop: 0, fontSize: 19 }}>Customers & visit history</h2>
+        <p style={{ color: "#748278", fontSize: 13 }}>Customers are matched by phone number within this shop. Walk-in receipts are linked when customer details are provided.</p>
+        {!customers.length ? <p style={{ color: "#7a8980" }}>No customer visits recorded yet.</p> : <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10 }}>
+          {customers.map(customer => <button key={customer.id} onClick={() => void showCustomerHistory(customer.id)} style={{ textAlign: "left", border: "1px solid #e3ebe5", borderRadius: 10, padding: 12, background: customerHistory?.customer.id === customer.id ? "#f0f7f1" : "#fff", color: "#244735" }}>
+            <strong>{customer.fullName}</strong><span style={{ display: "block", color: "#728077", fontSize: 12 }}>{customer.phone}</span><small style={{ color: "#68806f" }}>{customer.visitCount} visits · {customer.appointmentCount} appointments · {customer.walkInCount} walk-ins</small>
+          </button>)}
+        </div>}
+        {customerHistory && <div style={{ marginTop: 16, borderTop: "1px solid #e7eee8", paddingTop: 14 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}><div><h3 style={{ margin: 0 }}>{customerHistory.customer.fullName}</h3><small>{customerHistory.customer.phone} · {customerHistory.totalVisits} visits · Paid {money(customerHistory.totalPaidPaise)}</small></div><button onClick={() => setCustomerHistory(null)} style={{ border: "1px solid #cbd9ce", borderRadius: 8, padding: "6px 10px", background: "#fff", color: "#244735" }}>Close</button></div>
+          {!customerHistory.visits.length ? <p>No history yet.</p> : customerHistory.visits.map(visit => <div key={visit.type + visit.id} style={{ padding: "10px 0", borderBottom: "1px solid #edf1ed" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><strong>{visit.serviceName}</strong><strong>{money(visit.amountPaise)}</strong></div>
+            <small style={{ color: "#748278" }}>{visit.type === "WALK_IN" ? "Walk-in" : "Appointment"} · {time(visit.occurredAt)} · {visit.status}{visit.staffName ? " · " + visit.staffName : ""}</small>
+            <small style={{ display: "block", color: visit.payment ? "#477552" : "#9a6a2b" }}>{visit.payment ? "Paid " + visit.payment.paymentMethod + " · " + visit.payment.receiptNumber : "Payment not recorded"}</small>
+          </div>)}
+        </div>}
       </section>
     </main>
   );

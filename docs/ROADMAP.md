@@ -27,7 +27,7 @@ mindmap
 
 WENORAQ supports a second vertical without weakening the accommodation product direction. The initial commercial validation track is barber shops: prove a narrow, repeatable owner workflow before expanding into additional verticals.
 
-**Implemented:** tenant-scoped overview, service/staff catalogue, appointment booking with staff-overlap protection, customer upsert, appointment status lifecycle, cancellation/no-show controls, service/team create-edit-deactivate management, and walk-in checkout with cash/UPI/card receipt records.
+**Implemented:** tenant-scoped overview, service/staff catalogue, appointment booking with staff-overlap protection, customer upsert, appointment status lifecycle, cancellation/no-show controls, service/team create-edit-deactivate management, walk-in checkout with cash/UPI/card receipt records, customer visit history, and full appointment payment capture.
 
 **Next delivery slices:**
 1. Customer directory and repeat-visit history.

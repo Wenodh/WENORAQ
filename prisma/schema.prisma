@@ -123,6 +123,7 @@ model Tenant {
   salonCustomers SalonCustomer[]
   salonAppointments SalonAppointment[]
   salonSales SalonSale[]
+  salonAppointmentPayments SalonAppointmentPayment[]
   @@map("tenants")
   @@schema("wenoraq")
 }
@@ -356,6 +357,7 @@ model SalonCustomer {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
   tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   appointments SalonAppointment[]
+  sales SalonSale[]
   @@unique([tenantId, id])
   @@unique([tenantId, phone])
   @@index([tenantId, fullName])
@@ -380,6 +382,7 @@ model SalonAppointment {
   service         SalonService           @relation(fields: [tenantId, serviceId], references: [tenantId, id], onDelete: Restrict)
   staff           SalonStaff             @relation(fields: [tenantId, staffId], references: [tenantId, id], onDelete: Restrict)
   customer        SalonCustomer          @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Restrict)
+  payment         SalonAppointmentPayment?
   @@unique([tenantId, id])
   @@index([tenantId, startsAt, status])
   @@index([tenantId, staffId, startsAt, endsAt])
@@ -394,16 +397,36 @@ model SalonSale {
   receiptNumber String             @map("receipt_number")
   customerName  String?            @map("customer_name")
   customerPhone String?            @map("customer_phone")
+  customerId    String?            @map("customer_id")
   totalPaise    Int                @map("total_paise")
   paymentMethod SalonPaymentMethod @map("payment_method")
   paidAt        DateTime           @default(now()) @map("paid_at") @db.Timestamptz(6)
   createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
   tenant        Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer      SalonCustomer?     @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Restrict)
   items         SalonSaleItem[]
   @@unique([tenantId, id])
   @@unique([tenantId, receiptNumber])
   @@index([tenantId, paidAt])
+  @@index([tenantId, customerId, paidAt])
   @@map("salon_sales")
+  @@schema("wenoraq")
+}
+
+model SalonAppointmentPayment {
+  id             String             @id @default(cuid())
+  tenantId       String             @map("tenant_id")
+  appointmentId  String             @unique @map("appointment_id")
+  receiptNumber  String             @map("receipt_number")
+  amountPaise    Int                @map("amount_paise")
+  paymentMethod  SalonPaymentMethod @map("payment_method")
+  paidAt         DateTime           @default(now()) @map("paid_at") @db.Timestamptz(6)
+  tenant         Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  appointment    SalonAppointment   @relation(fields: [tenantId, appointmentId], references: [tenantId, id], onDelete: Restrict)
+  @@unique([tenantId, id])
+  @@unique([tenantId, receiptNumber])
+  @@index([tenantId, paidAt])
+  @@map("salon_appointment_payments")
   @@schema("wenoraq")
 }
 

@@ -7,6 +7,7 @@ import { WenoraqIdentityGuard } from "../auth/wenoraq-identity.guard";
 import { TenantContextGuard } from "../tenancy/tenant-context.guard";
 import { CreateAppointmentDto } from "./dto/create-appointment.dto";
 import { CreateWalkInSaleDto } from "./dto/create-walk-in-sale.dto";
+import { RecordAppointmentPaymentDto } from "./dto/record-appointment-payment.dto";
 import { CreateServiceDto, UpdateServiceDto } from "./dto/service.dto";
 import { CreateStaffDto, UpdateStaffDto } from "./dto/staff.dto";
 import { UpdateAppointmentStatusDto } from "./dto/update-appointment-status.dto";
@@ -46,7 +47,7 @@ export class BarberShopController {
   @Post("sales/walk-ins")
   createWalkInSale(@Headers("x-tenant-id") tenantId: string, @Body() input: CreateWalkInSaleDto) { return this.barberShop.createWalkInSale(tenantId, input); }
 
-  @Get("appointments")
+  @Get("customers")\n  customers(@Headers("x-tenant-id") tenantId: string, @Query("search") search?: string) { return this.barberShop.listCustomers(tenantId, search); }\n\n  @Get("customers/:id/history")\n  customerHistory(@Headers("x-tenant-id") tenantId: string, @Param("id") id: string) { return this.barberShop.customerHistory(tenantId, id); }\n\n  @Post("appointments/:id/payment")\n  recordAppointmentPayment(@Headers("x-tenant-id") tenantId: string, @Param("id") id: string, @Body() input: RecordAppointmentPaymentDto) { return this.barberShop.recordAppointmentPayment(tenantId, id, input.paymentMethod); }\n\n  @Get("appointments")
   appointments(@Headers("x-tenant-id") tenantId: string, @Query("from") from?: string, @Query("to") to?: string) {
     return this.barberShop.listAppointments(tenantId, from, to);
   }
