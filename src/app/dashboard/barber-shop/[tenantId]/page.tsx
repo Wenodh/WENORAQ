@@ -243,7 +243,7 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
           </form>
           {!catalogue.services.some(s => s.isActive) && <p style={{ color: "#8b5b27" }}>No active services are configured for this shop yet.</p>}
         </div>
-        <div style={card}>
+        <div id="services-team" style={card}>
           <h2 style={{ marginTop: 0, fontSize: 19 }}>Services & team</h2>
           <h3 style={{ fontSize: 13, color: "#6c7d72" }}>ADD SERVICE</h3>
           <form onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); void manageRecord("services", "POST", { name: String(f.get("name")), durationMinutes: Number(f.get("duration")), pricePaise: Math.round(Number(f.get("price")) * 100), description: String(f.get("description") || "") }); e.currentTarget.reset(); }} style={{ display: "grid", gridTemplateColumns: "1fr 100px 110px", gap: 8 }}>
@@ -344,7 +344,6 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
           <label style={{ gridColumn: "1 / -1" }}>What should we know? (optional)<textarea maxLength={1000} rows={3} value={feedback.comment} onChange={e => setFeedback({ ...feedback, comment: e.target.value })} placeholder="What were you trying to do? What happened?" style={{ ...field, resize: "vertical" }} /></label>
           <button disabled={saving} style={{ border: 0, borderRadius: 8, padding: 12, background: "#214b36", color: "#fff", fontWeight: 700, justifySelf: "start" }}>{saving ? "Sending…" : "Send feedback"}</button>
         </form>}
-      </section>
       </section>
     </main>
   );
