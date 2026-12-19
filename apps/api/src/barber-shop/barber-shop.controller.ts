@@ -48,7 +48,16 @@ export class BarberShopController {
   @Post("sales/walk-ins")
   createWalkInSale(@Headers("x-tenant-id") tenantId: string, @Body() input: CreateWalkInSaleDto) { return this.barberShop.createWalkInSale(tenantId, input); }
 
-  @Get("customers")\n  customers(@Headers("x-tenant-id") tenantId: string, @Query("search") search?: string) { return this.barberShop.listCustomers(tenantId, search); }\n\n  @Get("customers/:id/history")\n  customerHistory(@Headers("x-tenant-id") tenantId: string, @Param("id") id: string) { return this.barberShop.customerHistory(tenantId, id); }\n\n  @Post("appointments/:id/payment")\n  recordAppointmentPayment(@Headers("x-tenant-id") tenantId: string, @Param("id") id: string, @Body() input: RecordAppointmentPaymentDto) { return this.barberShop.recordAppointmentPayment(tenantId, id, input.paymentMethod); }\n\n  @Get("reconciliation")
+  @Get("customers")
+  customers(@Headers("x-tenant-id") tenantId: string, @Query("search") search?: string) { return this.barberShop.listCustomers(tenantId, search); }
+
+  @Get("customers/:id/history")
+  customerHistory(@Headers("x-tenant-id") tenantId: string, @Param("id") id: string) { return this.barberShop.customerHistory(tenantId, id); }
+
+  @Post("appointments/:id/payment")
+  recordAppointmentPayment(@Headers("x-tenant-id") tenantId: string, @Param("id") id: string, @Body() input: RecordAppointmentPaymentDto) { return this.barberShop.recordAppointmentPayment(tenantId, id, input.paymentMethod); }
+
+  @Get("reconciliation")
   reconciliation(@Headers("x-tenant-id") tenantId: string, @Query("date") date?: string) { return this.barberShop.dailyReconciliation(tenantId, date); }
 
   @Post("expenses")
