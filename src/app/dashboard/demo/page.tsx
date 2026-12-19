@@ -11,7 +11,9 @@ const appointments = [
 ];
 export default async function DemoWorkspacePage() {
   const cookieStore = await cookies();
-  const session = verifyDemoSession(cookieStore.get(DEMO_COOKIE_NAME)?.value);
+  const session = process.env.DEMO_LOGIN_ENABLED === "true"
+    ? verifyDemoSession(cookieStore.get(DEMO_COOKIE_NAME)?.value)
+    : null;
   if (!session) redirect("/login");
   return (
     <main className="auth-shell">
