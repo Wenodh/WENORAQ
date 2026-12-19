@@ -9,10 +9,19 @@ import { PrismaService } from "../prisma/prisma.service";
 
 const activeStatuses = [SalonAppointmentStatus.SCHEDULED, SalonAppointmentStatus.CONFIRMED];
 
-function getIndiaDayRange() {
-  const now = new Date();
-  const india = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
-  const start = new Date(Date.UTC(india.getUTCFullYear(), india.getUTCMonth(), india.getUTCDate()) - 5.5 * 60 * 60 * 1000);
+function getIndiaDayRange(date?: string) {
+  let year: number; let month: number; let day: number;
+  if (date !== undefined) {
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) throw new BadRequestException("Date must use YYYY-MM-DD.");
+    const [y, m, d] = date.split("-").map(Number);
+    const check = new Date(Date.UTC(y, m - 1, d));
+    if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) throw new BadRequestException("Choose a valid calendar date.");
+    year = y; month = m - 1; day = d;
+  } else {
+    const india = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+    year = india.getUTCFullYear(); month = india.getUTCMonth(); day = india.getUTCDate();
+  }
+  const start = new Date(Date.UTC(year, month, day) - 5.5 * 60 * 60 * 1000);
   return { start, end: new Date(start.getTime() + 24 * 60 * 60 * 1000) };
 }
 
@@ -236,6 +245,63 @@ export class BarberShopService {
       if (typeof error === "object" && error !== null && "code" in error && (error as { code?: string }).code === "P2002") throw new ConflictException("This appointment has already been paid.");
       throw error;
     }
+  }
+
+
+  async dailyReconciliation(tenantId: string, date?: string) {
+    const { start, end } = getIndiaDayRange(date);
+    const [appointmentPayments, walkInSales, expenses] = await Promise.all([
+      this.prisma.salonAppointmentPayment.findMany({
+        where: { tenantId, paidAt: { gte: start, lt: end } },
+        orderBy: { paidAt: "asc" },
+        select: { id: true, receiptNumber: true, amountPaise: true, paymentMethod: true, paidAt: true, appointment: { select: { customer: { select: { fullName: true } }, service: { select: { name: true } } } } },
+      }),
+      this.prisma.salonSale.findMany({
+        where: { tenantId, paidAt: { gte: start, lt: end } },
+        orderBy: { paidAt: "asc" },
+        select: { id: true, receiptNumber: true, totalPaise: true, paymentMethod: true, paidAt: true, customerName: true, items: { select: { serviceName: true } } },
+      }),
+      this.prisma.salonExpense.findMany({
+        where: { tenantId, incurredAt: { gte: start, lt: end } },
+        orderBy: { incurredAt: "desc" },
+        select: { id: true, description: true, category: true, amountPaise: true, paymentMethod: true, incurredAt: true },
+      }),
+    ]);
+    const collections = [
+      ...appointmentPayments.map((item) => ({ id: item.id, type: "APPOINTMENT", receiptNumber: item.receiptNumber, description: item.appointment.customer.fullName + " · " + item.appointment.service.name, amountPaise: item.amountPaise, paymentMethod: item.paymentMethod, paidAt: item.paidAt })),
+      ...walkInSales.map((item) => ({ id: item.id, type: "WALK_IN", receiptNumber: item.receiptNumber, description: item.customerName || item.items.map((line) => line.serviceName).join(", "), amountPaise: item.totalPaise, paymentMethod: item.paymentMethod, paidAt: item.paidAt })),
+    ].sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime());
+    const methods: SalonPaymentMethod[] = [SalonPaymentMethod.CASH, SalonPaymentMethod.UPI, SalonPaymentMethod.CARD];
+    const collectedPaise = collections.reduce((sum, item) => sum + item.amountPaise, 0);
+    const expensesPaise = expenses.reduce((sum, item) => sum + item.amountPaise, 0);
+    return {
+      date: date || start.toISOString().slice(0, 10),
+      collections,
+      expenses,
+      summary: {
+        collectedPaise,
+        appointmentCollectionsPaise: appointmentPayments.reduce((sum, item) => sum + item.amountPaise, 0),
+        walkInCollectionsPaise: walkInSales.reduce((sum, item) => sum + item.totalPaise, 0),
+        expensePaise: expensesPaise,
+        netCashMovementPaise: collectedPaise - expensesPaise,
+        transactionCount: collections.length,
+        expenseCount: expenses.length,
+        byPaymentMethod: methods.map((method) => ({
+          method,
+          collectedPaise: collections.filter((item) => item.paymentMethod === method).reduce((sum, item) => sum + item.amountPaise, 0),
+          expensePaise: expenses.filter((item) => item.paymentMethod === method).reduce((sum, item) => sum + item.amountPaise, 0),
+        })),
+      },
+    };
+  }
+
+  async createExpense(tenantId: string, input: { description: string; category: string; amountPaise: number; paymentMethod?: SalonPaymentMethod; incurredAt?: string }) {
+    if (!Number.isSafeInteger(input.amountPaise) || input.amountPaise <= 0) throw new BadRequestException("Expense amount must be greater than zero.");
+    const incurredAt = input.incurredAt ? new Date(input.incurredAt) : new Date();
+    if (Number.isNaN(incurredAt.getTime())) throw new BadRequestException("Enter a valid expense date.");
+    return this.prisma.salonExpense.create({
+      data: { tenantId, description: input.description.trim(), category: input.category.trim(), amountPaise: input.amountPaise, paymentMethod: input.paymentMethod ?? null, incurredAt },
+    });
   }
 
   async updateStatus(tenantId: string, id: string, status: SalonAppointmentStatus) {
