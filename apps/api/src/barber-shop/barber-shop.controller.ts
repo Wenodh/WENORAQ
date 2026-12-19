@@ -6,6 +6,7 @@ import { SupabaseAuthGuard } from "../auth/supabase-auth.guard";
 import { WenoraqIdentityGuard } from "../auth/wenoraq-identity.guard";
 import { TenantContextGuard } from "../tenancy/tenant-context.guard";
 import { CreateAppointmentDto } from "./dto/create-appointment.dto";
+import { CreateWalkInSaleDto } from "./dto/create-walk-in-sale.dto";
 import { CreateServiceDto, UpdateServiceDto } from "./dto/service.dto";
 import { CreateStaffDto, UpdateStaffDto } from "./dto/staff.dto";
 import { UpdateAppointmentStatusDto } from "./dto/update-appointment-status.dto";
@@ -38,6 +39,12 @@ export class BarberShopController {
 
   @Patch("staff/:id")
   updateStaff(@Headers("x-tenant-id") tenantId: string, @Param("id") id: string, @Body() input: UpdateStaffDto) { return this.barberShop.updateStaff(tenantId, id, input); }
+
+  @Get("sales/walk-ins")
+  walkInSales(@Headers("x-tenant-id") tenantId: string) { return this.barberShop.listWalkInSales(tenantId); }
+
+  @Post("sales/walk-ins")
+  createWalkInSale(@Headers("x-tenant-id") tenantId: string, @Body() input: CreateWalkInSaleDto) { return this.barberShop.createWalkInSale(tenantId, input); }
 
   @Get("appointments")
   appointments(@Headers("x-tenant-id") tenantId: string, @Query("from") from?: string, @Query("to") to?: string) {

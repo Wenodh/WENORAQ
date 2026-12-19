@@ -13,6 +13,7 @@ type Catalogue = {
   services: { id: string; name: string; description?: string | null; durationMinutes: number; pricePaise: number; isActive: boolean }[];
   staff: { id: string; displayName: string; phone?: string | null; isActive: boolean }[];
 };
+type WalkInSale = { id: string; receiptNumber: string; customerName?: string | null; customerPhone?: string | null; totalPaise: number; paymentMethod: string; paidAt: string; items: { serviceName: string; staffName?: string | null; quantity: number; lineTotalPaise: number }[] };
 type Appointment = {
   id: string; startsAt: string; endsAt: string; status: string; pricePaise: number;
   service: { name: string }; staff: { displayName: string }; customer: { fullName: string; phone: string };
@@ -27,6 +28,9 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
   const [overview, setOverview] = useState<Overview | null>(null);
   const [catalogue, setCatalogue] = useState<Catalogue>({ services: [], staff: [] });
   const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [walkInSales, setWalkInSales] = useState<WalkInSale[]>([]);
+  const [walkIn, setWalkIn] = useState<{ serviceIds: string[]; quantity: number; staffId: string; customerName: string; customerPhone: string; paymentMethod: string }>({ serviceIds: [], quantity: 1, staffId: "", customerName: "", customerPhone: "", paymentMethod: "CASH" });
+  const [receipt, setReceipt] = useState<WalkInSale | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -53,12 +57,14 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
 
   const refresh = useCallback(async () => {
     if (!tenantId) return;
-    const [summary, data, list] = await Promise.all([
-      request("overview"), request("catalogue"), request("appointments"),
+    const [summary, data, list, sales] = await Promise.all([
+      request("overview"), request("catalogue"), request("appointments"), request("sales/walk-ins"),
     ]);
     setOverview(summary);
     setCatalogue(data);
     setAppointments(list);
+    setWalkInSales(sales);
+    setWalkIn((current) => ({ ...current, serviceIds: current.serviceIds.filter((id) => data.services.some((item: Catalogue["services"][number]) => item.id === id && item.isActive)).length ? current.serviceIds.filter((id) => data.services.some((item: Catalogue["services"][number]) => item.id === id && item.isActive)) : data.services.filter((item: Catalogue["services"][number]) => item.isActive).slice(0, 1).map((item: Catalogue["services"][number]) => item.id), staffId: data.staff.some((item: Catalogue["staff"][number]) => item.id === current.staffId && item.isActive) ? current.staffId : data.staff.find((item: Catalogue["staff"][number]) => item.isActive)?.id || "" }));
     setForm((current) => ({
       ...current,
       serviceId: data.services.some((item: Catalogue["services"][number]) => item.id === current.serviceId && item.isActive) ? current.serviceId : data.services.find((item: Catalogue["services"][number]) => item.isActive)?.id || "",
@@ -81,6 +87,16 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
       setForm((current) => ({ ...current, customerName: "", customerPhone: "", customerNote: "", startsAt: "" }));
       await refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to create appointment."); }
+    finally { setSaving(false); }
+  }
+
+
+  async function createWalkIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setSaving(true); setError(""); setReceipt(null);
+    try {
+      const sale = await request("sales/walk-ins", { method: "POST", body: JSON.stringify({ customerName: walkIn.customerName || undefined, customerPhone: walkIn.customerPhone || undefined, paymentMethod: walkIn.paymentMethod, items: walkIn.serviceIds.map((serviceId) => ({ serviceId, quantity: Number(walkIn.quantity), staffId: walkIn.staffId || undefined })) }) });
+      setReceipt(sale); setWalkIn((current) => ({ ...current, quantity: 1, customerName: "", customerPhone: "" })); await refresh();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to complete checkout."); }
     finally { setSaving(false); }
   }
 
@@ -120,6 +136,26 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
           ["Customers", overview.totalCustomers],
         ].map(([label, value]) => <div key={label} style={card}><p style={{ color: "#748278", fontSize: 12, margin: "0 0 10px" }}>{label}</p><strong style={{ fontSize: 25 }}>{value}</strong></div>)}
       </section>}
+      <section style={{ ...card, marginBottom: 18 }}>
+        <h2 style={{ marginTop: 0, fontSize: 19 }}>⚡ Walk-in checkout</h2>
+        <form onSubmit={createWalkIn} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 10, alignItems: "end" }}>
+          <label>Services (select multiple)<select required multiple value={walkIn.serviceIds} onChange={e => setWalkIn({ ...walkIn, serviceIds: Array.from(e.target.selectedOptions, option => option.value) })} style={{ ...field, minHeight: 94 }}>{catalogue.services.filter(s => s.isActive).map(s => <option key={s.id} value={s.id}>{s.name} · {money(s.pricePaise)}</option>)}</select></label>
+          <label>Quantity<input type="number" min="1" max="20" required value={walkIn.quantity} onChange={e => setWalkIn({ ...walkIn, quantity: Number(e.target.value) })} style={field}/></label>
+          <label>Staff (optional)<select value={walkIn.staffId} onChange={e => setWalkIn({ ...walkIn, staffId: e.target.value })} style={field}><option value="">Not assigned</option>{catalogue.staff.filter(s => s.isActive).map(s => <option key={s.id} value={s.id}>{s.displayName}</option>)}</select></label>
+          <label>Customer (optional)<input value={walkIn.customerName} onChange={e => setWalkIn({ ...walkIn, customerName: e.target.value })} placeholder="Customer name" style={field}/></label>
+          <label>Phone (optional)<input value={walkIn.customerPhone} onChange={e => setWalkIn({ ...walkIn, customerPhone: e.target.value })} placeholder="Phone number" style={field}/></label>
+          <label>Payment<select value={walkIn.paymentMethod} onChange={e => setWalkIn({ ...walkIn, paymentMethod: e.target.value })} style={field}><option value="CASH">Cash</option><option value="UPI">UPI</option><option value="CARD">Card</option></select></label>
+          <button disabled={saving || !walkIn.serviceIds.length} style={{ border: 0, borderRadius: 8, padding: 12, background: "#214b36", color: "#fff", fontWeight: 700 }}>{saving ? "Saving…" : "Complete & record payment"}</button>
+        </form>
+        {receipt && <div style={{ marginTop: 16, padding: 16, border: "1px dashed #9ab5a1", borderRadius: 10, background: "#fbfdfb" }}>
+          <div id="wenoraq-receipt"><h3 style={{ margin: "0 0 6px" }}>WENORAQ · Receipt</h3><small>{receipt.receiptNumber} · {time(receipt.paidAt)}</small><p>{receipt.customerName || "Walk-in customer"} {receipt.customerPhone ? `· ${receipt.customerPhone}` : ""}</p>
+          {receipt.items.map((item, index) => <p key={index} style={{ margin: "5px 0" }}>{item.serviceName} × {item.quantity} {item.staffName ? `· ${item.staffName}` : ""} <strong style={{ float: "right" }}>{money(item.lineTotalPaise)}</strong></p>)}
+          <hr/><p><strong>Total: {money(receipt.totalPaise)}</strong> · Paid by {receipt.paymentMethod}</p></div>
+          <button type="button" onClick={() => window.print()} style={{ border: "1px solid #cbd9ce", borderRadius: 8, padding: "8px 12px", background: "#fff", color: "#244735" }}>Print receipt</button>
+        </div>}
+        <h3 style={{ fontSize: 14, marginTop: 20 }}>Today's walk-in sales</h3>
+        {!walkInSales.length ? <p style={{ color: "#7a8980" }}>No walk-in sales recorded today.</p> : walkInSales.map(sale => <div key={sale.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "8px 0", borderBottom: "1px solid #edf1ed" }}><span>{sale.receiptNumber} · {sale.customerName || "Walk-in"} · {sale.paymentMethod}</span><strong>{money(sale.totalPaise)}</strong></div>)}
+      </section>
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 18, alignItems: "start" }}>
         <div style={card}>
           <h2 style={{ marginTop: 0, fontSize: 19 }}>Book an appointment</h2>

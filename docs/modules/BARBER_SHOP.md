@@ -32,6 +32,17 @@ All reads and writes must be scoped to the authenticated tenant. Never trust a t
 5. Allow scheduled → confirmed → completed, plus cancellation and no-show outcomes.
 6. Preserve the price snapshot on the appointment even if the service price changes later.
 
+## Walk-in checkout and receipts
+
+- Walk-in sales do not create fake appointments or reserve a staff time slot.
+- A sale contains service lines, quantities, optional staff attribution, and an optional customer name/phone pair.
+- Service name and unit price are snapshotted at checkout; later catalogue edits do not rewrite historical receipts.
+- Only active services and staff from the current tenant can be selected.
+- Cash, UPI and card are recorded as manually collected tender types; no payment gateway is called.
+- Checkout, line items and receipt number are persisted together. A sale is considered paid at creation; refunds and partial payments are deferred.
+- Receipt details can be printed from the browser.
+- Daily revenue includes completed appointments plus paid walk-in sales, without counting appointments as walk-ins.
+
 ## MVP delivery order
 
 1. Shop overview, service/team catalogue and appointment lifecycle.
