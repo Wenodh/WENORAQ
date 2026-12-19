@@ -14,6 +14,7 @@ type Catalogue = {
   staff: { id: string; displayName: string; phone?: string | null; isActive: boolean }[];
 };
 type WalkInSale = { id: string; receiptNumber: string; customerName?: string | null; customerPhone?: string | null; totalPaise: number; paymentMethod: string; paidAt: string; items: { serviceName: string; staffName?: string | null; quantity: number; lineTotalPaise: number }[] };
+type Reconciliation = { date: string; collections: { id: string; type: string; receiptNumber: string; description: string; amountPaise: number; paymentMethod: string; paidAt: string }[]; expenses: { id: string; description: string; category: string; amountPaise: number; paymentMethod?: string | null; incurredAt: string }[]; summary: { collectedPaise: number; appointmentCollectionsPaise: number; walkInCollectionsPaise: number; expensePaise: number; netCashMovementPaise: number; transactionCount: number; expenseCount: number; byPaymentMethod: { method: string; collectedPaise: number; expensePaise: number }[] } };
 type Customer = { id: string; fullName: string; phone: string; visitCount: number; appointmentCount: number; walkInCount: number };
 type CustomerHistory = { customer: { id: string; fullName: string; phone: string }; totalVisits: number; totalPaidPaise: number; visits: { id: string; type: string; occurredAt: string; status: string; serviceName: string; staffName?: string | null; amountPaise: number; payment?: { receiptNumber: string; amountPaise: number; paymentMethod: string; paidAt: string } | null }[] };
 type Appointment = {
@@ -22,6 +23,7 @@ type Appointment = {
 };
 
 const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
+const indiaToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(paise / 100);
 const time = (value: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 
@@ -33,6 +35,9 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [customerHistory, setCustomerHistory] = useState<CustomerHistory | null>(null);
   const [walkInSales, setWalkInSales] = useState<WalkInSale[]>([]);
+  const [reportDate, setReportDate] = useState(indiaToday);
+  const [reconciliation, setReconciliation] = useState<Reconciliation | null>(null);
+  const [expenseForm, setExpenseForm] = useState({ description: "", category: "Supplies", amount: "", paymentMethod: "CASH" });
   const [walkIn, setWalkIn] = useState<{ serviceIds: string[]; quantity: number; staffId: string; customerName: string; customerPhone: string; paymentMethod: string }>({ serviceIds: [], quantity: 1, staffId: "", customerName: "", customerPhone: "", paymentMethod: "CASH" });
   const [receipt, setReceipt] = useState<WalkInSale | null>(null);
   const [loading, setLoading] = useState(true);
@@ -61,27 +66,36 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
 
   const refresh = useCallback(async () => {
     if (!tenantId) return;
-    const [summary, data, list, sales, customerList] = await Promise.all([
-      request("overview"), request("catalogue"), request("appointments"), request("sales/walk-ins"), request("customers"),
+    const [summary, data, list, sales, customerList, dayReport] = await Promise.all([
+      request("overview"), request("catalogue"), request("appointments"), request("sales/walk-ins"), request("customers"), request("reconciliation?date=" + reportDate),
     ]);
     setOverview(summary);
     setCatalogue(data);
     setAppointments(list);
     setWalkInSales(sales);
     setCustomers(customerList);
+    setReconciliation(dayReport);
     setWalkIn((current) => ({ ...current, serviceIds: current.serviceIds.filter((id) => data.services.some((item: Catalogue["services"][number]) => item.id === id && item.isActive)).length ? current.serviceIds.filter((id) => data.services.some((item: Catalogue["services"][number]) => item.id === id && item.isActive)) : data.services.filter((item: Catalogue["services"][number]) => item.isActive).slice(0, 1).map((item: Catalogue["services"][number]) => item.id), staffId: data.staff.some((item: Catalogue["staff"][number]) => item.id === current.staffId && item.isActive) ? current.staffId : data.staff.find((item: Catalogue["staff"][number]) => item.isActive)?.id || "" }));
     setForm((current) => ({
       ...current,
       serviceId: data.services.some((item: Catalogue["services"][number]) => item.id === current.serviceId && item.isActive) ? current.serviceId : data.services.find((item: Catalogue["services"][number]) => item.isActive)?.id || "",
       staffId: data.staff.some((item: Catalogue["staff"][number]) => item.id === current.staffId && item.isActive) ? current.staffId : data.staff.find((item: Catalogue["staff"][number]) => item.isActive)?.id || "",
     }));
-  }, [request, tenantId]);
+  }, [request, tenantId, reportDate]);
 
   useEffect(() => { params.then(({ tenantId: id }) => setTenantId(id)); }, [params]);
   useEffect(() => {
     if (!tenantId) return;
-    refresh().catch((cause) => setError(cause instanceof Error ? cause.message : "Unable to load this shop."))
-      .finally(() => setLoading(false));
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      refresh().catch((cause) => {
+        if (active) setError(cause instanceof Error ? cause.message : "Unable to load this shop.");
+      }).finally(() => {
+        if (active) setLoading(false);
+      });
+    });
+    return () => { active = false; };
   }, [tenantId, refresh]);
 
   async function createAppointment(event: FormEvent<HTMLFormElement>) {
@@ -102,6 +116,16 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
       const sale = await request("sales/walk-ins", { method: "POST", body: JSON.stringify({ customerName: walkIn.customerName || undefined, customerPhone: walkIn.customerPhone || undefined, paymentMethod: walkIn.paymentMethod, items: walkIn.serviceIds.map((serviceId) => ({ serviceId, quantity: Number(walkIn.quantity), staffId: walkIn.staffId || undefined })) }) });
       setReceipt(sale); setWalkIn((current) => ({ ...current, quantity: 1, customerName: "", customerPhone: "" })); await refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to complete checkout."); }
+    finally { setSaving(false); }
+  }
+
+  async function createExpense(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setSaving(true); setError("");
+    try {
+      await request("expenses", { method: "POST", body: JSON.stringify({ description: expenseForm.description, category: expenseForm.category, amountPaise: Math.round(Number(expenseForm.amount) * 100), paymentMethod: expenseForm.paymentMethod, incurredAt: new Date(reportDate + "T12:00:00+05:30").toISOString() }) });
+      setExpenseForm({ description: "", category: "Supplies", amount: "", paymentMethod: "CASH" });
+      await refresh();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to record expense."); }
     finally { setSaving(false); }
   }
 
@@ -169,7 +193,7 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
           <hr/><p><strong>Total: {money(receipt.totalPaise)}</strong> · Paid by {receipt.paymentMethod}</p></div>
           <button type="button" onClick={() => window.print()} style={{ border: "1px solid #cbd9ce", borderRadius: 8, padding: "8px 12px", background: "#fff", color: "#244735" }}>Print receipt</button>
         </div>}
-        <h3 style={{ fontSize: 14, marginTop: 20 }}>Today's walk-in sales</h3>
+        <h3 style={{ fontSize: 14, marginTop: 20 }}>Today&apos;s walk-in sales</h3>
         {!walkInSales.length ? <p style={{ color: "#7a8980" }}>No walk-in sales recorded today.</p> : walkInSales.map(sale => <div key={sale.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "8px 0", borderBottom: "1px solid #edf1ed" }}><span>{sale.receiptNumber} · {sale.customerName || "Walk-in"} · {sale.paymentMethod}</span><strong>{money(sale.totalPaise)}</strong></div>)}
       </section>
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 18, alignItems: "start" }}>
@@ -222,10 +246,44 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
             {a.status === "SCHEDULED" && <button onClick={() => changeStatus(a.id, "CONFIRMED")} style={{ border: "1px solid #cbd9ce", borderRadius: 8, padding: "8px 10px", background: "#f6faf6", color: "#244735" }}>Confirm</button>}
             {a.status === "CONFIRMED" && <button onClick={() => changeStatus(a.id, "COMPLETED")} style={{ border: 0, borderRadius: 8, padding: "8px 10px", background: "#214b36", color: "#fff" }}>Complete</button>}
             {!a.payment && <select aria-label={"Record payment for " + a.customer.fullName} disabled={saving} defaultValue="" onChange={e => { if (e.target.value) void recordAppointmentPayment(a.id, e.target.value); }} style={{ ...field, width: "auto", padding: "7px 8px" }}><option value="">Collect payment…</option><option value="CASH">Cash · {money(a.pricePaise)}</option><option value="UPI">UPI · {money(a.pricePaise)}</option><option value="CARD">Card · {money(a.pricePaise)}</option></select>}
-            {new Date(a.endsAt).getTime() < Date.now() && <button onClick={() => changeStatus(a.id, "NO_SHOW")} style={{ border: "1px solid #e6d8bd", borderRadius: 8, padding: "8px 10px", background: "#fffaf0", color: "#805a20" }}>No-show</button>}
+            <button onClick={() => changeStatus(a.id, "NO_SHOW")} style={{ border: "1px solid #e6d8bd", borderRadius: 8, padding: "8px 10px", background: "#fffaf0", color: "#805a20" }}>No-show</button>
             <button onClick={() => { if (window.confirm("Cancel this appointment?")) changeStatus(a.id, "CANCELLED"); }} style={{ border: "1px solid #ecd2ce", borderRadius: 8, padding: "8px 10px", background: "#fff7f5", color: "#9a3528" }}>Cancel</button>
           </div> : <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}><small style={{ color: "#829087" }}>{a.status === "CANCELLED" ? "Cancelled" : a.status === "NO_SHOW" ? "Marked no-show" : "Completed"}</small>{a.status === "COMPLETED" && !a.payment && <select aria-label={"Record payment for " + a.customer.fullName} disabled={saving} defaultValue="" onChange={e => { if (e.target.value) void recordAppointmentPayment(a.id, e.target.value); }} style={{ ...field, width: "auto", padding: "7px 8px" }}><option value="">Collect payment…</option><option value="CASH">Cash · {money(a.pricePaise)}</option><option value="UPI">UPI · {money(a.pricePaise)}</option><option value="CARD">Card · {money(a.pricePaise)}</option></select>}</div>}
         </article>)}
+      </section>
+
+
+      <section style={{ ...card, marginTop: 20 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <div><h2 style={{ margin: 0, fontSize: 19 }}>📒 Daily collections & expenses</h2><p style={{ margin: "5px 0 0", color: "#748278", fontSize: 13 }}>Reconcile money received and expenses recorded for the selected India-local day.</p></div>
+          <input aria-label="Reconciliation date" type="date" value={reportDate} onChange={e => setReportDate(e.target.value)} style={{ ...field, width: "auto" }} />
+        </div>
+        {reconciliation && <>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))", gap: 10, marginTop: 14 }}>
+            {[
+              ["Collected", money(reconciliation.summary.collectedPaise)],
+              ["Expenses", money(reconciliation.summary.expensePaise)],
+              ["Net cash movement", money(reconciliation.summary.netCashMovementPaise)],
+              ["Transactions", reconciliation.summary.transactionCount],
+            ].map(([label, value]) => <div key={label} style={{ border: "1px solid #e5ebe6", borderRadius: 10, padding: 12 }}><small style={{ color: "#748278" }}>{label}</small><strong style={{ display: "block", fontSize: 20, marginTop: 5 }}>{value}</strong></div>)}
+          </div>
+          <p style={{ color: "#748278", fontSize: 12 }}>Collected: appointments {money(reconciliation.summary.appointmentCollectionsPaise)} + walk-ins {money(reconciliation.summary.walkInCollectionsPaise)}. Net cash movement is collections minus recorded expenses; it is not accounting profit.</p>
+          <h3 style={{ fontSize: 15 }}>Tender summary</h3>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 8 }}>
+            {reconciliation.summary.byPaymentMethod.map(row => <div key={row.method} style={{ background: "#f7faf7", borderRadius: 8, padding: 10 }}><strong>{row.method}</strong><small style={{ display: "block", color: "#477552" }}>In {money(row.collectedPaise)}</small><small style={{ display: "block", color: "#9a6a2b" }}>Out {money(row.expensePaise)}</small></div>)}
+          </div>
+          <h3 style={{ fontSize: 15 }}>Collections ({reconciliation.collections.length})</h3>
+          {!reconciliation.collections.length ? <small style={{ color: "#748278" }}>No recorded collections for this day.</small> : reconciliation.collections.map(item => <div key={item.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 0", borderBottom: "1px solid #edf1ed" }}><div><strong>{item.description}</strong><small style={{ display: "block", color: "#748278" }}>{item.type === "WALK_IN" ? "Walk-in" : "Appointment"} · {item.paymentMethod} · {item.receiptNumber}</small></div><strong>{money(item.amountPaise)}</strong></div>)}
+          <h3 style={{ fontSize: 15 }}>Expenses ({reconciliation.expenses.length})</h3>
+          {!reconciliation.expenses.length ? <small style={{ color: "#748278" }}>No expenses recorded for this day.</small> : reconciliation.expenses.map(item => <div key={item.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 0", borderBottom: "1px solid #edf1ed" }}><div><strong>{item.description}</strong><small style={{ display: "block", color: "#748278" }}>{item.category} · {item.paymentMethod || "Method not specified"}</small></div><strong>{money(item.amountPaise)}</strong></div>)}
+        </>}
+        <form onSubmit={createExpense} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))", gap: 9, alignItems: "end", marginTop: 18, borderTop: "1px solid #e7eee8", paddingTop: 14 }}>
+          <label style={{ fontSize: 13 }}>Expense description<input required maxLength={120} value={expenseForm.description} onChange={e => setExpenseForm({ ...expenseForm, description: e.target.value })} placeholder="e.g. Hair products" style={field} /></label>
+          <label style={{ fontSize: 13 }}>Category<select value={expenseForm.category} onChange={e => setExpenseForm({ ...expenseForm, category: e.target.value })} style={field}><option>Supplies</option><option>Rent</option><option>Utilities</option><option>Staff</option><option>Maintenance</option><option>Other</option></select></label>
+          <label style={{ fontSize: 13 }}>Amount (₹)<input required type="number" min="0.01" step="0.01" value={expenseForm.amount} onChange={e => setExpenseForm({ ...expenseForm, amount: e.target.value })} style={field} /></label>
+          <label style={{ fontSize: 13 }}>Paid via<select value={expenseForm.paymentMethod} onChange={e => setExpenseForm({ ...expenseForm, paymentMethod: e.target.value })} style={field}><option value="CASH">Cash</option><option value="UPI">UPI</option><option value="CARD">Card</option></select></label>
+          <button disabled={saving} style={{ border: 0, borderRadius: 8, padding: 11, background: "#214b36", color: "#fff" }}>Record expense</button>
+        </form>
       </section>
 
       <section style={{ ...card, marginTop: 20 }}>
