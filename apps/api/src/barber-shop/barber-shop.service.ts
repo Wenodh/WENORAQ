@@ -305,8 +305,11 @@ export class BarberShopService {
   }
 
   async updateStatus(tenantId: string, id: string, status: SalonAppointmentStatus) {
-    const existing = await this.prisma.salonAppointment.findFirst({ where: { id, tenantId }, select: { id: true, status: true } });
+    const existing = await this.prisma.salonAppointment.findFirst({ where: { id, tenantId }, select: { id: true, status: true, endsAt: true } });
     if (!existing) throw new NotFoundException("Appointment not found.");
+    if (status === SalonAppointmentStatus.NO_SHOW && existing.endsAt.getTime() > Date.now()) {
+      throw new ConflictException("An appointment can only be marked no-show after its scheduled end time.");
+    }
     if (existing.status === SalonAppointmentStatus.CANCELLED || existing.status === SalonAppointmentStatus.NO_SHOW) {
       throw new ConflictException("A cancelled or no-show appointment cannot be changed.");
     }
