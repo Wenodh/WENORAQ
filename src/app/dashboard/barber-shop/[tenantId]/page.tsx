@@ -61,8 +61,8 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
 
   const refresh = useCallback(async () => {
     if (!tenantId) return;
-    const [summary, data, list, sales] = await Promise.all([
-      request("overview"), request("catalogue"), request("appointments"), request("sales/walk-ins"),
+    const [summary, data, list, sales, customerList] = await Promise.all([
+      request("overview"), request("catalogue"), request("appointments"), request("sales/walk-ins"), request("customers"),
     ]);
     setOverview(summary);
     setCatalogue(data);
@@ -224,7 +224,7 @@ export default function BarberShopDashboard({ params }: { params: Promise<{ tena
             {!a.payment && <select aria-label={"Record payment for " + a.customer.fullName} disabled={saving} defaultValue="" onChange={e => { if (e.target.value) void recordAppointmentPayment(a.id, e.target.value); }} style={{ ...field, width: "auto", padding: "7px 8px" }}><option value="">Collect payment…</option><option value="CASH">Cash · {money(a.pricePaise)}</option><option value="UPI">UPI · {money(a.pricePaise)}</option><option value="CARD">Card · {money(a.pricePaise)}</option></select>}
             {new Date(a.endsAt).getTime() < Date.now() && <button onClick={() => changeStatus(a.id, "NO_SHOW")} style={{ border: "1px solid #e6d8bd", borderRadius: 8, padding: "8px 10px", background: "#fffaf0", color: "#805a20" }}>No-show</button>}
             <button onClick={() => { if (window.confirm("Cancel this appointment?")) changeStatus(a.id, "CANCELLED"); }} style={{ border: "1px solid #ecd2ce", borderRadius: 8, padding: "8px 10px", background: "#fff7f5", color: "#9a3528" }}>Cancel</button>
-          </div> : <small style={{ color: "#829087" }}>{a.status === "CANCELLED" ? "Cancelled" : a.status === "NO_SHOW" ? "Marked no-show" : "Completed"}</small>}
+          </div> : <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}><small style={{ color: "#829087" }}>{a.status === "CANCELLED" ? "Cancelled" : a.status === "NO_SHOW" ? "Marked no-show" : "Completed"}</small>{a.status === "COMPLETED" && !a.payment && <select aria-label={"Record payment for " + a.customer.fullName} disabled={saving} defaultValue="" onChange={e => { if (e.target.value) void recordAppointmentPayment(a.id, e.target.value); }} style={{ ...field, width: "auto", padding: "7px 8px" }}><option value="">Collect payment…</option><option value="CASH">Cash · {money(a.pricePaise)}</option><option value="UPI">UPI · {money(a.pricePaise)}</option><option value="CARD">Card · {money(a.pricePaise)}</option></select>}</div>}
         </article>)}
       </section>
 
