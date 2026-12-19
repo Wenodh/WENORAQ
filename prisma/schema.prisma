@@ -408,6 +408,7 @@ model SalonSale {
   items         SalonSaleItem[]
   @@unique([tenantId, id])
   @@unique([tenantId, receiptNumber])
+  @@unique([tenantId, appointmentId])
   @@index([tenantId, paidAt])
   @@index([tenantId, customerId, paidAt])
   @@map("salon_sales")
@@ -417,7 +418,7 @@ model SalonSale {
 model SalonAppointmentPayment {
   id             String             @id @default(cuid())
   tenantId       String             @map("tenant_id")
-  appointmentId  String             @unique @map("appointment_id")
+  appointmentId  String             @map("appointment_id")
   receiptNumber  String             @map("receipt_number")
   amountPaise    Int                @map("amount_paise")
   paymentMethod  SalonPaymentMethod @map("payment_method")

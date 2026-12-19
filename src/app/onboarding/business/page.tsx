@@ -16,7 +16,7 @@ export default async function BusinessOnboardingPage() {
       <section className="auth-panel">
         <p className="auth-eyebrow">GET STARTED</p>
         <h1>Create your <em>business.</em></h1>
-        <p className="auth-intro">Set up your WENORAQ business account. You can add brands and properties later.</p>
+        <p className="auth-intro">Create your workspace in a few seconds. For barber shops, WENORAQ prepares a starter service menu that you can edit at any time.</p>
         <BusinessOnboardingForm />
       </section>
     </main>
