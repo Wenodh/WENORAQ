@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { SalonAppointmentStatus } from "@prisma/client";
+import { SalonAppointmentStatus, SalonPaymentMethod } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 
 const activeStatuses = [SalonAppointmentStatus.SCHEDULED, SalonAppointmentStatus.CONFIRMED];
@@ -22,16 +22,17 @@ export class BarberShopService {
 
   async overview(tenantId: string) {
     const { start, end } = getIndiaDayRange();
-    const [appointments, completed, upcoming, services, staff, customers] = await Promise.all([
+    const [appointments, completed, walkInSales, upcoming, services, staff, customers] = await Promise.all([
       this.prisma.salonAppointment.count({ where: { tenantId, startsAt: { gte: start, lt: end }, status: { not: SalonAppointmentStatus.CANCELLED } } }),
       this.prisma.salonAppointment.aggregate({ where: { tenantId, startsAt: { gte: start, lt: end }, status: SalonAppointmentStatus.COMPLETED }, _sum: { pricePaise: true }, _count: true }),
+      this.prisma.salonSale.aggregate({ where: { tenantId, paidAt: { gte: start, lt: end } }, _sum: { totalPaise: true }, _count: true }),
       this.prisma.salonAppointment.count({ where: { tenantId, startsAt: { gte: new Date() }, status: { in: activeStatuses } } }),
       this.prisma.salonService.count({ where: { tenantId, isActive: true } }),
       this.prisma.salonStaff.count({ where: { tenantId, isActive: true } }),
       this.prisma.salonCustomer.count({ where: { tenantId } }),
     ]);
     return {
-      today: { appointments, completed: completed._count, revenuePaise: completed._sum.pricePaise ?? 0 },
+      today: { appointments, completed: completed._count, walkInSales: walkInSales._count, revenuePaise: (completed._sum.pricePaise ?? 0) + (walkInSales._sum.totalPaise ?? 0) },
       upcomingAppointments: upcoming,
       activeServices: services,
       activeStaff: staff,
@@ -138,6 +139,46 @@ export class BarberShopService {
       }
       throw error;
     }
+  }
+
+
+  async createWalkInSale(tenantId: string, input: {
+    customerName?: string; customerPhone?: string; paymentMethod: SalonPaymentMethod;
+    items: { serviceId: string; quantity: number; staffId?: string }[];
+  }) {
+    if (!input.items.length || input.items.length > 20) throw new BadRequestException("Add between 1 and 20 service lines.");
+    const serviceIds = [...new Set(input.items.map((item) => item.serviceId))];
+    const staffIds = [...new Set(input.items.flatMap((item) => item.staffId ? [item.staffId] : []))];
+    const [services, staff] = await Promise.all([
+      this.prisma.salonService.findMany({ where: { tenantId, id: { in: serviceIds }, isActive: true } }),
+      staffIds.length ? this.prisma.salonStaff.findMany({ where: { tenantId, id: { in: staffIds }, isActive: true } }) : Promise.resolve([]),
+    ]);
+    if (services.length !== serviceIds.length) throw new BadRequestException("One or more services are no longer active.");
+    if (staff.length !== staffIds.length) throw new BadRequestException("One or more staff members are no longer active.");
+    const serviceById = new Map(services.map((item) => [item.id, item]));
+    const staffById = new Map(staff.map((item) => [item.id, item]));
+    const lines = input.items.map((item) => {
+      if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20) throw new BadRequestException("Quantity must be between 1 and 20.");
+      const service = serviceById.get(item.serviceId)!;
+      const unitPricePaise = service.pricePaise;
+      return { serviceName: service.name, staffName: item.staffId ? staffById.get(item.staffId)!.displayName : null, quantity: item.quantity, unitPricePaise, lineTotalPaise: unitPricePaise * item.quantity };
+    });
+    const totalPaise = lines.reduce((sum, item) => sum + item.lineTotalPaise, 0);
+    if (!Number.isSafeInteger(totalPaise) || totalPaise <= 0) throw new BadRequestException("Sale total must be greater than zero.");
+    const customerName = input.customerName?.trim().replace(/\\s+/g, " ") || null;
+    const customerPhone = input.customerPhone?.trim().replace(/[\\s()-]/g, "") || null;
+    if ((customerName && !customerPhone) || (!customerName && customerPhone)) throw new BadRequestException("Enter both customer name and phone, or leave both blank.");
+    if (customerPhone && customerPhone.length < 7) throw new BadRequestException("Enter a valid customer phone number.");
+    const receiptNumber = "WQ-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + Date.now().toString(36).toUpperCase();
+    return this.prisma.salonSale.create({
+      data: { tenantId, receiptNumber, customerName, customerPhone, totalPaise, paymentMethod: input.paymentMethod, items: { create: lines.map((line) => ({ tenantId, ...line })) } },
+      include: { items: true },
+    });
+  }
+
+  async listWalkInSales(tenantId: string) {
+    const { start, end } = getIndiaDayRange();
+    return this.prisma.salonSale.findMany({ where: { tenantId, paidAt: { gte: start, lt: end } }, orderBy: { paidAt: "desc" }, take: 100, include: { items: true } });
   }
 
   async updateStatus(tenantId: string, id: string, status: SalonAppointmentStatus) {
