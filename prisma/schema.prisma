@@ -124,6 +124,7 @@ model Tenant {
   salonAppointments SalonAppointment[]
   salonSales SalonSale[]
   salonAppointmentPayments SalonAppointmentPayment[]
+  salonExpenses SalonExpense[]
   @@map("tenants")
   @@schema("wenoraq")
 }
@@ -427,6 +428,23 @@ model SalonAppointmentPayment {
   @@unique([tenantId, receiptNumber])
   @@index([tenantId, paidAt])
   @@map("salon_appointment_payments")
+  @@schema("wenoraq")
+}
+
+
+model SalonExpense {
+  id            String             @id @default(cuid())
+  tenantId      String             @map("tenant_id")
+  description   String
+  category      String
+  amountPaise   Int                @map("amount_paise")
+  paymentMethod SalonPaymentMethod? @map("payment_method")
+  incurredAt    DateTime           @default(now()) @map("incurred_at") @db.Timestamptz(6)
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  tenant        Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  @@unique([tenantId, id])
+  @@index([tenantId, incurredAt])
+  @@map("salon_expenses")
   @@schema("wenoraq")
 }
 
