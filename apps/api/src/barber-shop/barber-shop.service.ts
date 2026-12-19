@@ -29,6 +29,15 @@ function getIndiaDayRange(date?: string) {
 export class BarberShopService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async submitFeedback(tenantId: string, input: { category: string; rating: number; comment?: string }) {
+    const comment = input.comment?.trim() || null;
+    const feedbackId = `pilot-feedback-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    await this.prisma.auditLog.create({
+      data: { tenantId, action: "BARBER_SHOP_FEEDBACK_SUBMITTED", entityType: "BARBER_SHOP_FEEDBACK", entityId: feedbackId, metadata: { category: input.category, rating: input.rating, comment } },
+    });
+    return { submitted: true };
+  }
+
   async overview(tenantId: string) {
     const { start, end } = getIndiaDayRange();
     const [appointments, completed, appointmentPayments, walkInSales, upcoming, services, staff, customers] = await Promise.all([

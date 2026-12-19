@@ -69,6 +69,14 @@ All reads and writes must be scoped to the authenticated tenant. Never trust a t
 
 WhatsApp automation, loyalty points, inventory, payroll, advanced staff shifts, multi-location reporting, online customer self-booking and paid payment-gateway integrations. Add these only after pilot evidence supports them.
 
+## First-run checklist and pilot feedback
+
+- The owner dashboard derives a four-step setup checklist from live service, staff, appointment, walk-in and payment records; it does not store duplicate operational state.
+- Checklist steps link directly to the relevant setup or daily-workflow section.
+- Owners can submit a 1–5 experience rating, a category and an optional note from the dashboard.
+- Feedback is stored as a tenant-scoped audit event (`BARBER_SHOP_FEEDBACK_SUBMITTED`) in the existing WENORAQ audit log; no customer PII or payment data is requested.
+- Feedback is not exposed to other tenants through the shop API.
+
 ## Pilot success criteria
 
 - A shop owner can configure services and staff without developer assistance.
