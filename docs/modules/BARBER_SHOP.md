@@ -50,7 +50,7 @@ All reads and writes must be scoped to the authenticated tenant. Never trust a t
 - Customer directory shows appointment and walk-in visit counts; customer history combines both timelines and displays recorded payments.
 - Appointment payment capture records the full snapshotted appointment price using cash, UPI or card, with a unique receipt number.
 - A cancelled or no-show appointment cannot be paid; duplicate appointment payments are rejected.
-- Daily revenue counts recorded appointment payments plus walk-in receipts. Completed but unpaid appointments are not treated as collected revenue.
+- Daily revenue counts recorded appointment payments plus walk-in receipts. Completed but unpaid appointments are not treated as collected revenue.\n- Daily reconciliation can be viewed for a selected India-local calendar day, with appointment/walk-in collections, cash/UPI/card tender totals, and expense entries.\n- Expenses are tenant-scoped records with category, description, amount in paise, payment method and incurred date. Net cash movement is collections less recorded expenses; it is not accounting profit.
 - Partial payments, refunds and split tender remain deferred.
 
 ## MVP delivery order
@@ -59,7 +59,7 @@ All reads and writes must be scoped to the authenticated tenant. Never trust a t
 2. Service/team create, edit and deactivate (current implementation).
 3. Walk-in checkout and payment recording.
 4. Customer directory and repeat-visit history.
-5. Daily collection reconciliation and basic expenses.
+5. Daily collection reconciliation and basic expenses (implemented in this delivery).
 6. Owner onboarding, operational hardening and pilot feedback.
 
 ## Explicitly deferred
