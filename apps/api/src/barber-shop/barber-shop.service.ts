@@ -12,7 +12,7 @@ const activeStatuses = [SalonAppointmentStatus.SCHEDULED, SalonAppointmentStatus
 function getIndiaDayRange(date?: string) {
   let year: number; let month: number; let day: number;
   if (date !== undefined) {
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) throw new BadRequestException("Date must use YYYY-MM-DD.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new BadRequestException("Date must use YYYY-MM-DD.");
     const [y, m, d] = date.split("-").map(Number);
     const check = new Date(Date.UTC(y, m - 1, d));
     if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) throw new BadRequestException("Choose a valid calendar date.");
@@ -275,7 +275,7 @@ export class BarberShopService {
     const collectedPaise = collections.reduce((sum, item) => sum + item.amountPaise, 0);
     const expensesPaise = expenses.reduce((sum, item) => sum + item.amountPaise, 0);
     return {
-      date: date || start.toISOString().slice(0, 10),
+      date: date || new Date(start.getTime() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10),
       collections,
       expenses,
       summary: {
