@@ -43,6 +43,16 @@ All reads and writes must be scoped to the authenticated tenant. Never trust a t
 - Receipt details can be printed from the browser.
 - Daily revenue includes completed appointments plus paid walk-in sales, without counting appointments as walk-ins.
 
+## Customer history and appointment payments
+
+- Customers are identified by normalized phone number within a tenant; customer records are never shared across shops.
+- Walk-in checkout links the receipt to the customer when both name and phone are supplied.
+- Customer directory shows appointment and walk-in visit counts; customer history combines both timelines and displays recorded payments.
+- Appointment payment capture records the full snapshotted appointment price using cash, UPI or card, with a unique receipt number.
+- A cancelled or no-show appointment cannot be paid; duplicate appointment payments are rejected.
+- Daily revenue counts recorded appointment payments plus walk-in receipts. Completed but unpaid appointments are not treated as collected revenue.
+- Partial payments, refunds and split tender remain deferred.
+
 ## MVP delivery order
 
 1. Shop overview, service/team catalogue and appointment lifecycle.
