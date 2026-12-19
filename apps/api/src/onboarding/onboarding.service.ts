@@ -96,6 +96,19 @@ export class OnboardingService {
           data: { name, slug, businessType, status: AccountStatus.ACTIVE },
         });
 
+        if (businessType === BusinessType.BARBER_SHOP) {
+          // Start owners with an editable, practical service menu instead of an empty workspace.
+          await tx.salonService.createMany({
+            data: [
+              { tenantId: tenant.id, name: "Classic Haircut", description: "Standard haircut", durationMinutes: 30, pricePaise: 25000 },
+              { tenantId: tenant.id, name: "Beard Trim", description: "Beard shaping and trim", durationMinutes: 20, pricePaise: 15000 },
+              { tenantId: tenant.id, name: "Haircut + Beard", description: "Haircut with beard trim", durationMinutes: 45, pricePaise: 35000 },
+              { tenantId: tenant.id, name: "Hair Wash", description: "Hair wash and rinse", durationMinutes: 15, pricePaise: 12000 },
+              { tenantId: tenant.id, name: "Hair Colour", description: "Basic hair colouring service", durationMinutes: 60, pricePaise: 90000 },
+            ],
+          });
+        }
+
         const membership = await tx.tenantMembership.create({
           data: {
             tenantId: tenant.id,
