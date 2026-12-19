@@ -9,6 +9,7 @@ import { CreateAppointmentDto } from "./dto/create-appointment.dto";
 import { CreateWalkInSaleDto } from "./dto/create-walk-in-sale.dto";
 import { RecordAppointmentPaymentDto } from "./dto/record-appointment-payment.dto";
 import { CreateSalonExpenseDto } from "./dto/create-salon-expense.dto";
+import { CreateBarberShopFeedbackDto } from "./dto/create-barber-shop-feedback.dto";
 import { CreateServiceDto, UpdateServiceDto } from "./dto/service.dto";
 import { CreateStaffDto, UpdateStaffDto } from "./dto/staff.dto";
 import { UpdateAppointmentStatusDto } from "./dto/update-appointment-status.dto";
@@ -19,6 +20,9 @@ import { BarberShopService } from "./barber-shop.service";
 @RequirePermission("barber_shop.manage", AssignmentScopeType.BUSINESS)
 export class BarberShopController {
   constructor(private readonly barberShop: BarberShopService) {}
+
+  @Post("feedback")
+  submitFeedback(@Headers("x-tenant-id") tenantId: string, @Body() input: CreateBarberShopFeedbackDto) { return this.barberShop.submitFeedback(tenantId, input); }
 
   @Get("overview")
   overview(@Headers("x-tenant-id") tenantId: string) {
