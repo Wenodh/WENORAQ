@@ -22,9 +22,10 @@ export class BarberShopService {
 
   async overview(tenantId: string) {
     const { start, end } = getIndiaDayRange();
-    const [appointments, completed, walkInSales, upcoming, services, staff, customers] = await Promise.all([
+    const [appointments, completed, appointmentPayments, walkInSales, upcoming, services, staff, customers] = await Promise.all([
       this.prisma.salonAppointment.count({ where: { tenantId, startsAt: { gte: start, lt: end }, status: { not: SalonAppointmentStatus.CANCELLED } } }),
       this.prisma.salonAppointment.aggregate({ where: { tenantId, startsAt: { gte: start, lt: end }, status: SalonAppointmentStatus.COMPLETED }, _sum: { pricePaise: true }, _count: true }),
+      this.prisma.salonAppointmentPayment.aggregate({ where: { tenantId, paidAt: { gte: start, lt: end } }, _sum: { amountPaise: true }, _count: true }),
       this.prisma.salonSale.aggregate({ where: { tenantId, paidAt: { gte: start, lt: end } }, _sum: { totalPaise: true }, _count: true }),
       this.prisma.salonAppointment.count({ where: { tenantId, startsAt: { gte: new Date() }, status: { in: activeStatuses } } }),
       this.prisma.salonService.count({ where: { tenantId, isActive: true } }),
@@ -32,7 +33,7 @@ export class BarberShopService {
       this.prisma.salonCustomer.count({ where: { tenantId } }),
     ]);
     return {
-      today: { appointments, completed: completed._count, walkInSales: walkInSales._count, revenuePaise: (completed._sum.pricePaise ?? 0) + (walkInSales._sum.totalPaise ?? 0) },
+      today: { appointments, completed: completed._count, paidAppointments: appointmentPayments._count, walkInSales: walkInSales._count, revenuePaise: (appointmentPayments._sum.amountPaise ?? 0) + (walkInSales._sum.totalPaise ?? 0) },
       upcomingAppointments: upcoming,
       activeServices: services,
       activeStaff: staff,
@@ -86,6 +87,7 @@ export class BarberShopService {
       take: 200,
       select: {
         id: true, startsAt: true, endsAt: true, status: true, pricePaise: true, customerNote: true,
+        payment: { select: { id: true, receiptNumber: true, amountPaise: true, paymentMethod: true, paidAt: true } },
         service: { select: { name: true } },
         staff: { select: { displayName: true } },
         customer: { select: { fullName: true, phone: true } },
@@ -179,6 +181,52 @@ export class BarberShopService {
   async listWalkInSales(tenantId: string) {
     const { start, end } = getIndiaDayRange();
     return this.prisma.salonSale.findMany({ where: { tenantId, paidAt: { gte: start, lt: end } }, orderBy: { paidAt: "desc" }, take: 100, include: { items: true } });
+  }
+
+
+  async listCustomers(tenantId: string, search?: string) {
+    const term = search?.trim();
+    const customers = await this.prisma.salonCustomer.findMany({
+      where: { tenantId, ...(term ? { OR: [{ fullName: { contains: term, mode: "insensitive" as const } }, { phone: { contains: term } }] } : {}) },
+      orderBy: { updatedAt: "desc" }, take: 100,
+      include: { _count: { select: { appointments: true, sales: true } } },
+    });
+    return customers.map((customer) => ({
+      id: customer.id, fullName: customer.fullName, phone: customer.phone,
+      createdAt: customer.createdAt, updatedAt: customer.updatedAt,
+      appointmentCount: customer._count.appointments, walkInCount: customer._count.sales,
+      visitCount: customer._count.appointments + customer._count.sales,
+    }));
+  }
+
+  async customerHistory(tenantId: string, customerId: string) {
+    const customer = await this.prisma.salonCustomer.findFirst({ where: { tenantId, id: customerId }, select: { id: true, fullName: true, phone: true, email: true, createdAt: true } });
+    if (!customer) throw new NotFoundException("Customer not found.");
+    const [appointments, sales] = await Promise.all([
+      this.prisma.salonAppointment.findMany({ where: { tenantId, customerId }, orderBy: { startsAt: "desc" }, take: 100, include: { service: { select: { name: true } }, staff: { select: { displayName: true } }, payment: true } }),
+      this.prisma.salonSale.findMany({ where: { tenantId, customerId }, orderBy: { paidAt: "desc" }, take: 100, include: { items: true } }),
+    ]);
+    const visits = [
+      ...appointments.map((item) => ({ type: "APPOINTMENT", id: item.id, occurredAt: item.startsAt, status: item.status, serviceName: item.service.name, staffName: item.staff.displayName, amountPaise: item.pricePaise, payment: item.payment ? { receiptNumber: item.payment.receiptNumber, amountPaise: item.payment.amountPaise, paymentMethod: item.payment.paymentMethod, paidAt: item.payment.paidAt } : null })),
+      ...sales.map((item) => ({ type: "WALK_IN", id: item.id, occurredAt: item.paidAt, status: "PAID", serviceName: item.items.map((line) => line.serviceName + " × " + line.quantity).join(", "), staffName: item.items.map((line) => line.staffName).filter(Boolean).join(", ") || null, amountPaise: item.totalPaise, payment: { receiptNumber: item.receiptNumber, amountPaise: item.totalPaise, paymentMethod: item.paymentMethod, paidAt: item.paidAt } })),
+    ].sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime());
+    return { customer, visits, totalVisits: visits.length, totalPaidPaise: visits.reduce((sum, visit) => sum + (visit.payment?.amountPaise ?? 0), 0) };
+  }
+
+  async recordAppointmentPayment(tenantId: string, appointmentId: string, paymentMethod: SalonPaymentMethod) {
+    const appointment = await this.prisma.salonAppointment.findFirst({ where: { tenantId, id: appointmentId }, select: { id: true, pricePaise: true, status: true } });
+    if (!appointment) throw new NotFoundException("Appointment not found.");
+    if (appointment.status === SalonAppointmentStatus.CANCELLED || appointment.status === SalonAppointmentStatus.NO_SHOW) throw new BadRequestException("Cancelled or no-show appointments cannot be paid.");
+    if (appointment.pricePaise <= 0) throw new BadRequestException("Appointment amount must be greater than zero.");
+    const receiptNumber = "WQ-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-AP-" + Date.now().toString(36).toUpperCase();
+    try {
+      return await this.prisma.salonAppointmentPayment.create({
+        data: { tenantId, appointmentId, receiptNumber, amountPaise: appointment.pricePaise, paymentMethod },
+      });
+    } catch (error) {
+      if (typeof error === "object" && error !== null && "code" in error && (error as { code?: string }).code === "P2002") throw new ConflictException("This appointment has already been paid.");
+      throw error;
+    }
   }
 
   async updateStatus(tenantId: string, id: string, status: SalonAppointmentStatus) {
